@@ -58,7 +58,7 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 - 單一 HTML 檔（圖片內嵌）＋ `sw.js` 離線快取 ＋ `manifest.json`
 - 共享帳本後台：Google Sheets + Apps Script
 - 影單 OCR：Tesseract.js，喺手機本機處理，相唔會上載
-- 託管：GitHub Pages
+- 託管：GitHub Pages，經 GitHub Actions 部署（CI 檢查唔過就唔部署）
 
 ---
 
@@ -121,4 +121,4 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 - Single HTML file (images embedded) + `sw.js` offline cache + `manifest.json`
 - Shared ledger backend: Google Sheets + Apps Script
 - Receipt OCR: Tesseract.js, processed on-device; photos are never uploaded
-- Hosting: GitHub Pages
+- Hosting: GitHub Pages, deployed via GitHub Actions (deployment is blocked if CI validation fails)
