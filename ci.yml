@@ -1,0 +1,33 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: File size guard
+        run: |
+          size=$(stat -c%s index.html); echo "index.html $size bytes"
+          test "$size" -lt 6000000
+      - name: Required markers
+        run: |
+          for m in serviceWorker __flags ocrBtn nameGrid manifest.json icon-180.png; do
+            grep -q "$m" index.html || { echo "MISSING $m"; exit 1; }
+          done
+          echo "all markers present"
+      - name: HTML sanity
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          class P(HTMLParser):
+              def error(self,m): raise SystemExit(m)
+          P().feed(open('index.html',encoding='utf-8').read())
+          print('html parse ok')
+          PY
+      - name: Link check (external, non-blocking)
+        continue-on-error: true
+        run: |
+          grep -oE 'href="https?://[^"]+"' index.html | cut -d'"' -f2 | sort -u | head -50 | while read u; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 15 "$u" || echo 000)
+            echo "$code $u"
+          done
