@@ -487,6 +487,39 @@ section[id]{scroll-margin-top:14px}
 .balance-row .b-detail{display:block;color:var(--muted);font-size:.88rem;font-weight:600;clear:both}
 .settle-box{margin-top:14px;background:var(--pink-soft);border-radius:16px;padding:14px 16px}
 .settle-box h4{margin:0 0 8px;font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--brown);font-size:1.05rem}
+/* balances + settle-up as collapsible sections, like the day groups,
+   so the ledger card stays compact once bills pile up */
+.ledger-fold{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;
+  background:var(--card);overflow:hidden}
+.ledger-fold.settle-fold{background:var(--pink-soft);border-color:var(--pink)}
+.ledger-fold-head{display:flex;align-items:center;gap:8px 10px;width:100%;min-height:56px;
+  padding:10px 14px;border:0;background:transparent;color:var(--ink);font:inherit;
+  text-align:left;cursor:pointer}
+.ledger-fold-head:hover{background:var(--paper2)}
+.ledger-fold-head:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.lf-title{font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  font-weight:600;color:var(--brown);font-size:1.05rem;min-width:0;overflow-wrap:anywhere}
+.lf-meta{margin-left:auto;flex:0 0 auto;text-align:right;font-weight:800;
+  color:var(--rose-deep);font-size:.94rem;white-space:nowrap}
+.lf-meta .lf-sub{display:block;color:var(--muted);font-weight:700;font-size:.8rem}
+.lf-chev{flex:0 0 auto;color:var(--rose-deep);font-weight:800;font-size:1.05rem;line-height:1;
+  transition:transform .18s ease}
+.ledger-fold-head[aria-expanded="false"] .lf-chev{transform:rotate(-90deg)}
+.ledger-fold-panel{padding:2px 14px 14px}
+.ledger-fold-panel[hidden]{display:none}
+.ledger-fold-panel .balance-grid{margin-top:2px}
+@media(max-width:480px){
+  .ledger-fold-head{padding:10px 12px;gap:6px 8px}
+  .ledger-fold-panel{padding:2px 10px 12px}
+  .lf-meta{font-size:.88rem}
+}
+/* sync buttons (shared-ledger card + beside Add bill) share one
+   busy state; the mini status mirrors the main status line */
+.sync-ico{display:inline-block}
+.money-btn.is-syncing .sync-ico{animation:sync-spin 1s linear infinite}
+@keyframes sync-spin{to{transform:rotate(360deg)}}
+.sync-mini{font-weight:700;color:var(--brown);font-size:.9rem;margin:10px 0 0;overflow-wrap:anywhere}
+.sync-mini[hidden]{display:none}
 .money-subhead{font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
   font-weight:600;color:var(--brown);font-size:1.02rem;margin:18px 0 8px}
 .money-btn:disabled{opacity:.55;cursor:not-allowed}
@@ -1565,7 +1598,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 
     <div class="card money-card">
       <h3 data-zh="📒 旅程帳本">📒 Trip bill ledger</h3>
-      <p class="hint" data-zh="逐張帳加落去，自動計每人俾咗幾多、應分幾多、最後邊個俾邊個。已記錄嘅帳單會按日子分組摺埋，撳日子標題就展開睇返。">Add each bill and it works out who paid, each share, and who settles with whom. Recorded bills are grouped by day and folded away — tap a day header to expand it.</p>
+      <p class="hint" data-zh="逐張帳加落去，自動計每人俾咗幾多、應分幾多、最後邊個俾邊個。已記錄嘅帳單按日子分組摺埋，每人結餘同最後結算都可以摺埋——撳標題就收起／展開。">Add each bill and it works out who paid, each share, and who settles with whom. Recorded bills are grouped by day, and the balances and settle-up sections fold away too — tap a header to collapse or expand it.</p>
       <p class="hint" id="storageNotice" aria-live="polite"></p>
       <p class="money-subhead" data-zh="6位旅伴（可以改名）">The 6 travellers (tap to rename)</p>
       <div class="name-grid" id="nameGrid"></div>
@@ -1598,7 +1631,9 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <div class="ppl-grid" id="billPpl" role="group" aria-label="Who is sharing this bill" aria-describedby="billMsg"></div>
       <div class="btn-row">
         <button type="button" class="money-btn" id="addBillBtn" data-zh="＋ 加帳單">＋ Add bill</button>
+        <button type="button" class="money-btn ghost" id="syncNowBtn2" data-zh="🔄 立即同步" hidden>🔄 Sync now</button>
       </div>
+      <p class="sync-mini" id="syncMiniStatus" aria-live="polite" hidden></p>
       <p class="money-msg" id="billMsg" aria-live="polite"></p>
       <div id="billListWrap"></div>
       <div id="balanceWrap"></div>
@@ -3599,6 +3634,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   var lastSyncError = '';
   var lastSyncAdded = 0;
   var pendingLedgerUrl = '';  // ?ledger= value awaiting confirmation
+  var syncLabelTimer = null;  // reverts the brief "✅ Synced" button label
 
   function genBillId(){
     try {
@@ -4039,6 +4075,23 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     try { window.localStorage.setItem(BILL_DAYS_KEY, JSON.stringify(billDayOpen)); }
     catch(e){ /* in-session state above still applies */ }
   }
+  // Balances and settle-up fold away the same way. First visit both
+  // start expanded so everyone sees them; after that the choice is
+  // remembered on this device.
+  var LEDGER_FOLDS_KEY = 'nz-south-island-trip-2026-ledger-folds-v1';
+  var ledgerFoldOpen = {balance:true, settle:true};
+  try {
+    var savedFolds = JSON.parse(window.localStorage.getItem(LEDGER_FOLDS_KEY) || '{}');
+    if (savedFolds && typeof savedFolds === 'object') {
+      ['balance','settle'].forEach(function(k){
+        if (typeof savedFolds[k] === 'boolean') ledgerFoldOpen[k] = savedFolds[k];
+      });
+    }
+  } catch(e){ /* storage blocked: keep choices in-session only */ }
+  function saveLedgerFoldOpen(){
+    try { window.localStorage.setItem(LEDGER_FOLDS_KEY, JSON.stringify(ledgerFoldOpen)); }
+    catch(e){ /* in-session state above still applies */ }
+  }
   // Deleting a bill (or a whole day of bills) always asks first:
   // tapping Delete only arms an inline confirmation showing what
   // will go; nothing is removed until Confirm is tapped. The armed
@@ -4071,6 +4124,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     else if (t.kind === 'dayHead') el = findByAttr('data-bill-day', t.key) ||
       findByAttr('data-bill-day', null);
     else if (t.kind === 'toggleAll') el = $('billToggleAllBtn');
+    else if (t.kind === 'foldBalance') el = $('balanceFoldBtn');
+    else if (t.kind === 'foldSettle') el = $('settleFoldBtn');
     if (!el) el = $('billToggleAllBtn') || $('addBillBtn');
     if (el) el.focus();
   }
@@ -4171,6 +4226,12 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     // If focus is on a ledger control that is about to be rebuilt
     // (sync refresh, language switch), remember it so focus lands
     // back on the equivalent control instead of the page top.
+    if (!ledgerFocus && document.activeElement &&
+        document.activeElement.hasAttribute &&
+        document.activeElement.hasAttribute('data-ledger-fold')) {
+      ledgerFocus = {kind: document.activeElement.getAttribute('data-ledger-fold') === 'balance'
+        ? 'foldBalance' : 'foldSettle'};
+    }
     if (!ledgerFocus && document.activeElement &&
         listWrap.contains(document.activeElement)) {
       var ae = document.activeElement;
@@ -4401,8 +4462,20 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         if (ev.key === 'Escape') { ev.preventDefault(); cancelPendingDelete(); }
       });
     });
+    // Balances: collapsible, header keeps the trip total visible.
     var bal = balances();
-    var bh = '<p class="money-subhead">' + (zh ? '每人結餘（紐元）' : 'Balances (NZD)') + '</p><div class="balance-grid">';
+    var balOpen = ledgerFoldOpen.balance !== false;
+    var bh = '<div class="ledger-fold">' +
+      '<button type="button" class="ledger-fold-head" id="balanceFoldBtn"' +
+      ' data-ledger-fold="balance" aria-expanded="' + (balOpen ? 'true' : 'false') + '"' +
+      ' aria-controls="balanceFoldPanel">' +
+      '<span class="lf-title">' + (zh ? '⚖️ 每人結餘（紐元）' : '⚖️ Balances (NZD)') + '</span>' +
+      '<span class="lf-meta">' + fmtMoney(grandTotal,'NZD') +
+      '<span class="lf-sub">' + (zh ? '總支出 · ' : 'total spent · ') +
+      fmtHkdApprox(grandTotal) + '</span></span>' +
+      '<span class="lf-chev" aria-hidden="true">▾</span></button>' +
+      '<div class="ledger-fold-panel" id="balanceFoldPanel"' + (balOpen ? '' : ' hidden') + '>' +
+      '<div class="balance-grid">';
     bal.forEach(function(b){
       var cls = b.net > 0.004 ? 'pos' : (b.net < -0.004 ? 'neg' : '');
       var netTxt = (b.net > 0 ? '+' : '') + fmtMoney(b.net,'NZD');
@@ -4412,9 +4485,22 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         (zh ? ' · 應分 ' : ' · share ') + fmtMoney(b.share,'NZD') +
         ' · ' + fmtHkdApprox(b.net) + '</span></div>';
     });
-    balWrap.innerHTML = bh + '</div>';
+    balWrap.innerHTML = bh + '</div></div></div>';
+    // Settle up: collapsible, header keeps the transfer count visible.
     var transfers = settleTransfers();
-    var sh = '<div class="settle-box"><h4>' + (zh ? '🤝 最後點結算' : '🤝 Settle up') + '</h4>';
+    var setOpen = ledgerFoldOpen.settle !== false;
+    var settleMeta = transfers.length
+      ? (zh ? transfers.length + ' 筆轉帳'
+            : transfers.length + (transfers.length === 1 ? ' transfer' : ' transfers'))
+      : (zh ? '全部找清 🎉' : 'All settled 🎉');
+    var sh = '<div class="ledger-fold settle-fold">' +
+      '<button type="button" class="ledger-fold-head" id="settleFoldBtn"' +
+      ' data-ledger-fold="settle" aria-expanded="' + (setOpen ? 'true' : 'false') + '"' +
+      ' aria-controls="settleFoldPanel">' +
+      '<span class="lf-title">' + (zh ? '🤝 最後點結算' : '🤝 Settle up') + '</span>' +
+      '<span class="lf-meta">' + settleMeta + '</span>' +
+      '<span class="lf-chev" aria-hidden="true">▾</span></button>' +
+      '<div class="ledger-fold-panel" id="settleFoldPanel"' + (setOpen ? '' : ' hidden') + '>';
     if (!transfers.length) {
       sh += '<p style="margin:0;font-weight:700">' + (zh ? '全部找清，唔使再俾 🎉' : 'All settled — nothing to pay 🎉') + '</p>';
     } else {
@@ -4423,7 +4509,19 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
           fmtMoney(t.nzd,'NZD') + ' (' + fmtHkdApprox(t.nzd) + ')</li>';
       }).join('') + '</ul>';
     }
-    setWrap.innerHTML = sh + '</div>';
+    setWrap.innerHTML = sh + '</div></div>';
+    // Fold toggles update in place (no re-render), like the day heads.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ledger-fold]'), function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-ledger-fold');
+        var nowOpen = btn.getAttribute('aria-expanded') !== 'true';
+        ledgerFoldOpen[key] = nowOpen;
+        saveLedgerFoldOpen();
+        btn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+        var panel = $(btn.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !nowOpen;
+      });
+    });
     focusLedgerTarget();
   }
   if ($('addBillBtn')) $('addBillBtn').addEventListener('click', function(){
@@ -4884,6 +4982,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var pendingTxt = pending
       ? (zh ? ' · ⏳ ' + pending + ' 項待同步' : ' · ⏳ ' + pending + ' item(s) waiting to sync')
       : '';
+    var syncTimeStr = '';
     if (!syncEndpoint) {
       status.textContent = zh
         ? '📱 本機模式：帳單只儲喺呢部手機，唔會同群組同步。'
@@ -4898,10 +4997,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       var d = new Date(lastSyncAt);
       var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
       var ss = ('0' + d.getSeconds()).slice(-2);
+      syncTimeStr = hh + ':' + mm + ':' + ss;
       status.textContent = (zh
-        ? '☁️ 已同步 ' + hh + ':' + mm + ':' + ss + ' · 共 ' + moneyBills.length + ' 張帳單' +
+        ? '☁️ 已同步 ' + syncTimeStr + ' · 共 ' + moneyBills.length + ' 張帳單' +
           (lastSyncAdded ? '（今次新增 ' + lastSyncAdded + ' 張）' : '') + ' · 6個人共用同一本帳'
-        : '☁️ Synced ' + hh + ':' + mm + ':' + ss + ' · ' + moneyBills.length +
+        : '☁️ Synced ' + syncTimeStr + ' · ' + moneyBills.length +
           (moneyBills.length === 1 ? ' bill' : ' bills') +
           (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '') +
           ' · all 6 phones share this ledger') + pendingTxt;
@@ -4915,8 +5015,53 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       urlInput.value = syncEndpoint;
     }
     var nowBtn = $('syncNowBtn'), disBtn = $('syncDisconnectBtn');
-    if (nowBtn) nowBtn.hidden = !syncEndpoint;
     if (disBtn) disBtn.hidden = !syncEndpoint;
+    // Both Sync buttons (shared-ledger card + beside Add bill) share
+    // one label/state, and only show in shared mode. They stay
+    // tappable while syncing: a tap queues one more round instead of
+    // being swallowed (see syncNow), with the spinner showing busy.
+    var syncBusy = syncState === 'syncing';
+    var justSynced = !!syncEndpoint && !syncBusy && syncState !== 'error' &&
+      lastSyncAt && (Date.now() - lastSyncAt < 4000);
+    var syncLabel = syncBusy
+      ? '<span class="sync-ico" aria-hidden="true">🔄</span> ' + (zh ? '同步緊…' : 'Syncing…')
+      : justSynced
+        ? '✅ ' + (zh ? '已同步' : 'Synced')
+        : '<span class="sync-ico" aria-hidden="true">🔄</span> ' + (zh ? '立即同步' : 'Sync now');
+    [nowBtn, $('syncNowBtn2')].forEach(function(b){
+      if (!b) return;
+      b.hidden = !syncEndpoint;
+      b.innerHTML = syncLabel;
+      b.classList.toggle('is-syncing', syncBusy);
+      b.setAttribute('aria-busy', syncBusy ? 'true' : 'false');
+    });
+    if (justSynced && !syncLabelTimer) {
+      syncLabelTimer = window.setTimeout(function(){
+        syncLabelTimer = null;
+        renderSyncUI();
+      }, 4000 - (Date.now() - lastSyncAt) + 60);
+    }
+    // Mini status beside Add bill mirrors the main status line, so
+    // the result is visible where the tap happened.
+    var mini = $('syncMiniStatus');
+    if (mini) {
+      mini.hidden = !syncEndpoint;
+      if (syncEndpoint) {
+        mini.textContent = syncBusy
+          ? (zh ? '☁️ 同步緊…' : '☁️ Syncing…') + pendingTxt
+          : syncState === 'error'
+            ? (zh ? '⚠️ 同步失敗——撳「立即同步」再試，詳情睇上面共享記帳。'
+                  : '⚠️ Sync failed — tap Sync now to retry; details in the shared-ledger card above.') + pendingTxt
+            : lastSyncAt
+              ? (zh ? '☁️ 已同步 ' + syncTimeStr + ' · 共 ' + moneyBills.length + ' 張帳單' +
+                      (lastSyncAdded ? '（今次新增 ' + lastSyncAdded + ' 張）' : '')
+                    : '☁️ Synced ' + syncTimeStr + ' · ' + moneyBills.length +
+                      (moneyBills.length === 1 ? ' bill' : ' bills') +
+                      (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '')) + pendingTxt
+              : (zh ? '☁️ 已連接共享帳本，撳「立即同步」或者入帳就會同步。'
+                    : '☁️ Connected to the shared ledger — tap Sync now, or add a bill to sync.') + pendingTxt;
+      }
+    }
     var confirmBox = $('ledgerConfirm');
     if (confirmBox) {
       confirmBox.hidden = !pendingLedgerUrl;
@@ -4958,6 +5103,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     });
   });
   if ($('syncNowBtn')) $('syncNowBtn').addEventListener('click', function(){ syncNow(); });
+  if ($('syncNowBtn2')) $('syncNowBtn2').addEventListener('click', function(){ syncNow(); });
   if ($('syncDisconnectBtn')) $('syncDisconnectBtn').addEventListener('click', function(){
     syncEndpoint = '';
     syncOutbox = [];
