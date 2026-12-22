@@ -2942,6 +2942,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   var syncKnownIds = {};      // bill ids confirmed on the server
   var syncState = 'idle';     // idle | syncing | error
   var lastSyncAt = 0;
+  var lastSyncError = '';
+  var lastSyncAdded = 0;
   var pendingLedgerUrl = '';  // ?ledger= value awaiting confirmation
 
   function genBillId(){
@@ -3724,11 +3726,50 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   function encodeSeat(i){ return i + '-' + moneyNames[i]; }
   function decodeSeat(v){
     if (typeof v === 'number' && v >= 0 && v < 6) return Math.floor(v);
-    var t = String(v == null ? '' : v);
-    var m = t.match(/^(\d+)-/);
+    var t = String(v == null ? '' : v).trim();
+    var m = t.match(/^(\d+)(?:-|$)/);
     if (m) { var n = Number(m[1]); if (n >= 0 && n < 6) return n; }
     var idx = moneyNames.indexOf(t);
-    return idx >= 0 ? idx : -1;
+    if (idx >= 0) return idx;
+    var lower = t.toLowerCase();
+    for (var i = 0; i < moneyNames.length; i++) {
+      if (moneyNames[i].toLowerCase() === lower) return i;
+    }
+    return -1;
+  }
+  // The Sheet turns a plain "2026-12-23" cell into a Date, so the API
+  // hands it back as an ISO datetime ("2026-12-22T16:00:00.000Z" for
+  // midnight Hong Kong time). Slicing the first 10 chars would file
+  // the bill under the wrong (UTC) day, so convert datetimes to the
+  // NZ calendar day instead.
+  function serverBillDate(v){
+    var t = String(v == null ? '' : v).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    var ms = Date.parse(t);
+    if (isFinite(ms)) {
+      try {
+        var parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Pacific/Auckland',
+          year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date(ms));
+        var y = '', mo = '', d = '';
+        parts.forEach(function(x){
+          if (x.type === 'year') y = x.value;
+          if (x.type === 'month') mo = x.value;
+          if (x.type === 'day') d = x.value;
+        });
+        if (y && mo && d) return y + '-' + mo + '-' + d;
+      } catch(e){}
+      return new Date(ms).toISOString().slice(0, 10);
+    }
+    return t.slice(0, 10);
+  }
+  function serverParticipants(v){
+    if (Array.isArray(v)) return v;
+    if (typeof v === 'string' && v.trim()) {
+      try { var parsed = JSON.parse(v); if (Array.isArray(parsed)) return parsed; }
+      catch(e){}
+      return v.split(/[,;|]/);
+    }
+    return [];
   }
   function toServerBill(b){
     return {id: b.id, title: b.desc, amount: b.amount, currency: b.cur,
@@ -3738,20 +3779,26 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       createdBy: b.createdBy || '', updatedAt: b.updatedAt || Date.now()};
   }
   function fromServerBill(sb){
-    if (!sb || typeof sb.id !== 'string' || !sb.id) return null;
+    if (!sb || sb.id == null || String(sb.id) === '') return null;
     var payer = decodeSeat(sb.payer);
     var seen = {}, parts = [];
-    (Array.isArray(sb.participants) ? sb.participants : []).forEach(function(v){
+    serverParticipants(sb.participants).forEach(function(v){
       var i = decodeSeat(v);
       if (i >= 0 && !seen[i]) { seen[i] = 1; parts.push(i); }
     });
     parts.sort(function(a, b){ return a - b; });
-    var b = {desc: String(sb.title || 'Bill').slice(0, 120),
-      amount: Number(sb.amount), cur: sb.currency,
-      payer: payer, parts: parts, extra: Number(sb.extraPct || 0),
-      id: sb.id, updatedAt: Number(sb.updatedAt || 0),
+    var updatedAt = Number(sb.updatedAt);
+    if (!isFinite(updatedAt) || updatedAt <= 0) {
+      updatedAt = Date.parse(String(sb.updatedAt || ''));
+      if (!isFinite(updatedAt)) updatedAt = 0;
+    }
+    var cur = String(sb.currency || sb.cur || 'NZD').trim().toUpperCase();
+    var b = {desc: String(sb.title || sb.desc || sb.name || 'Bill').slice(0, 120),
+      amount: Number(String(sb.amount).replace(/,/g, '')), cur: cur,
+      payer: payer, parts: parts, extra: Number(sb.extraPct || sb.extra || 0),
+      id: String(sb.id), updatedAt: updatedAt,
       createdBy: String(sb.createdBy || '').slice(0, 40),
-      date: String(sb.date || '').slice(0, 10)};
+      date: serverBillDate(sb.date)};
     return validBill(b) ? b : null;
   }
   function queueUpsert(bill){
@@ -3796,7 +3843,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   }
   function postToSheet(payload){
     var body = JSON.stringify(payload);
-    return syncFetch(syncEndpoint, {method: 'POST',
+    return syncFetch(syncEndpoint, {method: 'POST', credentials: 'omit',
         headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: body})
       .then(function(res){
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -3810,14 +3857,20 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         // Apps Script CORS can fail in some browsers; retry opaque
         // and let the follow-up GET verify the write landed.
         if (err && /HTTP|sheet error/.test(String(err.message || err))) throw err;
-        return syncFetch(syncEndpoint, {method: 'POST', mode: 'no-cors',
+        return syncFetch(syncEndpoint, {method: 'POST', mode: 'no-cors', credentials: 'omit',
           headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: body})
           .then(function(){ return {ok: true, opaque: true}; });
       });
   }
-  function fetchSheetList(){
+  function fetchSheetListOnce(){
     var sep = syncEndpoint.indexOf('?') >= 0 ? '&' : '?';
-    return syncFetch(syncEndpoint + sep + 'action=list', {cache: 'no-store'})
+    // Cache-bust every read: a phone (or an in-app browser) must never
+    // serve a stale list and hide bills added on another phone.
+    // credentials:'omit' keeps a signed-in Google account's cookies
+    // out of the Apps Script redirect, which can otherwise bounce
+    // the request to a login page that fails CORS.
+    return syncFetch(syncEndpoint + sep + 'action=list&_t=' + Date.now(),
+        {cache: 'no-store', credentials: 'omit', redirect: 'follow'})
       .then(function(res){
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -3829,7 +3882,17 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         return data;
       });
   }
+  function fetchSheetList(){
+    return fetchSheetListOnce().catch(function(err){
+      // One retry for a flaky connection / redirect hiccup before
+      // surfacing the failure in the status line.
+      return new Promise(function(resolve){ window.setTimeout(resolve, 900); })
+        .then(fetchSheetListOnce)
+        .catch(function(){ throw err; });
+    });
+  }
   function mergeServerState(data){
+    var added = 0;
     var pendingUp = {}, pendingDel = {}, hasMeta = false;
     syncOutbox.forEach(function(op){
       if (op.type === 'upsert' && op.bill) pendingUp[op.bill.id] = 1;
@@ -3852,7 +3915,15 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       syncKnownIds[b.id] = 1;
       var local = null;
       moneyBills.forEach(function(x){ if (x.id === b.id) local = x; });
-      if (!local) { moneyBills.push(b); return; }
+      if (!local) {
+        moneyBills.push(b);
+        added++;
+        // A bill that just arrived from another phone must be
+        // visible straight away, even if that day group was
+        // collapsed on this phone before.
+        billDayOpen[billDateKey(b)] = true;
+        return;
+      }
       if (pendingUp[b.id]) return; // our newer edit is on its way
       if (b.updatedAt > local.updatedAt) {
         moneyBills[moneyBills.indexOf(local)] = b;
@@ -3889,15 +3960,26 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       metaSeedTried = true;
       queueMeta();
     }
+    if (added) saveBillDayOpen();
+    return added;
   }
   var syncing = false;
+  var syncQueued = false;
   var metaSeedTried = false;
   function syncNow(){
-    if (!syncEndpoint || syncing) return Promise.resolve(false);
+    if (!syncEndpoint) return Promise.resolve(false);
+    if (syncing) {
+      // Pressing Sync during an in-flight (possibly hung) sync must
+      // not be a silent no-op: run once more when it finishes.
+      syncQueued = true;
+      renderSyncUI();
+      return Promise.resolve(false);
+    }
     syncing = true;
     syncState = 'syncing';
     renderSyncUI();
     var rounds = 0;
+    lastSyncAdded = 0;
     function round(){
       rounds++;
       var ops = syncOutbox.slice();
@@ -3916,7 +3998,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         });
       });
       return chain.then(fetchSheetList).then(function(data){
-        mergeServerState(data);
+        lastSyncAdded += mergeServerState(data) || 0;
         saveMoneyState();
         renderMoney();
         if (syncOutbox.length && rounds < 3) return round();
@@ -3926,17 +4008,21 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     return round().then(function(){
       syncState = 'idle';
       lastSyncAt = Date.now();
+      lastSyncError = '';
       syncing = false;
       saveMoneyState();
       renderMoney();
+      if (syncQueued) { syncQueued = false; return syncNow(); }
       if (syncOutbox.length) scheduleSync(800);
       return true;
-    }).catch(function(){
+    }).catch(function(err){
       syncState = 'error';
+      lastSyncError = String((err && err.message) || err || 'unknown error').slice(0, 120);
       syncing = false;
       saveMoneyState();
       renderSyncUI();
       renderLedger();
+      if (syncQueued) { syncQueued = false; return syncNow(); }
       return false;
     });
   }
@@ -3956,14 +4042,19 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       status.textContent = (zh ? '☁️ 同步緊…' : '☁️ Syncing…') + pendingTxt;
     } else if (syncState === 'error') {
       status.textContent = (zh
-        ? '⚠️ 而家同步唔到（可能冇網絡）——帳單已存本機，有網會自動補上載。'
-        : '⚠️ Could not sync just now (maybe offline) — bills are kept on this phone and will upload when you are back online.') + pendingTxt;
+        ? '⚠️ 同步失敗（' + (lastSyncError || '未知錯誤') + '）——帳單已存本機，撳「立即同步」再試。如果一直失敗，試下用手機瀏覽器直接開條 link（唔好喺 app 內置瀏覽器開），同埋確認兩部機連接緊同一條 Web App 網址。'
+        : '⚠️ Sync failed (' + (lastSyncError || 'unknown error') + ') — bills are kept on this phone; tap Sync now to retry. If it keeps failing, open the link directly in your phone browser (not an in-app browser) and check both phones use the same Web App URL.') + pendingTxt;
     } else if (lastSyncAt) {
       var d = new Date(lastSyncAt);
       var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+      var ss = ('0' + d.getSeconds()).slice(-2);
       status.textContent = (zh
-        ? '☁️ 已同步 ' + hh + ':' + mm + ' · 6個人共用同一本帳'
-        : '☁️ Synced ' + hh + ':' + mm + ' · all 6 phones share this ledger') + pendingTxt;
+        ? '☁️ 已同步 ' + hh + ':' + mm + ':' + ss + ' · 共 ' + moneyBills.length + ' 張帳單' +
+          (lastSyncAdded ? '（今次新增 ' + lastSyncAdded + ' 張）' : '') + ' · 6個人共用同一本帳'
+        : '☁️ Synced ' + hh + ':' + mm + ':' + ss + ' · ' + moneyBills.length +
+          (moneyBills.length === 1 ? ' bill' : ' bills') +
+          (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '') +
+          ' · all 6 phones share this ledger') + pendingTxt;
     } else {
       status.textContent = (zh
         ? '☁️ 已連接共享帳本，撳「立即同步」或者入帳就會同步。'
@@ -3980,9 +4071,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     if (confirmBox) {
       confirmBox.hidden = !pendingLedgerUrl;
       if (pendingLedgerUrl) {
+        var depId = (pendingLedgerUrl.match(/\/macros\/s\/([^/]+)\/exec/) || [])[1] || '';
+        var fingerprint = depId ? (depId.slice(0, 6) + '…' + depId.slice(-6)) : pendingLedgerUrl;
         $('ledgerConfirmText').textContent = zh
-          ? '☁️ 呢條連結想連接 Google Sheet 共享帳本（script.google.com）。連接之後，呢部手機現有嘅帳單會上載去同群組共用。'
-          : '☁️ This link wants to connect the shared Google Sheet ledger (script.google.com). Once connected, bills on this phone will upload and be shared with the group.';
+          ? '☁️ 呢條連結想連接 Google Sheet 共享帳本（部署 ID：' + fingerprint + '）。連接之後，呢部手機現有嘅帳單同旅伴名會上載去嗰個帳本同群組共用——請確認部署 ID 同群組俾你嗰條一樣先好連接。'
+          : '☁️ This link wants to connect a shared Google Sheet ledger (deployment ID: ' + fingerprint + '). Once connected, bills and traveller names on this phone will upload to that ledger — check the deployment ID matches the one your group gave you before connecting.';
         $('ledgerYesBtn').textContent = zh ? '連接' : 'Connect';
         $('ledgerNoBtn').textContent = zh ? '唔連接' : 'Not now';
       }
