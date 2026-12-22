@@ -93,7 +93,7 @@ body.dock-dimmed .lang-toggle-floating:hover,body.dock-dimmed .lang-toggle-float
 .lang-toggle button.active{background:var(--pink);color:#5b2436}
 @media (prefers-color-scheme:dark){.lang-toggle button.active{color:#ffe9ef}}
 .lang-toggle .sep{color:var(--muted);font-weight:800;font-size:.85rem}
-.dock-item:focus-visible,.station-main:focus-visible,.day-chip:focus-visible,a:focus-visible,summary:focus-visible,.lang-toggle button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.dock-item:focus-visible,a:focus-visible,a:focus-visible,summary:focus-visible,.lang-toggle button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .drive>div:last-child{min-width:0}
 .route .stop{text-align:center}
 .what,.day h3,.anchor h3,.fee h3,.stay h3,.check h3{overflow-wrap:break-word}
@@ -503,137 +503,145 @@ section[id]{scroll-margin-top:14px}
 .money-btn[hidden]{display:none!important}
 
 
-/* route-map overview (B) + key points + details (3-second scan) */
+/* Road journey route scene: full-bleed pinned vertical scene.
+   No station cards/containers — a thin winding path, stops as
+   lightweight alternating labels joined by node + tick, fixed
+   chrome (chapter pills, travelling caption, overview) and a side
+   progress rail whose thumb is driven directly by scroll. */
 #glance{margin-top:30px}
-.route-map{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:24px;
-  box-shadow:var(--shadow);padding:14px 14px 8px;overflow:hidden}
-.route-map::before{content:"";position:absolute;left:46px;top:38px;bottom:38px;
-  border-left:3px dashed color-mix(in srgb,var(--rose) 45%,transparent)}
-.route-map::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background:radial-gradient(240px 150px at 96% 0%,var(--blue-soft),transparent 70%),
-             radial-gradient(260px 170px at 0% 100%,var(--pink-soft),transparent 70%)}
-.station{position:relative;z-index:1;padding:6px 6px 10px;border-radius:18px}
-.station-main{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;
-  text-decoration:none;color:var(--ink);min-height:64px;padding:6px 4px 6px 0;border-radius:18px}
-.station-main:hover{background:var(--paper2)}
-.st-node{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.55rem;
-  background:var(--pink-soft);border:2.5px solid var(--card);position:relative;z-index:2;
-  box-shadow:0 0 0 2px var(--pink),0 4px 12px rgba(122,84,50,.16)}
-.st-node.n-blue{background:var(--blue-soft)}
-.st-node.n-green{background:var(--green-soft)}
-.st-node.n-amber{background:var(--amber-soft)}
-.st-text{display:flex;flex-direction:column;gap:1px;min-width:0}
-.st-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px}
-.st-name{font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
-  font-weight:600;font-size:1.18rem;color:var(--brown);line-height:1.25;overflow-wrap:anywhere}
-.st-dates{font-weight:800;font-size:.84rem;color:var(--rose-deep);background:var(--pink-soft);
-  border-radius:999px;padding:3px 11px;white-space:nowrap}
-.st-head{font-weight:700;font-size:.97rem;color:var(--ink);line-height:1.4}
-.st-sleep{font-weight:800;font-size:.88rem;color:var(--muted)}
-.st-go{color:var(--rose-deep);font-weight:800;font-size:1.25rem}
-.day-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px 74px;position:relative;z-index:1}
-.day-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;
-  border-radius:22px;background:var(--paper2);border:1.5px solid var(--line);color:var(--ink);
-  text-decoration:none;font-weight:800;font-size:.9rem;line-height:1.3;max-width:100%}
-.day-chip b{color:var(--rose-deep);white-space:nowrap}
-.day-chip:hover{border-color:var(--rose)}
-.day-chip.is-past{opacity:.55}
-.day-chip.is-past::before{content:"✓";color:var(--green);font-weight:800}
-.day-chip.is-today{border-color:var(--rose);border-width:2px;background:var(--pink-soft)}
-.day-chip.is-today::after{content:"· Today 今日";font-size:.78rem;color:var(--rose-deep);font-weight:800;white-space:nowrap}
-.day-chip.is-next{border-color:var(--rose);border-width:2px}
-.station.is-today{background:var(--pink-soft);box-shadow:inset 0 0 0 2px var(--rose)}
-.station.is-today .st-node{box-shadow:0 0 0 3px var(--rose),0 4px 14px rgba(194,73,107,.35)}
-.station.is-next{box-shadow:inset 0 0 0 2px var(--pink)}
-.station.is-past .station-main{opacity:.68}
-.station.is-past .st-node{filter:saturate(.45)}
-@media(min-width:640px){
-  .route-map{padding:18px 22px 10px}
-  .route-map::before{left:54px}
-}
-@media(max-width:480px){
-  .route-map{padding:10px 10px 6px}
-  .route-map::before{left:37px}
-  .station{padding:4px 4px 8px}
-  .station-main{grid-template-columns:48px minmax(0,1fr);gap:10px;min-height:58px}
-  .st-node{width:48px;height:48px;font-size:1.35rem}
-  .st-name{font-size:1.08rem}
-  .st-go{display:none}
-  .day-chips{margin-left:62px}
-}
-/* little car driving the route map */
-#glance{position:relative}
-/* road-journey chrome: chapter pills, travelling caption, overview */
-.route-controls{display:grid;gap:10px;margin:0 0 12px}
-.route-chapters{display:flex;flex-wrap:wrap;gap:8px}
-.route-chapter{appearance:none;min-height:44px;padding:8px 16px;border-radius:999px;
-  border:1.5px solid var(--line);background:var(--card);color:var(--ink);
-  font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
-.route-chapter:hover{border-color:var(--rose)}
-.route-chapter.is-active{background:var(--rose);border-color:var(--rose);color:#fff;
-  box-shadow:0 6px 16px rgba(168,58,90,.28)}
-@media (prefers-color-scheme:dark){.route-chapter.is-active{color:#4a1f30}}
-.route-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.route-status{display:inline-flex;align-items:center;flex:1 1 210px;min-height:44px;
-  padding:8px 16px;border-radius:999px;background:var(--pink-soft);
+.rj-wrap{position:relative;margin-top:8px}
+.rj-scene{position:absolute;left:0;right:0;top:0;height:100vh;height:100dvh;
+  overflow:hidden;z-index:5;
+  background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 58%,var(--pink-soft) 135%)}
+.rj-scene::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 260px at 92% 4%,var(--blue-soft),transparent 70%),
+             radial-gradient(460px 300px at 2% 96%,var(--pink-soft),transparent 70%),
+             radial-gradient(340px 220px at 6% 42%,var(--green-soft),transparent 72%);
+  opacity:.75}
+.rj-scene.is-fixed{position:fixed;top:0;bottom:auto}
+.rj-scene.is-end{top:auto;bottom:0}
+.rj-inner{position:relative;height:100%;max-width:1040px;margin:0 auto;
+  cursor:grab;touch-action:pan-y}
+.rj-inner.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.rj-track{position:absolute;inset:0;z-index:2;will-change:transform;
+  cursor:grab;touch-action:pan-y}
+.rj-track.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.rj-svg{position:absolute;left:0;top:0;z-index:0;overflow:visible;pointer-events:none}
+.rj-seg{fill:none;stroke:color-mix(in srgb,var(--rose) 42%,transparent);
+  stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 8}
+.rj-seg.flight{stroke:color-mix(in srgb,var(--blue) 55%,transparent)}
+.rj-seg.is-past{stroke:var(--rose);stroke-dasharray:none;stroke-width:3.5;opacity:.4}
+.rj-prog{fill:none;stroke:var(--rose);stroke-width:4.5;stroke-linecap:round;opacity:.95}
+.rj-prog.flight{stroke:var(--blue)}
+/* stops: node + tick + plain label, alternating sides, no card */
+.rj-stop{position:absolute;z-index:3;display:flex;align-items:center;
+  min-height:64px;padding:6px 0;border:0;background:none;font:inherit;
+  color:var(--ink);cursor:pointer;touch-action:pan-y;
+  transform:translateY(-50%);-webkit-tap-highlight-color:transparent}
+.rj-stop.side-left{text-align:right}
+.rj-stop.side-right{text-align:left}
+.rj-node{flex:0 0 auto;width:48px;height:48px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.45rem;position:relative;z-index:2;
+  background:var(--pink-soft);border:2.5px solid var(--card);
+  box-shadow:0 0 0 2px var(--pink),0 4px 12px rgba(122,84,50,.18);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.rj-node.n-blue{background:var(--blue-soft)}
+.rj-node.n-green{background:var(--green-soft)}
+.rj-node.n-amber{background:var(--amber-soft)}
+.rj-tick{flex:0 0 24px;border-top:2.5px dashed color-mix(in srgb,var(--rose) 55%,transparent)}
+.rj-label{flex:1 1 auto;min-width:0}
+.rj-meta{display:flex;flex-wrap:wrap;gap:4px 7px;align-items:center;
+  font-size:.78rem;font-weight:800;color:var(--rose-deep);letter-spacing:.02em;
+  text-shadow:0 1px 0 var(--paper),0 0 10px var(--paper)}
+.rj-stop.side-left .rj-meta{justify-content:flex-end}
+.rj-meta .rj-idx{color:var(--muted)}
+.rj-meta .badge{font-size:.72rem;padding:2px 8px}
+.rj-name{display:block;font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  font-weight:600;font-size:1.24rem;line-height:1.22;color:var(--brown);
+  overflow-wrap:anywhere;hyphens:auto;text-shadow:0 1px 0 var(--paper),0 0 14px var(--paper);
+  transition:color .18s ease}
+.rj-sub{display:block;font-size:.87rem;font-weight:700;line-height:1.38;
+  color:var(--muted);overflow-wrap:anywhere;
+  text-shadow:0 1px 0 var(--paper),0 0 12px var(--paper)}
+.rj-stop:hover .rj-node,.rj-stop:focus-visible .rj-node{transform:scale(1.1)}
+.rj-stop:hover .rj-name{color:var(--rose-deep)}
+.rj-stop.is-passed .rj-node{background:var(--pink);box-shadow:0 0 0 2.5px var(--rose),0 4px 12px rgba(122,84,50,.18)}
+.rj-stop.is-current .rj-name{color:var(--rose-deep)}
+.rj-stop.is-current .rj-node{transform:scale(1.1);
+  box-shadow:0 0 0 3px var(--rose),0 5px 16px rgba(194,73,107,.4)}
+.rj-stop.is-visited .rj-node{box-shadow:0 0 0 2.5px var(--blue),0 4px 12px rgba(122,84,50,.18)}
+.rj-stop.is-current.is-visited .rj-node{
+  box-shadow:0 0 0 3px var(--rose),0 0 0 5.5px var(--blue),0 5px 16px rgba(194,73,107,.4)}
+.rj-stop.is-past .rj-label{opacity:.6}
+.rj-stop.is-past .rj-node{filter:saturate(.45)}
+.rj-stop:focus-visible,.rj-chapter:focus-visible,.rj-overview:focus-visible,
+.rj-rail:focus-visible,.route-sheet button:focus-visible,
+.route-sheet a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.rj-stop:focus-visible{border-radius:20px}
+/* fixed chrome inside the scene */
+.rj-chrome{position:absolute;top:0;left:0;right:0;z-index:6;
+  padding:12px 66px 0 14px;pointer-events:none}
+.rj-chrome button{pointer-events:auto}
+.rj-chrome-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rj-chapters{display:flex;flex-wrap:wrap;gap:7px;flex:1 1 auto;min-width:0}
+.rj-chapter{appearance:none;min-height:44px;padding:8px 14px;border-radius:999px;
+  border:1.5px solid var(--line);
+  background:color-mix(in srgb,var(--card) 90%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:var(--ink);font:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
+.rj-chapter:hover{border-color:var(--rose)}
+.rj-chapter.is-active{background:var(--rose);border-color:var(--rose);color:#fff;
+  box-shadow:0 6px 16px rgba(168,58,90,.3)}
+@media (prefers-color-scheme:dark){.rj-chapter.is-active{color:#4a1f30}}
+.rj-overview{appearance:none;min-height:44px;padding:8px 16px;border-radius:999px;
+  border:1.5px solid var(--line);
+  background:color-mix(in srgb,var(--card) 90%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:var(--rose-deep);font:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
+.rj-overview:hover{border-color:var(--rose)}
+.rj-overview[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+@media (prefers-color-scheme:dark){.rj-overview[aria-pressed="true"]{color:#4a1f30}}
+.rj-caption-row{display:flex;margin-top:9px}
+.rj-status{display:inline-flex;align-items:center;min-height:44px;max-width:100%;
+  padding:7px 16px;border-radius:999px;background:var(--pink-soft);
   border:1.5px solid var(--pink);color:var(--rose-deep);font-weight:800;
-  font-size:.95rem;line-height:1.3;overflow-wrap:anywhere}
-.route-overview{appearance:none;min-height:44px;padding:8px 18px;border-radius:999px;
-  border:1.5px solid var(--line);background:var(--card);color:var(--rose-deep);
-  font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
-.route-overview:hover{border-color:var(--rose)}
-.route-overview[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
-@media (prefers-color-scheme:dark){.route-overview[aria-pressed="true"]{color:#4a1f30}}
-.route-chapter:focus-visible,.route-overview:focus-visible,.route-rail:focus-visible,
-.route-sheet button:focus-visible,.route-sheet a:focus-visible{
-  outline:3px solid var(--blue);outline-offset:2px}
-/* stage: map + JS-pinned side scrub rail (never sticky-only) */
-.route-stage{display:flex;gap:8px;align-items:stretch}
-.route-stage .route-map{flex:1 1 auto;min-width:0;cursor:grab;touch-action:pan-y}
-.route-stage .route-map.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.route-rail-wrap{position:relative;flex:0 0 48px}
-.route-rail-wrap[hidden]{display:none}
-.route-rail{position:absolute;top:0;left:0;width:48px;height:420px;cursor:pointer;
-  touch-action:none;border-radius:24px}
-.route-rail-track{position:absolute;left:50%;top:22px;bottom:22px;width:6px;
+  font-size:.95rem;line-height:1.3;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;box-shadow:0 5px 16px rgba(122,84,50,.14)}
+.rj-hint{margin:8px 2px 0;font-size:.86rem;font-weight:700;color:var(--muted);
+  text-shadow:0 1px 0 var(--paper),0 0 12px var(--paper);
+  transition:opacity .35s ease}
+.rj-scene.has-travelled .rj-hint,.rj-scene.is-overview .rj-hint{opacity:0}
+/* side progress rail: thumb position == scroll progress, 1:1 */
+.rj-rail{position:absolute;right:6px;top:170px;z-index:6;width:48px;
+  bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  cursor:pointer;touch-action:none;border-radius:24px}
+.rj-rail-track{position:absolute;left:50%;top:22px;bottom:22px;width:6px;
   transform:translateX(-50%);border-radius:999px;background:var(--pink-soft);
   border:1px solid var(--pink)}
-.route-rail-fill{position:absolute;left:0;top:0;width:100%;height:100%;
+.rj-rail-fill{position:absolute;left:0;top:0;width:100%;height:100%;
   border-radius:999px;background:var(--rose);transform-origin:top center;
   transform:scaleY(0)}
-.route-rail-tick{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;
+.rj-rail-tick{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;
   transform:translate(-50%,-50%);background:var(--card);
   border:2.5px solid var(--rose)}
-.route-rail-thumb{position:absolute;left:50%;top:0;width:44px;height:44px;
+.rj-rail-thumb{position:absolute;left:50%;top:0;width:44px;height:44px;
   transform:translate(-50%,0);border-radius:50%;background:var(--rose);color:#fff;
   display:grid;place-items:center;font-weight:800;font-size:.8rem;line-height:1;
   box-shadow:0 6px 16px rgba(168,58,90,.38),0 0 0 3px var(--card);
-  pointer-events:none}
-@media (prefers-color-scheme:dark){.route-rail-thumb{color:#4a1f30}}
-.station.rc-passed .st-node{box-shadow:0 0 0 2.5px var(--rose);background:var(--pink)}
-.station.rc-visited{box-shadow:inset 0 0 0 2px var(--blue)}
-.station.car-here.rc-visited{
-  box-shadow:inset 0 0 0 2px var(--rose),inset 0 0 0 4.5px var(--blue)}
-.station-main:focus-visible .st-node{box-shadow:0 0 0 3px var(--blue)}
+  pointer-events:none;will-change:transform}
+@media (prefers-color-scheme:dark){.rj-rail-thumb{color:#4a1f30}}
 /* overview: whole route compact on one screen, stops still tappable */
-.route-map.is-overview .st-head,.route-map.is-overview .st-sleep,
-.route-map.is-overview .day-chips{display:none}
-.route-map.is-overview .station{padding:2px 6px}
-.route-map.is-overview .station-main{min-height:52px;padding:3px 4px 3px 0}
-.route-map.is-overview .st-node{width:42px;height:42px;font-size:1.2rem}
-.route-map.is-overview .st-name{font-size:1rem}
-.route-map.is-overview .route-car{width:44px;height:33px}
-.route-map.has-car::before{display:none}
-.route-svg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.route-seg{fill:none;stroke:color-mix(in srgb,var(--rose) 45%,transparent);stroke-width:3;
-  stroke-linecap:round;stroke-dasharray:.1 8}
-.route-seg.flight{stroke:color-mix(in srgb,var(--blue) 55%,transparent)}
-.route-seg.is-past{stroke:var(--rose);stroke-dasharray:none;stroke-width:3.5;opacity:.45}
-.route-prog{fill:none;stroke:var(--rose);stroke-width:4;stroke-linecap:round;opacity:.92}
-.route-prog.flight{stroke:var(--blue)}
-.route-car{position:absolute;left:0;top:0;width:56px;height:42px;z-index:3;pointer-events:none;
-  opacity:0;will-change:transform;filter:drop-shadow(0 4px 5px rgba(74,50,38,.30))}
-.route-map.has-car .route-car{opacity:1}
+.rj-scene.is-overview .rj-sub{display:none}
+.rj-scene.is-overview .rj-name{font-size:1.04rem}
+.rj-scene.is-overview .rj-node{width:40px;height:40px;font-size:1.2rem}
+.rj-scene.is-overview .rj-tick{flex-basis:18px}
+.rj-scene.is-overview .rj-stop{min-height:52px}
+.rj-scene.is-overview .route-car{width:44px;height:33px}
+/* little pink car / plane traveller riding the path */
+.route-car{position:absolute;left:0;top:0;width:56px;height:42px;z-index:4;
+  pointer-events:none;opacity:0;will-change:transform;
+  filter:drop-shadow(0 4px 5px rgba(74,50,38,.3))}
+.rj-track.has-car .route-car{opacity:1}
 .route-car .car-bob{position:absolute;inset:0}
 .route-car .veh{position:absolute;inset:0;transition:opacity .22s ease,transform .22s ease}
 .route-car .veh svg{width:100%;height:100%;overflow:visible;display:block}
@@ -641,17 +649,15 @@ section[id]{scroll-margin-top:14px}
 .route-car.is-plane .veh-plane{opacity:1;transform:scale(1.08) rotate(0deg)}
 .route-car.is-plane .veh-car{opacity:0;transform:scale(.55)}
 .route-car .wheel{transform-box:fill-box;transform-origin:center}
-.route-car.is-parked{transition:transform .45s ease}
 .route-car.is-parked .car-bob{animation:routeBob 2.6s ease-in-out infinite}
 @keyframes routeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-.station.car-here{background:var(--pink-soft);box-shadow:inset 0 0 0 2px var(--rose)}
-.station.car-here .st-node{box-shadow:0 0 0 3px var(--rose),0 4px 14px rgba(194,73,107,.35)}
-.station.car-pop .st-node{animation:nodePop .45s ease}
-@keyframes nodePop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.route-heart{position:absolute;z-index:3;color:var(--rose);font-weight:800;line-height:1;
+  pointer-events:none;transform:translate(-50%,-50%);
+  animation:heartFloat .95s ease-out forwards}
+@keyframes heartFloat{to{transform:translate(calc(-50% + var(--hx,0px)),-38px) rotate(16deg) scale(1.3);opacity:0}}
 /* stop detail sheet */
 .route-sheet-backdrop{position:fixed;inset:0;z-index:80;display:grid;
-  align-items:end;justify-items:center;background:rgba(43,24,33,.48);
-  padding:0}
+  align-items:end;justify-items:center;background:rgba(43,24,33,.48);padding:0}
 .route-sheet-backdrop[hidden]{display:none}
 .route-sheet{background:var(--card);color:var(--ink);width:min(580px,100%);
   max-height:88dvh;overflow-y:auto;border-radius:26px 26px 0 0;
@@ -663,7 +669,9 @@ section[id]{scroll-margin-top:14px}
   .route-sheet{border-radius:26px;max-height:86dvh}
 }
 .route-sheet-head{display:flex;align-items:flex-start;gap:12px}
-.route-sheet-icon{flex:0 0 auto}
+.route-sheet-icon{flex:0 0 auto;width:54px;height:54px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.55rem;background:var(--pink-soft);
+  border:2.5px solid var(--card);box-shadow:0 0 0 2px var(--pink),0 4px 12px rgba(122,84,50,.16)}
 .route-sheet-titles{flex:1 1 auto;min-width:0}
 .route-sheet-meta{margin:0;font-weight:800;font-size:.86rem;color:var(--rose-deep)}
 .route-sheet-titles h3{margin:2px 0;font-size:1.32rem;overflow-wrap:anywhere}
@@ -680,6 +688,8 @@ section[id]{scroll-margin-top:14px}
   border:1.5px solid var(--pink);color:var(--rose-deep);font-weight:800;
   text-decoration:none}
 .route-sheet-days a:hover{border-color:var(--rose)}
+.route-sheet-days a.is-today{border-color:var(--rose);border-width:2px}
+.route-sheet-days a.is-past{opacity:.55}
 .route-sheet-nav{display:flex;align-items:center;gap:6px;margin-top:16px;
   border-top:1.5px dashed var(--line);padding-top:12px}
 .route-sheet-step{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;
@@ -694,23 +704,28 @@ section[id]{scroll-margin-top:14px}
 .route-sheet-dot[aria-current="true"] span{width:24px;background:var(--rose)}
 @media(max-width:520px){
   .route-sheet-nav{flex-wrap:wrap}
-  .route-sheet-step{padding:8px 14px}
   .route-sheet-dots{order:3;flex-basis:100%}
   #routeSheetNext{margin-left:auto}
+  .rj-name{font-size:1.06rem}
+  .rj-node{width:44px;height:44px;font-size:1.32rem}
+  .rj-tick{flex-basis:16px}
+  .rj-chapter{padding:7px 11px;font-size:.87rem}
+  .rj-overview{position:absolute;top:12px;right:12px;width:44px;padding:0;
+    font-size:1.15rem}
+  .rj-overview .rj-ov-label{display:none}
+  .rj-status{font-size:.84rem;padding:7px 12px}
+  .route-car{width:50px;height:38px}
+  .rj-chrome{padding-right:64px}
 }
-.route-heart{position:absolute;z-index:2;color:var(--rose);font-weight:800;line-height:1;
-  pointer-events:none;transform:translate(-50%,-50%);animation:heartFloat .95s ease-out forwards}
-@keyframes heartFloat{to{transform:translate(calc(-50% + var(--hx,0px)),-38px) rotate(16deg) scale(1.3);opacity:0}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;border:0}
-@media(max-width:480px){
-  .route-car{width:48px;height:36px}
-  .route-status{flex:1 1 100%;justify-content:center;text-align:center}
-  .route-overview{flex:1 1 auto}
-  .route-chapter{flex:1 1 40%}
+/* no-JS / print fallback list (the scene itself needs JS) */
+.rj-fallback{display:none}
+.rj-fallback ol{margin:0;padding-left:22px;display:grid;gap:8px;font-weight:700}
+@media print{
+  .rj-wrap,.route-sheet-backdrop{display:none!important}
+  .rj-fallback{display:block}
 }
-@media print{.route-controls,.route-car,.route-heart,.route-rail-wrap,
-  .route-sheet-backdrop{display:none!important}}
 .anchor{cursor:pointer}
 .anchor:hover{border-color:var(--rose)}
 .anchor-jump{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:2px 4px;
@@ -793,127 +808,18 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     </div>
   </div>
 
-  <!-- Journey route map -->
+  <!-- Journey route: road-journey scene (full-bleed, JS-pinned) -->
   <section id="glance">
     <div class="sec-head"><span class="sec-num" aria-hidden="true">🗺️</span><h2 data-zh="旅程路線圖">Journey route</h2></div>
-    <p class="sec-intro" id="routeHint" data-zh="碌頁、拖地圖、拉右邊進度軌，或者撳章節，車仔就會跟住行勻全程（飛機段會變飛機 ✈️）。撳一站睇詳情；日期小牌一撳跳去嗰日。🏠 = 嗰晚瞓邊。">Scroll, drag the map, scrub the side rail or tap a chapter and the little car travels the route with you (it turns into a plane ✈️ for the flights). Tap a stop for its details; day chips jump straight to that day. 🏠 = where we sleep.</p>
-    <div class="route-controls" id="routeControls" hidden>
-      <div class="route-chapters" role="group" aria-label="Route chapters / 路線章節">
-        <button type="button" class="route-chapter" data-chapter="0" data-zh="✈️ 出發">✈️ Depart</button>
-        <button type="button" class="route-chapter" data-chapter="1" data-zh="🚗 南島公路">🚗 Road trip</button>
-        <button type="button" class="route-chapter" data-chapter="2" data-zh="🏔️ 皇后鎮">🏔️ Queenstown</button>
-        <button type="button" class="route-chapter" data-chapter="3" data-zh="🏠 回程">🏠 Home</button>
-      </div>
-      <div class="route-meta">
-        <span class="route-status" id="routeStatus"></span>
-        <button type="button" class="route-overview" id="routeOverview" aria-pressed="false">🗺️ Overview</button>
-      </div>
-      <span class="sr-only" id="routeLive" aria-live="polite"></span>
-    </div>
-    <div class="route-stage" id="routeStage">
-    <div class="route-map" id="routeMap">
-      <div class="station" data-days="d24">
-        <a class="station-main" href="#d24" aria-label="View the 24 Dec itinerary">
-          <span class="st-node" aria-hidden="true">✈️</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="香港出發 → 基督城 Christchurch">Hong Kong → Christchurch</span><span class="st-dates" data-zh="12月24日 · 週四">24 Dec · Thu</span></span>
-            <span class="st-head" data-zh="20:40 夜機 CX119">20:40 overnight flight CX119</span>
-            <span class="st-sleep" data-zh="🏠 瞓機上">🏠 Sleep on the plane</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-      </div>
-      <div class="station" data-days="d25">
-        <a class="station-main" href="#d25" aria-label="View the 25 Dec itinerary">
-          <span class="st-node n-green" aria-hidden="true">🎄</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="基督城 Christchurch">Christchurch</span><span class="st-dates" data-zh="12月25日 · 週五">25 Dec · Fri</span></span>
-            <span class="st-head" data-zh="🛬 12:50 到 · 🍳 聖誕餐 + Pavlova · 🎁 交換禮物">🛬 Land 12:50 · 🍳 Christmas dinner + Pavlova · 🎁 gift exchange</span>
-            <span class="st-sleep" data-zh="🏠 基督城 · 1晚">🏠 Christchurch · 1 night</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-      </div>
-      <div class="station" data-days="d26">
-        <a class="station-main" href="#d26" aria-label="View the 26 Dec itinerary">
-          <span class="st-node n-blue" aria-hidden="true">🐋</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="凱庫拉 Kaikoura">Kaikoura</span><span class="st-dates" data-zh="12月26日 · 週六">26 Dec · Sat</span></span>
-            <span class="st-head" data-zh="🚌 07:15 巴士 · 🐋 14:00 睇鯨魚 · 🍽 King Tide 海鮮晚餐">🚌 07:15 bus · 🐋 14:00 whale watching · 🍽 King Tide seafood dinner</span>
-            <span class="st-sleep" data-zh="🏠 凱庫拉 · 1晚">🏠 Kaikoura · 1 night</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-      </div>
-      <div class="station" data-days="d27 d28">
-        <a class="station-main" href="#d27" aria-label="View the 27 Dec itinerary">
-          <span class="st-node n-blue" aria-hidden="true">⭐</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="蒂卡波湖 Lake Tekapo">Lake Tekapo</span><span class="st-dates" data-zh="12月27–28日">27–28 Dec</span></span>
-            <span class="st-head" data-zh="🚗 拎兩架車（遲少少都得）揸去湖邊 · 💙 慢活 · 🌌 觀星（選項）">🚗 Pick up two cars (later OK), drive to the lake · 💙 easy day · 🌌 stargazing option</span>
-            <span class="st-sleep" data-zh="🏠 蒂卡波湖 · 2晚">🏠 Tekapo · 2 nights</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-        <div class="day-chips">
-          <a class="day-chip" href="#d27" data-day="d27" aria-label="View the 27 Dec itinerary"><b data-zh="12月27日">27 Dec</b><span data-zh="🚗 拎車 → 湖邊">🚗 Cars → lake</span></a>
-          <a class="day-chip" href="#d28" data-day="d28" aria-label="View the 28 Dec itinerary"><b data-zh="12月28日">28 Dec</b><span data-zh="💙 湖邊 + 星空">💙 Lake + stars</span></a>
-        </div>
-      </div>
-      <div class="station" data-days="d29">
-        <a class="station-main" href="#d29" aria-label="View the 29 Dec itinerary">
-          <span class="st-node n-blue" aria-hidden="true">🧊</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="庫克山 Mount Cook → 奧馬拉馬 Omarama">Mount Cook → Omarama</span><span class="st-dates" data-zh="12月29日 · 週二">29 Dec · Tue</span></span>
-            <span class="st-head" data-zh="🧊 10:45 冰川船 · 11:00 直升機冰川徒步">🧊 10:45 Glacier Explorer boat · 11:00 heli hike</span>
-            <span class="st-sleep" data-zh="🏠 奧馬拉馬 · 1晚">🏠 Omarama · 1 night</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-      </div>
-      <div class="station" data-days="d30">
-        <a class="station-main" href="#d30" aria-label="View the 30 Dec itinerary">
-          <span class="st-node n-green" aria-hidden="true">🦌</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="奧馬拉馬 Omarama → 瓦納卡 Wanaka → 皇后鎮 Queenstown">Omarama → Wanaka → Queenstown</span><span class="st-dates" data-zh="12月30日 · 週三">30 Dec · Wed</span></span>
-            <span class="st-head" data-zh="🦌 Deer Park Heights（12月23日確認）· 🍔 Fergburger（30或31日晚）">🦌 Deer Park Heights (confirm 23 Dec) · 🍔 Fergburger (30 or 31 Dec eve)</span>
-            <span class="st-sleep" data-zh="🏠 皇后鎮">🏠 Queenstown</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-      </div>
-      <div class="station" data-days="d31 j1 j2 j3">
-        <a class="station-main" href="#d31" aria-label="View the 31 Dec itinerary">
-          <span class="st-node n-amber" aria-hidden="true">🏔️</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="皇后鎮 Queenstown · 格林諾奇 Glenorchy">Queenstown · Glenorchy</span><span class="st-dates" data-zh="12月31日 – 1月4日">31 Dec – 4 Jan</span></span>
-            <span class="st-head" data-zh="🎆 格林諾奇跨年 · ♨️ 熱水池未 book · 🍽 1月1日 18:15 晚餐 · 🚤 1月2日 Shotover Jet · 🍂🍷 1月3日箭鎮 + Ayrburn">🎆 Glenorchy New Year · ♨️ hot pool not booked yet · 🍽 1 Jan 18:15 dinner · 🚤 2 Jan Shotover Jet · 🍂🍷 3 Jan Arrowtown + Ayrburn</span>
-            <span class="st-sleep" data-zh="🏠 皇后鎮 · 4晚">🏠 Queenstown · 4 nights</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-        <div class="day-chips">
-          <a class="day-chip" href="#d31" data-day="d31" aria-label="View the 31 Dec itinerary"><b data-zh="12月31日">31 Dec</b><span data-zh="🪂 跳傘 + 格林諾奇">🪂 Skydive + Glenorchy</span></a>
-          <a class="day-chip" href="#j1" data-day="j1" aria-label="View the 1 Jan itinerary"><b data-zh="1月1日">1 Jan</b><span data-zh="🎉 慢活 + 晚餐">🎉 Slow + dinner</span></a>
-          <a class="day-chip" href="#j2" data-day="j2" aria-label="View the 2 Jan itinerary"><b data-zh="1月2日">2 Jan</b><span data-zh="🚤 Shotover Jet 快艇">🚤 Shotover Jet</span></a>
-          <a class="day-chip" href="#j3" data-day="j3" aria-label="View the 3 Jan itinerary"><b data-zh="1月3日">3 Jan</b><span data-zh="🍂 箭鎮 + Ayrburn">🍂 Arrowtown + Ayrburn</span></a>
-          <a class="day-chip" href="#j4" data-day="j4" aria-label="View the 4 Jan itinerary"><b data-zh="1月4日">4 Jan</b><span data-zh="✈️ 回家">✈️ Home</span></a>
-        </div>
-      </div>
-      <div class="station" data-days="j4">
-        <a class="station-main" href="#j4" aria-label="View the 4 Jan itinerary">
-          <span class="st-node" aria-hidden="true">🏠</span>
-          <span class="st-text">
-            <span class="st-top"><span class="st-name" data-zh="香港（回家）">Hong Kong (home)</span><span class="st-dates" data-zh="1月4日 · 週一">4 Jan · Mon</span></span>
-            <span class="st-head" data-zh="🚌 巴士去機場 · 10:35 ✈️ · 奧克蘭拎行李再托運 · 21:15 到香港">🚌 Bus to airport · 10:35 ✈️ · collect + recheck bags in Auckland · home 21:15</span>
-            <span class="st-sleep" data-zh="🏠 香港">🏠 Hong Kong</span>
-          </span>
-          <span class="st-go" aria-hidden="true">›</span>
-        </a>
-      </div>
-      <svg class="route-svg" id="routeSvg" aria-hidden="true" focusable="false"></svg>
-      <div class="route-car is-parked" id="routeCar" aria-hidden="true">
-        <div class="car-bob" id="routeCarBob">
+    <p class="sec-intro" id="routeHint" data-zh="碌頁、拖地圖、拉右邊進度軌，或者撳章節，粉紅車仔就會跟住你行勻全程（飛機段會變飛機 ✈️）。撳一站睇詳情，入面有日期連結一撳跳去嗰日。🏠 = 嗰晚瞓邊。">Scroll, drag the scene, scrub the side rail or tap a chapter and the little pink car travels the route with you (it turns into a plane ✈️ for the flights). Tap a stop for its details, with day links inside. 🏠 = where we sleep.</p>
+    <div class="rj-wrap" id="rjWrap">
+      <div class="rj-scene" id="rjScene">
+        <div class="rj-inner" id="rjInner">
+          <div class="rj-track" id="rjTrack">
+            <svg class="rj-svg" id="rjSvg" aria-hidden="true" focusable="false"></svg>
+            <!-- stops are built by JS as lightweight alternating labels -->
+            <div class="route-car is-parked" id="routeCar" aria-hidden="true">
+              <div class="car-bob" id="routeCarBob">
           <div class="veh veh-car">
             <svg viewBox="0 0 64 48" aria-hidden="true" focusable="false">
               <rect x="25" y="1.5" width="17" height="9" rx="3" fill="#7fb3c8" stroke="#4a3226" stroke-width="2.2"/>
@@ -942,28 +848,56 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
               <path d="M12 24.2c.7-1.3 2.8-1.3 3.5 0 .7-1.3 2.8-1.3 3.5 0 .6 1.2-.3 2.6-3.5 4.3-3.2-1.7-4.1-3.1-3.5-4.3Z" fill="#e56b93"/>
             </svg>
           </div>
+        
+              </div>
+            </div>
+          </div>
+          <div class="rj-chrome" id="rjChrome">
+            <div class="rj-chrome-row">
+              <div class="rj-chapters" role="group" aria-label="Route chapters / 路線章節">
+                <button type="button" class="rj-chapter" data-chapter="0">✈️ Depart</button>
+                <button type="button" class="rj-chapter" data-chapter="1">🚗 Road</button>
+                <button type="button" class="rj-chapter" data-chapter="2">🏔️ Queenstown</button>
+                <button type="button" class="rj-chapter" data-chapter="3">🏠 Home</button>
+              </div>
+              <button type="button" class="rj-overview" id="rjOverview" aria-pressed="false">🗺️ Overview</button>
+            </div>
+            <div class="rj-caption-row"><span class="rj-status" id="rjStatus"></span></div>
+            <p class="rj-hint" id="rjHint"></p>
+            <span class="sr-only" id="rjLive" aria-live="polite"></span>
+          </div>
+          <div class="rj-rail" id="rjRail" role="slider" tabindex="0"
+               aria-label="Scrub the route" aria-valuemin="0" aria-valuemax="700"
+               aria-valuenow="0" aria-valuetext="">
+            <div class="rj-rail-track" aria-hidden="true">
+              <div class="rj-rail-fill" id="rjRailFill"></div>
+              <span class="rj-rail-tick" style="top:0%"></span>
+              <span class="rj-rail-tick" style="top:28.57%"></span>
+              <span class="rj-rail-tick" style="top:85.71%"></span>
+              <span class="rj-rail-tick" style="top:100%"></span>
+            </div>
+            <div class="rj-rail-thumb" id="rjRailThumb" aria-hidden="true"><span id="rjRailCount">1/8</span></div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="route-rail-wrap" id="routeRailWrap" hidden>
-      <div class="route-rail" id="routeRail" role="slider" tabindex="0"
-           aria-label="Scrub the route" aria-valuemin="0" aria-valuemax="700"
-           aria-valuenow="0" aria-valuetext="">
-        <div class="route-rail-track" aria-hidden="true">
-          <div class="route-rail-fill" id="routeRailFill"></div>
-          <span class="route-rail-tick" style="top:0%"></span>
-          <span class="route-rail-tick" style="top:28.57%"></span>
-          <span class="route-rail-tick" style="top:85.71%"></span>
-          <span class="route-rail-tick" style="top:100%"></span>
-        </div>
-        <div class="route-rail-thumb" id="routeRailThumb" aria-hidden="true"><span id="routeRailCount">1/8</span></div>
-      </div>
-    </div>
+    <noscript><style>.rj-wrap{display:none}.rj-fallback{display:block}</style></noscript>
+    <div class="rj-fallback">
+      <ol>
+        <li><a href="#d24">✈️ 24 Dec · Hong Kong → Christchurch</a></li>
+        <li><a href="#d25">🎄 25 Dec · Christchurch</a></li>
+        <li><a href="#d26">🐋 26 Dec · Kaikoura</a></li>
+        <li><a href="#d27">⭐ 27–28 Dec · Lake Tekapo</a></li>
+        <li><a href="#d29">🧊 29 Dec · Mount Cook → Omarama</a></li>
+        <li><a href="#d30">🦌 30 Dec · Wanaka → Queenstown</a></li>
+        <li><a href="#d31">🏔️ 31 Dec – 3 Jan · Queenstown · Glenorchy</a></li>
+        <li><a href="#j4">🏠 4 Jan · Hong Kong (home)</a></li>
+      </ol>
     </div>
     <div class="route-sheet-backdrop" id="routeSheetBackdrop" hidden>
       <div class="route-sheet" id="routeSheet" role="dialog" aria-modal="true" aria-labelledby="routeSheetTitle">
         <div class="route-sheet-head">
-          <span class="st-node route-sheet-icon" id="routeSheetIcon" aria-hidden="true">✈️</span>
+          <span class="route-sheet-icon" id="routeSheetIcon" aria-hidden="true">✈️</span>
           <div class="route-sheet-titles">
             <p class="route-sheet-meta" id="routeSheetMeta"></p>
             <h3 id="routeSheetTitle"></h3>
@@ -2500,30 +2434,6 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         }
       }
     });
-    // Route-map stations: today if any of its days is today, done once
-    // all of its days have passed.
-    var dayIdx = {};
-    TRIP_DAYS.forEach(function(d,i){ dayIdx[d[1]] = i; });
-    Array.prototype.forEach.call(document.querySelectorAll('.station[data-days]'), function(st){
-      var idxs = st.getAttribute('data-days').split(' ')
-        .map(function(k){ return dayIdx[k]; })
-        .filter(function(i){ return i !== undefined; });
-      if (!idxs.length) return;
-      var isToday = tripState === 'during' && idxs.indexOf(todayIdx) !== -1;
-      var isPast = tripState === 'after' ||
-        (tripState === 'during' && idxs.every(function(i){ return i < todayIdx; }));
-      var isNext = tripState === 'before' && idxs.indexOf(0) !== -1;
-      st.classList.toggle('is-today', isToday);
-      st.classList.toggle('is-past', isPast);
-      st.classList.toggle('is-next', isNext);
-      var top = st.querySelector('.st-top');
-      if (top && (isToday || isPast || isNext)) {
-        var b = document.createElement('span');
-        b.className = 'badge ' + (isToday ? 'today-badge' : (isPast ? 'done-badge' : 'next-badge'));
-        b.textContent = isToday ? '📍 Today · 今日' : (isPast ? '✓ Done · 完成' : '⏳ Up next · 即將開始');
-        top.appendChild(b);
-      }
-    });
   }
 
   // Weather calendar detail (forecast snapshot checked 22 Dec 2026).
@@ -2603,7 +2513,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     window.clearTimeout(flashTimer);
     flashTimer = window.setTimeout(function(){ card.classList.remove('flash'); }, 3000);
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.station-main, .day-chip, .anchor-jump'), function(a){
+  Array.prototype.forEach.call(document.querySelectorAll('.anchor-jump'), function(a){
     a.addEventListener('click', function(){
       var id = (a.getAttribute('href') || '').slice(1);
       window.setTimeout(function(){ flashDay(id); }, reduced ? 60 : 520);
@@ -2620,431 +2530,672 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     flashDay(window.location.hash.slice(1));
   });
 
-  // Road journey (vertical flow variant): the route lives in normal
-  // document flow inside this long itinerary page, so there is no
-  // pinned scene hijacking page scroll. Scrolling through the
-  // section, dragging the map, scrubbing the side rail or tapping a
-  // chapter all move one progress value (station float 0..7); the
-  // pink car (plane on flight legs) lerps toward it, the travelled
-  // path fills, passed nodes light up, and the chapter pills +
-  // travelling caption + rail counter stay in sync. The rail is
-  // pinned with JS transforms, never sticky alone, so an
-  // overflow-x:hidden ancestor cannot break it. Tapping a stop
-  // opens its detail sheet; day chips still jump straight to a day.
-  // Before any travel input the car parks date-aware: Hong Kong
-  // before the trip, today's station during it, home after.
-  var rcStage = document.getElementById('routeStage');
-  var rcMap = document.getElementById('routeMap');
-  var rcSvg = document.getElementById('routeSvg');
-  var rcCar = document.getElementById('routeCar');
-  var rcBob = document.getElementById('routeCarBob');
-  var rcControls = document.getElementById('routeControls');
-  var rcStatus = document.getElementById('routeStatus');
-  var rcLive = document.getElementById('routeLive');
-  var rcOverviewBtn = document.getElementById('routeOverview');
-  var rcRailWrap = document.getElementById('routeRailWrap');
-  var rcRail = document.getElementById('routeRail');
-  var rcRailFill = document.getElementById('routeRailFill');
-  var rcRailThumb = document.getElementById('routeRailThumb');
-  var rcRailCount = document.getElementById('routeRailCount');
-  var rcChapterBtns = rcControls
-    ? Array.prototype.slice.call(rcControls.querySelectorAll('[data-chapter]')) : [];
-  var rcStations = rcMap ? Array.prototype.slice.call(rcMap.querySelectorAll('.station[data-days]')) : [];
-  var RC_NAMES = [
-    ['Hong Kong departure','香港出發'], ['Christchurch','基督城'],
-    ['Kaikoura','凱庫拉'], ['Lake Tekapo','蒂卡波湖 Lake Tekapo'],
-    ['Mount Cook → Omarama','庫克山 → 奧馬拉馬'],
-    ['Wanaka → Queenstown','瓦納卡 → 皇后鎮'],
-    ['Queenstown · Glenorchy','皇后鎮 · 格林諾奇'],
-    ['Hong Kong (home)','香港（回家）']
-  ];
-  var RC_DATES = [
-    ['24 Dec','12月24日'], ['25 Dec','12月25日'], ['26 Dec','12月26日'],
-    ['27–28 Dec','12月27–28日'], ['29 Dec','12月29日'], ['30 Dec','12月30日'],
-    ['31 Dec – 3 Jan','12月31日–1月3日'], ['4 Jan','1月4日']
-  ];
-  var RC_CHAPTERS = [
-    {start:0, en:'Depart', zh:'出發', icon:'✈️'},
-    {start:2, en:'Road trip', zh:'南島公路', icon:'🚗'},
-    {start:6, en:'Queenstown', zh:'皇后鎮', icon:'🏔️'},
-    {start:7, en:'Home', zh:'回程', icon:'🏠'}
-  ];
-  var rcSegs = [], rcStationS = [], rcTotal = 0, rcPts = [];
-  var rcF = 0, rcTargetF = 0, rcS = 0, rcX = 0, rcY = 0, rcAngle = 0;
-  var rcMode = 'parked'; // parked (date-aware) | travel (scroll/drag/scrub/chapter)
-  var rcNearest = -1, rcChapter = -1, rcRaf = null, rcHeartAt = 0, rcHeartN = 0;
-  var rcOverview = false, rcOverviewSaved = null, rcResizeSavedF = null;
-  var rcSheetIdx = null, rcSheetReturnFocus = null, rcSheetScrollY = 0;
-  var rcWheels = rcCar ? Array.prototype.slice.call(rcCar.querySelectorAll('.wheel')) : [];
+  // Road journey route scene (vertical, pinned): a tall scroll
+  // wrapper drives one full-bleed scene. The scene is pinned with
+  // JS (fixed while travelling, absolute at the wrapper ends —
+  // never sticky alone, which an overflow-x ancestor silently
+  // breaks). Scroll progress through the wrapper is the single
+  // source of truth: every animation frame while the wrapper is
+  // near the viewport recomputes progress straight from the
+  // wrapper's bounding rect and writes it to the rail thumb,
+  // fill, counter and caption, so the bar follows scrolling 1:1
+  // with no mode gate in between. (The previous flow variant
+  // parked the car date-aware and only handed over to scroll
+  // after a scroll event with the map already on screen, which
+  // left the rail thumb frozen while the page scrolled.)
+  // The track + pink car (plane on flight legs) lerp toward the
+  // scroll target for glide; drag, rail scrub and chapter jumps
+  // all write back to the real window scroll so every control
+  // always agrees. Stops are lightweight alternating labels
+  // (node + tick + name/date), no station containers; tapping a
+  // stop opens its detail sheet with day links.
+  var rjWrap = document.getElementById('rjWrap');
+  var rjScene = document.getElementById('rjScene');
+  var rjInner = document.getElementById('rjInner');
+  var rjTrack = document.getElementById('rjTrack');
+  var rjSvg = document.getElementById('rjSvg');
+  var rjChrome = document.getElementById('rjChrome');
+  var rjStatus = document.getElementById('rjStatus');
+  var rjHint = document.getElementById('rjHint');
+  var rjLive = document.getElementById('rjLive');
+  var rjOverviewBtn = document.getElementById('rjOverview');
+  var rjRail = document.getElementById('rjRail');
+  var rjRailFill = document.getElementById('rjRailFill');
+  var rjRailThumb = document.getElementById('rjRailThumb');
+  var rjRailCount = document.getElementById('rjRailCount');
+  var rjCar = document.getElementById('routeCar');
+  var rjBob = document.getElementById('routeCarBob');
+  var rjChapterBtns = rjChrome
+    ? Array.prototype.slice.call(rjChrome.querySelectorAll('[data-chapter]')) : [];
 
-  function rcZh(){ return document.documentElement.lang === 'zh-Hant'; }
-  function rcName(i){ return RC_NAMES[i][rcZh() ? 1 : 0]; }
-  function rcIsFlight(seg){ return seg === 0 || seg === 6; }
-  function rcClampF(f){ return Math.max(0, Math.min(7, f)); }
-  function rcTodayStation(){
+  var RJ_STOPS = [
+    {icon:'✈️', tint:'', days:['d24'],
+     name:['Hong Kong → Christchurch','香港出發 → 基督城 Christchurch'],
+     short:['HK → Christchurch','香港 → 基督城'],
+     dates:['24 Dec · Thu','12月24日 · 週四'], dateShort:['24 Dec','12月24日'],
+     head:['20:40 overnight flight CX119','20:40 夜機 CX119'],
+     sleep:['🏠 Sleep on the plane','🏠 瞓機上'], chips:[]},
+    {icon:'🎄', tint:'n-green', days:['d25'],
+     name:['Christchurch','基督城 Christchurch'],
+     short:['Christchurch','基督城'],
+     dates:['25 Dec · Fri','12月25日 · 週五'], dateShort:['25 Dec','12月25日'],
+     head:['🛬 Land 12:50 · 🍳 Christmas dinner + Pavlova · 🎁 gift exchange',
+           '🛬 12:50 到 · 🍳 聖誕餐 + Pavlova · 🎁 交換禮物'],
+     sleep:['🏠 Christchurch · 1 night','🏠 基督城 · 1晚'], chips:[]},
+    {icon:'🐋', tint:'n-blue', days:['d26'],
+     name:['Kaikoura','凱庫拉 Kaikoura'],
+     short:['Kaikoura','凱庫拉'],
+     dates:['26 Dec · Sat','12月26日 · 週六'], dateShort:['26 Dec','12月26日'],
+     head:['🚌 07:15 bus · 🐋 14:00 whale watching · 🍽 King Tide seafood dinner',
+           '🚌 07:15 巴士 · 🐋 14:00 睇鯨魚 · 🍽 King Tide 海鮮晚餐'],
+     sleep:['🏠 Kaikoura · 1 night','🏠 凱庫拉 · 1晚'], chips:[]},
+    {icon:'⭐', tint:'n-blue', days:['d27','d28'],
+     name:['Lake Tekapo','蒂卡波湖 Lake Tekapo'],
+     short:['Lake Tekapo','蒂卡波湖'],
+     dates:['27–28 Dec','12月27–28日'], dateShort:['27–28 Dec','12月27–28日'],
+     head:['🚗 Pick up two cars (later OK), drive to the lake · 💙 easy day · 🌌 stargazing option',
+           '🚗 拎兩架車（遲少少都得）揸去湖邊 · 💙 慢活 · 🌌 觀星（選項）'],
+     sleep:['🏠 Tekapo · 2 nights','🏠 蒂卡波湖 · 2晚'],
+     chips:[['d27','27 Dec','🚗 Cars → lake','12月27日','🚗 拎車 → 湖邊'],
+            ['d28','28 Dec','💙 Lake + stars','12月28日','💙 湖邊 + 星空']]},
+    {icon:'🧊', tint:'n-blue', days:['d29'],
+     name:['Mount Cook → Omarama','庫克山 Mount Cook → 奧馬拉馬 Omarama'],
+     short:['Mt Cook → Omarama','庫克山 → 奧馬拉馬'],
+     dates:['29 Dec · Tue','12月29日 · 週二'], dateShort:['29 Dec','12月29日'],
+     head:['🧊 10:45 Glacier Explorer boat · 11:00 heli hike',
+           '🧊 10:45 冰川船 · 11:00 直升機冰川徒步'],
+     sleep:['🏠 Omarama · 1 night','🏠 奧馬拉馬 · 1晚'], chips:[]},
+    {icon:'🦌', tint:'n-green', days:['d30'],
+     name:['Omarama → Wanaka → Queenstown','奧馬拉馬 Omarama → 瓦納卡 Wanaka → 皇后鎮 Queenstown'],
+     short:['Wanaka → Queenstown','瓦納卡 → 皇后鎮'],
+     dates:['30 Dec · Wed','12月30日 · 週三'], dateShort:['30 Dec','12月30日'],
+     head:['🦌 Deer Park Heights (confirm 23 Dec) · 🍔 Fergburger (30 or 31 Dec eve)',
+           '🦌 Deer Park Heights（12月23日確認）· 🍔 Fergburger（30或31日晚）'],
+     sleep:['🏠 Queenstown','🏠 皇后鎮'], chips:[]},
+    {icon:'🏔️', tint:'n-amber', days:['d31','j1','j2','j3'],
+     name:['Queenstown · Glenorchy','皇后鎮 Queenstown · 格林諾奇 Glenorchy'],
+     short:['Queenstown','皇后鎮'],
+     dates:['31 Dec – 4 Jan','12月31日 – 1月4日'],
+     dateShort:['31 Dec – 3 Jan','12月31日–1月3日'],
+     head:['🎆 Glenorchy New Year · ♨️ hot pool not booked yet · 🍽 1 Jan 18:15 dinner · 🚤 2 Jan Shotover Jet · 🍂🍷 3 Jan Arrowtown + Ayrburn',
+           '🎆 格林諾奇跨年 · ♨️ 熱水池未 book · 🍽 1月1日 18:15 晚餐 · 🚤 1月2日 Shotover Jet · 🍂🍷 1月3日箭鎮 + Ayrburn'],
+     sleep:['🏠 Queenstown · 4 nights','🏠 皇后鎮 · 4晚'],
+     chips:[['d31','31 Dec','🪂 Skydive + Glenorchy','12月31日','🪂 跳傘 + 格林諾奇'],
+            ['j1','1 Jan','🎉 Slow + dinner','1月1日','🎉 慢活 + 晚餐'],
+            ['j2','2 Jan','🚤 Shotover Jet','1月2日','🚤 Shotover Jet 快艇'],
+            ['j3','3 Jan','🍂 Arrowtown + Ayrburn','1月3日','🍂 箭鎮 + Ayrburn'],
+            ['j4','4 Jan','✈️ Home','1月4日','✈️ 回家']]},
+    {icon:'🏠', tint:'', days:['j4'],
+     name:['Hong Kong (home)','香港（回家）'],
+     short:['Hong Kong','香港'],
+     dates:['4 Jan · Mon','1月4日 · 週一'], dateShort:['4 Jan','1月4日'],
+     head:['🚌 Bus to airport · 10:35 ✈️ · collect + recheck bags in Auckland · home 21:15',
+           '🚌 巴士去機場 · 10:35 ✈️ · 奧克蘭拎行李再托運 · 21:15 到香港'],
+     sleep:['🏠 Hong Kong','🏠 香港'], chips:[]}
+  ];
+  var RJ_CHAPTERS = [
+    {start:0, icon:'✈️', en:'Depart', zh:'出發', pill:['✈️ Depart','✈️ 出發']},
+    {start:2, icon:'🚗', en:'Road trip', zh:'南島公路', pill:['🚗 Road','🚗 南島公路']},
+    {start:6, icon:'🏔️', en:'Queenstown', zh:'皇后鎮', pill:['🏔️ Queenstown','🏔️ 皇后鎮']},
+    {start:7, icon:'🏠', en:'Home', zh:'回程', pill:['🏠 Home','🏠 回程']}
+  ];
+  var RJ_N = RJ_STOPS.length; // 8 stops, 7 legs
+
+  function rjZh(){ return document.documentElement.lang === 'zh-Hant'; }
+  function rjClamp01(v){ return Math.max(0, Math.min(1, v)); }
+  function rjIsFlight(seg){ return seg === 0 || seg === RJ_N - 2; }
+  function rjChapterOf(f){
+    var c = 0;
+    RJ_CHAPTERS.forEach(function(ch, i){ if (f >= ch.start - 0.5) c = i; });
+    return c;
+  }
+  function rjDayIndex(key){
+    for (var i = 0; i < TRIP_DAYS.length; i++) {
+      if (TRIP_DAYS[i][1] === key) return i;
+    }
+    return -1;
+  }
+  function rjStopState(i){
+    // 'today' | 'past' | 'next' | '' for the date badge on a label
+    var idxs = RJ_STOPS[i].days.map(rjDayIndex).filter(function(x){ return x >= 0; });
+    if (!idxs.length) return '';
+    if (tripState === 'during' && idxs.indexOf(todayIdx) !== -1) return 'today';
+    if (tripState === 'after' ||
+        (tripState === 'during' && idxs.every(function(x){ return x < todayIdx; }))) {
+      return 'past';
+    }
+    if (tripState === 'before' && idxs.indexOf(0) !== -1) return 'next';
+    return '';
+  }
+  function rjPastSegs(){
     if (tripState === 'before') return 0;
-    if (tripState === 'after') return rcStations.length - 1;
-    var key = TRIP_DAYS[todayIdx][1], found = 0;
-    rcStations.forEach(function(st, i){
-      if (st.getAttribute('data-days').split(' ').indexOf(key) !== -1) found = i;
+    if (tripState === 'after') return RJ_N - 1;
+    var found = 0;
+    RJ_STOPS.forEach(function(st, i){
+      if (st.days.indexOf(TRIP_DAYS[todayIdx][1]) !== -1) found = i;
     });
     return found;
   }
-  function rcPastSegs(){
-    if (tripState === 'before') return 0;
-    if (tripState === 'after') return rcStations.length - 1;
-    return rcTodayStation();
-  }
-  function rcChapterOf(f){
-    var c = 0;
-    RC_CHAPTERS.forEach(function(ch, i){ if (f >= ch.start - 0.5) c = i; });
-    return c;
-  }
-  function rcAnnounce(en, zh){ if (rcLive) rcLive.textContent = rcZh() ? zh : en; }
+  function rjAnnounce(en, zh){ if (rjLive) rjLive.textContent = rjZh() ? zh : en; }
 
-  function renderCarLabels(){
-    if (!rcStatus) return;
-    var zh = rcZh();
-    var near = Math.max(0, Math.min(7, Math.round(rcF)));
-    var ch = RC_CHAPTERS[rcChapterOf(rcF)];
-    var parkedToday = rcMode === 'parked' && tripState === 'during' &&
-      near === rcTodayStation();
-    rcStatus.textContent = ch.icon + ' ' + (zh ? ch.zh : ch.en) +
-      ' · ' + (near + 1) + '/8 ' + rcName(near) + ' · ' +
-      RC_DATES[near][zh ? 1 : 0] +
-      (parkedToday ? (zh ? ' · 今日' : ' · today') : '');
-    if (rcOverviewBtn) {
-      rcOverviewBtn.textContent = rcOverview
-        ? (zh ? '↩ 離開全覽' : '↩ Exit overview')
-        : (zh ? '🗺️ 全覽' : '🗺️ Overview');
-      rcOverviewBtn.setAttribute('aria-pressed', rcOverview ? 'true' : 'false');
-      rcOverviewBtn.setAttribute('aria-label', rcOverview
-        ? (zh ? '離開全覽，返去之前位置' : 'Exit overview and return to where you were')
-        : (zh ? '全覽：成條路線一版睇晒' : 'Overview: fit the whole route on one screen'));
+  // ---- build stops + path segments ----
+  var rjStopEls = [], rjSegs = [], rjNodePts = [];
+  var rjWheels = rjCar ? Array.prototype.slice.call(rjCar.querySelectorAll('.wheel')) : [];
+  if (rjTrack && rjSvg) {
+    var rjNS = 'http://www.w3.org/2000/svg';
+    for (var rjI = 0; rjI < RJ_N - 1; rjI++) {
+      var base = document.createElementNS(rjNS, 'path');
+      base.setAttribute('class', 'rj-seg' + (rjIsFlight(rjI) ? ' flight' : ''));
+      var prog = document.createElementNS(rjNS, 'path');
+      prog.setAttribute('class', 'rj-prog' + (rjIsFlight(rjI) ? ' flight' : ''));
+      rjSvg.appendChild(base);
+      rjSvg.appendChild(prog);
+      rjSegs.push({path:base, prog:prog, len:0, start:0});
     }
-    if (rcRail) {
-      rcRail.setAttribute('aria-label', zh
-        ? '拉動進度軌行勻路線（方向鍵都得）'
-        : 'Scrub the route progress rail (arrow keys work too)');
-      rcRail.setAttribute('aria-valuetext', zh
-        ? ('第' + (near + 1) + '站，共8站：' + RC_NAMES[near][1] + '，' + RC_DATES[near][1])
-        : ('Station ' + (near + 1) + ' of 8: ' + RC_NAMES[near][0] + ', ' + RC_DATES[near][0]));
-    }
-    rcStations.forEach(function(station, i){
-      var main = station.querySelector('.station-main');
-      if (main) main.setAttribute('aria-label', zh
-        ? ('睇' + RC_NAMES[i][1] + '詳情（' + RC_DATES[i][1] + '）')
-        : ('Open details for ' + RC_NAMES[i][0] + ' (' + RC_DATES[i][0] + ')'));
+    RJ_STOPS.forEach(function(stop, i){
+      var side = (i % 2 === 0) ? 'right' : 'left';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rj-stop side-' + side;
+      btn.setAttribute('data-stop', String(i));
+      var node = document.createElement('span');
+      node.className = 'rj-node' + (stop.tint ? ' ' + stop.tint : '');
+      node.setAttribute('aria-hidden', 'true');
+      node.textContent = stop.icon;
+      var tick = document.createElement('span');
+      tick.className = 'rj-tick';
+      tick.setAttribute('aria-hidden', 'true');
+      var label = document.createElement('span');
+      label.className = 'rj-label';
+      var meta = document.createElement('span');
+      meta.className = 'rj-meta';
+      var idx = document.createElement('span');
+      idx.className = 'rj-idx';
+      idx.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+      var date = document.createElement('span');
+      date.className = 'rj-date';
+      var badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.hidden = true;
+      meta.appendChild(idx);
+      meta.appendChild(date);
+      meta.appendChild(badge);
+      var name = document.createElement('span');
+      name.className = 'rj-name';
+      var sub = document.createElement('span');
+      sub.className = 'rj-sub';
+      label.appendChild(meta);
+      label.appendChild(name);
+      label.appendChild(sub);
+      if (side === 'left') {
+        btn.appendChild(label); btn.appendChild(tick); btn.appendChild(node);
+      } else {
+        btn.appendChild(node); btn.appendChild(tick); btn.appendChild(label);
+      }
+      rjTrack.appendChild(btn);
+      rjStopEls.push({btn:btn, node:node, date:date, badge:badge,
+                      name:name, sub:sub, side:side});
     });
-    if (rcSheetIdx !== null) rcRenderSheet(true);
+    rjTrack.classList.add('has-car');
   }
 
-  function rcSegAt(s){
-    for (var i = 0; i < rcSegs.length; i++) {
-      if (s <= rcSegs[i].start + rcSegs[i].len || i === rcSegs.length - 1) return i;
-    }
-    return 0;
+  // ---- state ----
+  var rjSceneH = 0, rjInnerW = 0, rjSpacing = 0, rjFirstY = 0;
+  var rjMaxTravel = 1, rjRailTravel = 1, rjTrackH = 0;
+  var rjP = 0;        // scroll progress 0..1 (truth, drives the rail)
+  var rjPRender = 0;  // lerped progress (drives track + car)
+  var rjAngle = 0, rjCarX = 0, rjCarY = 0, rjCarS = 0;
+  var rjNearest = -1, rjChapter = -1;
+  var rjOverview = false, rjOvSaved = null, rjOvScrollY = 0, rjOvArmAt = 0;
+  var rjSheetIdx = null, rjSheetReturnFocus = null, rjSheetScrollY = 0;
+  var rjDrag = null, rjScrub = null, rjSuppressClick = false;
+  var rjInertiaV = 0, rjInertiaOn = false;
+  var rjRaf = null, rjLoopWanted = false, rjFirstFrame = true;
+  var rjHeartAt = 0, rjHeartN = 0, rjKbFocus = false;
+  var rjLastCount = '', rjLastVal = '';
+
+  function rjWrapTopDoc(){
+    return rjWrap.getBoundingClientRect().top + window.scrollY;
   }
-  function rcFloatToS(f){
-    if (!rcStationS.length) return 0;
-    if (f >= 7) return rcTotal;
-    var i = Math.max(0, Math.min(6, Math.floor(f)));
-    return rcStationS[i] + (f - i) * (rcStationS[i + 1] - rcStationS[i]);
+  function rjProgressFromScroll(){
+    var rect = rjWrap.getBoundingClientRect();
+    return rjClamp01(-rect.top / rjMaxTravel);
   }
-  function rcPlaceCar(moving, dirSign){
-    if (!rcSegs.length) return;
-    rcS = rcFloatToS(rcF);
-    var seg = rcSegAt(rcS), sg = rcSegs[seg];
-    var local = Math.max(0, Math.min(sg.len, rcS - sg.start));
-    var p = sg.path.getPointAtLength(local);
-    rcX = p.x; rcY = p.y;
-    if (moving) {
-      var ahead = sg.path.getPointAtLength(Math.min(sg.len, local + 3));
-      var behind = sg.path.getPointAtLength(Math.max(0, local - 3));
-      var dir = dirSign < 0 ? -1 : 1;
-      var desired = Math.atan2((ahead.y - behind.y) * dir,
-        (ahead.x - behind.x) * dir) * 180 / Math.PI;
-      var diff = ((desired - rcAngle + 540) % 360) - 180;
-      rcAngle += diff * 0.18;
-    } else {
-      rcAngle = 0; // parked upright; CSS transition eases the turn
-    }
-    rcCar.style.transform = 'translate(' + rcX + 'px,' + rcY +
-      'px) translate(-50%,-50%) rotate(' + rcAngle + 'deg)';
-    rcCar.classList.toggle('is-plane', !!(moving && rcIsFlight(seg)));
-    rcCar.classList.toggle('is-parked', !moving);
-    if (moving && !reduced) {
-      rcBob.style.transform = 'translateY(' + (Math.sin(rcS / 7) * 1.6).toFixed(2) + 'px)';
-      var rot = 'rotate(' + Math.round(rcS * 4) + 'deg)';
-      rcWheels.forEach(function(w){ w.style.transform = rot; });
-    } else if (!moving) {
-      rcBob.style.transform = '';
-    }
-    rcSegs.forEach(function(s2){
-      var frac = s2.len ? Math.max(0, Math.min(1, (rcS - s2.start) / s2.len)) : 0;
-      s2.prog.style.strokeDasharray = s2.len + ' ' + s2.len;
-      s2.prog.style.strokeDashoffset = String(s2.len * (1 - frac));
-    });
-  }
-  function rcHeart(){
-    if (reduced || !rcMap) return;
-    if (rcMap.querySelectorAll('.route-heart').length > 13) return;
-    var h = document.createElement('span');
-    h.className = 'route-heart';
-    h.textContent = (rcHeartN % 3 === 2) ? '✦' : '♡';
-    h.style.left = (rcX + (rcHeartN % 5 - 2) * 5) + 'px';
-    h.style.top = (rcY - 14) + 'px';
-    h.style.fontSize = (13 + (rcHeartN % 3) * 4) + 'px';
-    h.style.setProperty('--hx', ((rcHeartN % 5 - 2) * 7) + 'px');
-    rcHeartN++;
-    rcMap.appendChild(h);
-    window.setTimeout(function(){ if (h.parentNode) h.parentNode.removeChild(h); }, 1000);
-  }
-  // Chrome that follows progress: nearest-station highlight, passed
-  // nodes, chapter pill, travelling caption, rail thumb + counter.
-  function rcSyncChrome(){
-    var near = Math.max(0, Math.min(7, Math.round(rcF)));
-    if (near !== rcNearest) {
-      rcNearest = near;
-      rcStations.forEach(function(st, j){
-        st.classList.toggle('car-here', j === near);
-        st.classList.toggle('rc-passed', j < near);
-      });
-      renderCarLabels();
-    }
-    var ch = rcChapterOf(rcF);
-    if (ch !== rcChapter) {
-      rcChapter = ch;
-      rcChapterBtns.forEach(function(btn, i){
-        btn.classList.toggle('is-active', i === ch);
-        if (i === ch) btn.setAttribute('aria-current', 'true');
-        else btn.removeAttribute('aria-current');
-      });
-      renderCarLabels();
-    }
-    if (rcRail && rcRailThumb) {
-      var frac = rcF / 7;
-      var travel = Math.max(0, rcRail.clientHeight - 44);
-      rcRailThumb.style.transform =
-        'translate(-50%,' + (frac * travel).toFixed(1) + 'px)';
-      if (rcRailFill) rcRailFill.style.transform = 'scaleY(' + frac.toFixed(4) + ')';
-      if (rcRailCount) rcRailCount.textContent = (near + 1) + '/8';
-      var val = String(Math.round(rcF * 100));
-      if (rcRail.getAttribute('aria-valuenow') !== val) {
-        rcRail.setAttribute('aria-valuenow', val);
-      }
-    }
-  }
-  // JS-pin the rail inside the stage (transform, clamped to the
-  // stage ends) so it rides along while travelling the section.
-  function rcPinRail(){
-    if (!rcStage || !rcRail || rcRailWrap.hidden) return;
-    var sr = rcStage.getBoundingClientRect();
-    var railH = Math.min(540, Math.max(280, window.innerHeight * 0.62), sr.height);
-    if (Math.abs(rcRail.clientHeight - railH) > 1) {
-      rcRail.style.height = railH + 'px';
-    }
-    var y = Math.max(0, Math.min(sr.height - railH, 12 - sr.top));
-    rcRail.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
-  }
-  // Station float implied by the reading line (45% of viewport).
-  function rcScrollFloat(){
-    if (!rcPts.length) return rcTargetF;
-    var mr = rcMap.getBoundingClientRect();
-    var lineY = window.innerHeight * 0.45 - mr.top;
-    if (lineY <= rcPts[0].y) return 0;
-    if (lineY >= rcPts[7].y) return 7;
-    for (var i = 0; i < 7; i++) {
-      if (lineY <= rcPts[i + 1].y) {
-        var span = rcPts[i + 1].y - rcPts[i].y;
-        return i + (span ? (lineY - rcPts[i].y) / span : 0);
-      }
-    }
-    return 7;
-  }
-  function rcNodeY(f){
-    if (!rcPts.length) return 0;
-    if (f >= 7) return rcPts[7].y;
-    var i = Math.max(0, Math.min(6, Math.floor(f)));
-    return rcPts[i].y + (f - i) * (rcPts[i + 1].y - rcPts[i].y);
-  }
-  function rcScrollToF(f, smooth){
-    f = rcClampF(f);
-    rcMode = 'travel';
-    rcTargetF = f;
-    var mr = rcMap.getBoundingClientRect();
-    var top = mr.top + window.scrollY + rcNodeY(f) - window.innerHeight * 0.45;
-    // 'instant', not 'auto': the page CSS sets scroll-behavior:
-    // smooth, and scrub/drag must track the pointer 1:1.
+  function rjScrollToP(p, smooth){
+    var top = rjWrapTopDoc() + rjClamp01(p) * rjMaxTravel;
+    // 'instant', not 'auto': page CSS sets scroll-behavior:smooth,
+    // and scrub/drag must track the pointer 1:1.
     window.scrollTo({top: Math.max(0, top),
       behavior: (smooth && !reduced) ? 'smooth' : 'instant'});
-    rcSchedule();
+    rjSchedule();
   }
-  var rcInertiaV = 0, rcInertiaOn = false;
-  function rcFrame(){
-    rcRaf = null;
-    rcPinRail();
-    if (rcInertiaOn) {
-      var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      var next = window.scrollY + rcInertiaV;
-      if (next <= 0 || next >= maxScroll) {
-        window.scrollTo({top: Math.max(0, Math.min(maxScroll, next)), behavior:'instant'});
-        rcInertiaOn = false; // hard ends, no bounce
-      } else {
-        window.scrollTo({top: next, behavior:'instant'});
-        rcInertiaV *= 0.94;
-        if (Math.abs(rcInertiaV) < 0.4) rcInertiaOn = false;
-      }
+
+  // ---- geometry ----
+  function rjLayout(){
+    if (!rjWrap || !rjScene) return;
+    var section = document.getElementById('glance');
+    var clientW = document.documentElement.clientWidth;
+    // Full-bleed: break out of the centred reading column.
+    rjWrap.style.width = clientW + 'px';
+    if (section) {
+      rjWrap.style.marginLeft =
+        (-section.getBoundingClientRect().left) + 'px';
     }
-    if (rcMode === 'travel' && !rcOverview && rcSheetIdx === null &&
-        rcResizeSavedF === null) {
-      rcTargetF = rcScrollFloat();
+    rjSceneH = rjScene.clientHeight || window.innerHeight;
+    rjInnerW = rjInner.clientWidth || clientW;
+    var chromeH = rjChrome ? rjChrome.offsetHeight : 140;
+    if (rjRail) rjRail.style.top = (chromeH + 16) + 'px';
+
+    var spacingNormal = Math.max(215, Math.min(330, rjSceneH * 0.35));
+    rjMaxTravel = (RJ_N - 1) * spacingNormal;
+    rjWrap.style.height = (rjSceneH + rjMaxTravel) + 'px';
+
+    if (rjOverview) {
+      var topPad = chromeH + 14;
+      // Bottom pad clears the floating dock + language pill.
+      var usable = Math.max(280, rjSceneH - topPad - 176);
+      rjSpacing = usable / (RJ_N - 1);
+      rjFirstY = topPad + rjSpacing / 2;
+      rjTrackH = rjFirstY + (RJ_N - 1) * rjSpacing + rjSpacing / 2;
+    } else {
+      rjSpacing = spacingNormal;
+      rjFirstY = rjSceneH * 0.54;
+      rjTrackH = rjSceneH + rjMaxTravel;
     }
-    var delta = rcTargetF - rcF;
-    var moving = Math.abs(delta) > 0.002;
-    if (moving) {
-      rcF += reduced ? delta : delta * 0.12; // lerp glide, no snapping
-      if (Math.abs(rcTargetF - rcF) <= 0.002) rcF = rcTargetF;
-      rcPlaceCar(true, delta < 0 ? -1 : 1);
-      var now = Date.now();
-      if (!reduced && Math.abs(delta) > 0.05 && now - rcHeartAt > 140) {
-        rcHeartAt = now; rcHeart();
-      }
-    } else if (rcCar.classList.contains('is-plane') ||
-               !rcCar.classList.contains('is-parked')) {
-      rcPlaceCar(false, 1);
-    }
-    rcSyncChrome();
-    if (moving || rcInertiaOn) rcSchedule();
-  }
-  function rcSchedule(){
-    if (!rcRaf) rcRaf = window.requestAnimationFrame(rcFrame);
-  }
-  function rcRebuild(){
-    if (!rcMap || rcStations.length !== 8 || !rcSegs.length) return;
-    var mr = rcMap.getBoundingClientRect();
-    rcPts = rcStations.map(function(st){
-      var node = st.querySelector('.st-node');
-      var nr = node.getBoundingClientRect();
-      return {x: nr.left - mr.left + nr.width / 2, y: nr.top - mr.top + nr.height / 2};
+
+    var cx = rjInnerW / 2 - (rjInnerW < 640 ? 20 : 0);
+    var bend = Math.max(14, Math.min(38, rjInnerW * 0.065));
+    var bends = [0, 1, -1, 1, -1, 1, -1, 0];
+    rjNodePts = RJ_STOPS.map(function(_, i){
+      return {x: cx + bends[i] * bend, y: rjFirstY + i * rjSpacing};
     });
-    rcSvg.setAttribute('viewBox', '0 0 ' + mr.width + ' ' + mr.height);
-    rcTotal = 0;
-    rcSegs.forEach(function(sg, i){
-      var p0 = rcPts[i], p1 = rcPts[i + 1], dy = p1.y - p0.y, d;
-      if (rcIsFlight(i)) {
-        var bulge = Math.min(34, Math.max(12, p0.x - 18));
+
+    var nodeD = rjOverview ? 40 : (rjInnerW < 640 ? 44 : 48);
+    var tickW = rjOverview ? 18 : (rjInnerW < 640 ? 16 : 24);
+    rjStopEls.forEach(function(el, i){
+      var pt = rjNodePts[i], labelW, left;
+      if (el.side === 'left') {
+        labelW = Math.min(310, pt.x + nodeD / 2 - (nodeD + tickW) - 8);
+        labelW = Math.max(84, labelW);
+        left = pt.x + nodeD / 2 - (labelW + nodeD + tickW);
+      } else {
+        left = pt.x - nodeD / 2;
+        labelW = Math.min(310, rjInnerW - 58 - left - (nodeD + tickW));
+        labelW = Math.max(84, labelW);
+      }
+      el.btn.style.left = left.toFixed(1) + 'px';
+      el.btn.style.top = pt.y.toFixed(1) + 'px';
+      el.btn.style.width = (labelW + nodeD + tickW).toFixed(1) + 'px';
+    });
+
+    rjSvg.setAttribute('viewBox', '0 0 ' + rjInnerW + ' ' + rjTrackH);
+    rjSvg.setAttribute('width', String(rjInnerW));
+    rjSvg.setAttribute('height', String(rjTrackH));
+    var total = 0;
+    rjSegs.forEach(function(sg, i){
+      var p0 = rjNodePts[i], p1 = rjNodePts[i + 1], dy = p1.y - p0.y, d;
+      if (rjIsFlight(i)) {
+        var bulge = (i === 0 ? -1 : 1) * Math.min(52, rjInnerW * 0.13);
         d = 'M' + p0.x + ' ' + p0.y +
-          ' C' + (p0.x - bulge) + ' ' + (p0.y + dy * 0.22) +
-          ' ' + (p1.x - bulge) + ' ' + (p0.y + dy * 0.78) +
+          ' C' + (p0.x + bulge) + ' ' + (p0.y + dy * 0.25) +
+          ' ' + (p1.x + bulge) + ' ' + (p0.y + dy * 0.75) +
           ' ' + p1.x + ' ' + p1.y;
       } else {
-        var off = (i % 2 === 0 ? -11 : 9);
         d = 'M' + p0.x + ' ' + p0.y +
-          ' C' + (p0.x + off) + ' ' + (p0.y + dy * 0.33) +
-          ' ' + (p1.x - off) + ' ' + (p0.y + dy * 0.67) +
+          ' C' + p0.x + ' ' + (p0.y + dy * 0.45) +
+          ' ' + p1.x + ' ' + (p1.y - dy * 0.45) +
           ' ' + p1.x + ' ' + p1.y;
       }
       sg.path.setAttribute('d', d);
       sg.prog.setAttribute('d', d);
       sg.len = sg.path.getTotalLength();
-      sg.start = rcTotal;
-      rcTotal += sg.len;
-      sg.path.classList.toggle('is-past', i < rcPastSegs());
+      sg.start = total;
+      total += sg.len;
+      sg.path.classList.toggle('is-past', i < rjPastSegs());
     });
-    rcStationS = rcPts.map(function(_, i){
-      return i === 0 ? 0 : rcSegs[i - 1].start + rcSegs[i - 1].len;
-    });
-    rcPlaceCar(false, 1);
-    rcPinRail();
-    rcSyncChrome();
+    if (rjRail) rjRailTravel = Math.max(1, rjRail.clientHeight - 44);
   }
+  // Kept name: the language switcher calls rcRebuild() after a swap.
+  function rcRebuild(){ rjLayout(); rjSchedule(); }
 
-  // Overview: compact whole route on one screen. Entering saves the
-  // exact scroll + progress; the toggle returns to it, while drag /
-  // scrub / chapter jump exit overview first and travel instead.
-  function rcSetOverview(on, restore){
-    if (on === rcOverview) return;
-    if (on) {
-      rcOverviewSaved = {scrollY: window.scrollY, f: rcF, targetF: rcTargetF,
-        mode: rcMode};
-      rcOverview = true;
-      rcMap.classList.add('is-overview');
-      rcRebuild();
-      var sr = rcStage.getBoundingClientRect();
-      window.scrollTo({top: Math.max(0, sr.top + window.scrollY - 8), behavior:'instant'});
-    } else {
-      rcOverview = false;
-      rcMap.classList.remove('is-overview');
-      rcRebuild();
-      if (restore && rcOverviewSaved) {
-        rcF = rcOverviewSaved.f;
-        rcTargetF = rcOverviewSaved.targetF;
-        rcMode = rcOverviewSaved.mode;
-        window.scrollTo({top: rcOverviewSaved.scrollY, behavior:'instant'});
-        rcPlaceCar(false, 1);
-      }
-      rcOverviewSaved = null;
+  // ---- labels / caption (bilingual) ----
+  function rjRenderCaption(){
+    if (!rjStatus) return;
+    var zh = rjZh();
+    var near = Math.max(0, Math.min(RJ_N - 1, Math.round(rjP * (RJ_N - 1))));
+    var ch = RJ_CHAPTERS[rjChapterOf(near)];
+    var today = rjStopState(near) === 'today';
+    var chapterName = zh ? ch.zh : ch.en;
+    var shortName = RJ_STOPS[near].short[zh ? 1 : 0];
+    rjStatus.textContent = ch.icon + ' ' +
+      (chapterName === shortName ? '' : chapterName + ' · ') +
+      (near + 1) + '/' + RJ_N + ' ' + shortName + ' · ' +
+      RJ_STOPS[near].dateShort[zh ? 1 : 0] +
+      (today ? (zh ? ' · 今日' : ' · today') : '');
+  }
+  // Kept name: the language switcher calls renderCarLabels().
+  function renderCarLabels(){
+    var zh = rjZh();
+    rjChapterBtns.forEach(function(btn, i){
+      btn.textContent = RJ_CHAPTERS[i].pill[zh ? 1 : 0];
+      btn.setAttribute('aria-label', zh
+        ? ('跳去章節：' + RJ_CHAPTERS[i].zh)
+        : ('Jump to chapter: ' + RJ_CHAPTERS[i].en));
+    });
+    if (rjOverviewBtn) {
+      rjOverviewBtn.innerHTML = rjOverview
+        ? '↩<span class="rj-ov-label"> ' + (zh ? '離開全覽' : 'Exit overview') + '</span>'
+        : '🗺️<span class="rj-ov-label"> ' + (zh ? '全覽' : 'Overview') + '</span>';
+      rjOverviewBtn.setAttribute('aria-pressed', rjOverview ? 'true' : 'false');
+      rjOverviewBtn.setAttribute('aria-label', rjOverview
+        ? (zh ? '離開全覽，返去之前位置' : 'Exit overview and return to where you were')
+        : (zh ? '全覽：成條路線一版睇晒' : 'Overview: fit the whole route on one screen'));
     }
-    renderCarLabels();
-    rcSchedule();
-  }
-  function rcExitOverviewForTravel(){
-    if (rcOverview) rcSetOverview(false, false);
+    if (rjHint) {
+      rjHint.textContent = zh
+        ? '碌落去，車仔跟住行 ↓'
+        : 'Scroll — the car travels with you ↓';
+    }
+    if (rjRail) {
+      rjRail.setAttribute('aria-label', zh
+        ? '拉動進度軌行勻路線（方向鍵都得）'
+        : 'Scrub the route progress rail (arrow keys work too)');
+    }
+    rjStopEls.forEach(function(el, i){
+      var stop = RJ_STOPS[i];
+      el.date.textContent = stop.dates[zh ? 1 : 0];
+      el.name.textContent = stop.short[zh ? 1 : 0];
+      el.sub.textContent = stop.sleep[zh ? 1 : 0];
+      var state = rjStopState(i);
+      el.btn.classList.toggle('is-past', state === 'past');
+      if (state) {
+        el.badge.hidden = false;
+        el.badge.className = 'badge ' + (state === 'today' ? 'today-badge'
+          : state === 'past' ? 'done-badge' : 'next-badge');
+        el.badge.textContent = state === 'today' ? (zh ? '📍 今日' : '📍 Today')
+          : state === 'past' ? (zh ? '✓ 完成' : '✓ Done')
+          : (zh ? '⏳ 即將開始' : '⏳ Up next');
+      } else {
+        el.badge.hidden = true;
+      }
+      el.btn.setAttribute('aria-label', zh
+        ? ('睇' + stop.name[1] + '詳情（' + stop.dates[1] + '）')
+        : ('Open details for ' + stop.name[0] + ' (' + stop.dates[0] + ')'));
+    });
+    rjRenderCaption();
+    if (rjSheetIdx !== null) rjRenderSheet(true);
   }
 
-  // Stop detail sheet: prev/next + dots, returns to the exact route
-  // position on close, last viewed stop keeps a quiet outline.
-  var rcBackdrop = document.getElementById('routeSheetBackdrop');
-  var rcSheet = document.getElementById('routeSheet');
-  function rcSheetText(sel, i){
-    var el = rcStations[i].querySelector(sel);
-    return el ? el.textContent.trim() : '';
+  // ---- car on the path ----
+  function rjPlaceCar(f, moving, dirSign){
+    if (!rjSegs.length || !rjCar) return;
+    var seg = Math.max(0, Math.min(RJ_N - 2, Math.floor(f)));
+    var local01 = Math.max(0, Math.min(1, f - seg));
+    var sg = rjSegs[seg];
+    var local = local01 * sg.len;
+    var p = sg.path.getPointAtLength(local);
+    rjCarS = sg.start + local;
+    // Park beside the node at a stop instead of covering its emoji.
+    var nearDist = Math.abs(f - Math.round(f));
+    var parkLift = 34 * Math.max(0, 1 - nearDist / 0.18);
+    rjCarX = p.x;
+    rjCarY = p.y - parkLift;
+    if (moving) {
+      var ahead = sg.path.getPointAtLength(Math.min(sg.len, local + 4));
+      var behind = sg.path.getPointAtLength(Math.max(0, local - 4));
+      var dir = dirSign < 0 ? -1 : 1;
+      var desired = Math.atan2((ahead.y - behind.y) * dir,
+        (ahead.x - behind.x) * dir) * 180 / Math.PI;
+      // The car is a side view: keep its tilt gentle on a vertical road.
+      var cap = rjIsFlight(seg) ? 42 : 30;
+      desired = Math.max(-cap, Math.min(cap, desired));
+      var diff = ((desired - rjAngle + 540) % 360) - 180;
+      rjAngle += diff * 0.2;
+    } else {
+      rjAngle += (0 - rjAngle) * 0.25;
+      if (Math.abs(rjAngle) < 0.2) rjAngle = 0;
+    }
+    rjCar.style.transform = 'translate(' + rjCarX.toFixed(1) + 'px,' +
+      rjCarY.toFixed(1) + 'px) translate(-50%,-50%) rotate(' +
+      rjAngle.toFixed(1) + 'deg)';
+    rjCar.classList.toggle('is-plane', !!(moving && rjIsFlight(seg)));
+    rjCar.classList.toggle('is-parked', !moving);
+    if (moving && !reduced) {
+      rjBob.style.transform =
+        'translateY(' + (Math.sin(rjCarS / 7) * 1.6).toFixed(2) + 'px)';
+      var rot = 'rotate(' + Math.round(rjCarS * 4) + 'deg)';
+      rjWheels.forEach(function(w){ w.style.transform = rot; });
+    } else if (!moving) {
+      rjBob.style.transform = '';
+    }
+    rjSegs.forEach(function(s2, i){
+      var frac = Math.max(0, Math.min(1, f - i));
+      s2.prog.style.strokeDasharray = s2.len + ' ' + s2.len;
+      s2.prog.style.strokeDashoffset = String(s2.len * (1 - frac));
+    });
   }
-  function rcRenderSheet(keepFocus){
-    if (rcSheetIdx === null || !rcSheet) return;
-    var i = rcSheetIdx, zh = rcZh();
+  function rjHeart(){
+    if (reduced || !rjTrack) return;
+    if (rjTrack.querySelectorAll('.route-heart').length > 13) return;
+    var h = document.createElement('span');
+    h.className = 'route-heart';
+    h.textContent = (rjHeartN % 3 === 2) ? '✦' : '♡';
+    h.style.left = (rjCarX + (rjHeartN % 5 - 2) * 5) + 'px';
+    h.style.top = (rjCarY - 16) + 'px';
+    h.style.fontSize = (13 + (rjHeartN % 3) * 4) + 'px';
+    h.style.setProperty('--hx', ((rjHeartN % 5 - 2) * 7) + 'px');
+    rjHeartN++;
+    rjTrack.appendChild(h);
+    window.setTimeout(function(){ if (h.parentNode) h.parentNode.removeChild(h); }, 1000);
+  }
+
+  // ---- frame: pin scene, progress from scroll, rail 1:1 ----
+  function rjFrame(){
+    rjRaf = null;
+    if (!rjWrap || !rjScene) return;
+    var rect = rjWrap.getBoundingClientRect();
+    // JS pinning: fixed while travelling, absolute at both ends.
+    if (rect.top > 0) {
+      rjScene.classList.remove('is-fixed', 'is-end');
+    } else if (rect.bottom < rjSceneH) {
+      rjScene.classList.remove('is-fixed');
+      rjScene.classList.add('is-end');
+    } else {
+      rjScene.classList.remove('is-end');
+      rjScene.classList.add('is-fixed');
+    }
+
+    if (rjInertiaOn && rjSheetIdx === null) {
+      var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      var next = window.scrollY + rjInertiaV;
+      if (next <= 0 || next >= maxScroll) {
+        window.scrollTo({top: Math.max(0, Math.min(maxScroll, next)),
+          behavior:'instant'});
+        rjInertiaOn = false; // hard ends, no bounce
+      } else {
+        window.scrollTo({top: next, behavior:'instant'});
+        rjInertiaV *= 0.94;
+        if (Math.abs(rjInertiaV) < 0.4) rjInertiaOn = false;
+      }
+      rect = rjWrap.getBoundingClientRect();
+    }
+
+    // Scrolling while in overview exits it and keeps travelling
+    // from the place you entered overview, plus your scroll delta.
+    if (rjOverview && rjSheetIdx === null && Date.now() > rjOvArmAt &&
+        Math.abs(window.scrollY - rjOvScrollY) > 28) {
+      var delta = window.scrollY - rjOvScrollY;
+      var resume = (rjOvSaved ? rjOvSaved.scrollY : window.scrollY) + delta;
+      rjExitOverview(false);
+      window.scrollTo({top: Math.max(0, resume), behavior:'instant'});
+      rect = rjWrap.getBoundingClientRect();
+    }
+
+    if (rjSheetIdx === null) {
+      rjP = rjOverview && rjOvSaved ? rjOvSaved.p
+        : rjClamp01(-rect.top / rjMaxTravel);
+    }
+    if (rjFirstFrame) { rjPRender = rjP; rjFirstFrame = false; }
+
+    var deltaP = rjP - rjPRender;
+    var moving = Math.abs(deltaP) > 0.0004;
+    if (moving) {
+      // Scrubbing/dragging tracks the pointer 1:1; plain scrolling
+      // glides with a lerp. Reduced motion is always 1:1.
+      if (reduced || rjScrub || rjDrag) rjPRender = rjP;
+      else rjPRender += deltaP * 0.16;
+      if (Math.abs(rjP - rjPRender) <= 0.0004) rjPRender = rjP;
+    }
+    var fRender = (rjOverview && rjOvSaved ? rjOvSaved.p : rjPRender) * (RJ_N - 1);
+    rjTrack.style.transform = rjOverview
+      ? 'translateY(0px)'
+      : 'translateY(' + (-rjPRender * rjMaxTravel).toFixed(1) + 'px)';
+    rjPlaceCar(fRender, moving && !rjOverview, deltaP < 0 ? -1 : 1);
+    if (moving && !rjOverview && !reduced && Math.abs(deltaP) > 0.006) {
+      var now = Date.now();
+      if (now - rjHeartAt > 150) { rjHeartAt = now; rjHeart(); }
+    }
+
+    // Rail thumb + fill + counter: written from scroll progress
+    // itself every frame, so the bar can never lag the page.
+    if (rjRailThumb) {
+      rjRailThumb.style.transform =
+        'translate(-50%,' + (rjP * rjRailTravel).toFixed(1) + 'px)';
+      if (rjRailFill) {
+        rjRailFill.style.transform = 'scaleY(' + rjP.toFixed(4) + ')';
+      }
+      var near = Math.max(0, Math.min(RJ_N - 1, Math.round(rjP * (RJ_N - 1))));
+      var count = (near + 1) + '/' + RJ_N;
+      if (count !== rjLastCount) {
+        rjLastCount = count;
+        if (rjRailCount) rjRailCount.textContent = count;
+        var zh = rjZh();
+        rjRail.setAttribute('aria-valuetext', zh
+          ? ('第' + (near + 1) + '站，共' + RJ_N + '站：' +
+             RJ_STOPS[near].name[1] + '，' + RJ_STOPS[near].dateShort[1])
+          : ('Station ' + (near + 1) + ' of ' + RJ_N + ': ' +
+             RJ_STOPS[near].name[0] + ', ' + RJ_STOPS[near].dateShort[0]));
+      }
+      var val = String(Math.round(rjP * (RJ_N - 1) * 100));
+      if (val !== rjLastVal) {
+        rjLastVal = val;
+        rjRail.setAttribute('aria-valuenow', val);
+      }
+      if (near !== rjNearest) {
+        rjNearest = near;
+        rjStopEls.forEach(function(el, i){
+          el.btn.classList.toggle('is-current', i === near);
+          el.btn.classList.toggle('is-passed', i < near);
+        });
+        rjRenderCaption();
+      }
+      var ch = rjChapterOf(rjP * (RJ_N - 1));
+      if (ch !== rjChapter) {
+        rjChapter = ch;
+        rjChapterBtns.forEach(function(btn, i){
+          btn.classList.toggle('is-active', i === ch);
+          if (i === ch) btn.setAttribute('aria-current', 'true');
+          else btn.removeAttribute('aria-current');
+        });
+        rjRenderCaption();
+      }
+    }
+    var trackOffset = rjOverview ? 0 : rjPRender * rjMaxTravel;
+    rjStopEls.forEach(function(el, i){
+      var screenY = rjNodePts[i] ? rjNodePts[i].y - trackOffset : 0;
+      var inScene = screenY > -80 && screenY < rjSceneH + 80;
+      if (el.btn.inert === inScene) el.btn.inert = !inScene;
+    });
+    rjScene.classList.toggle('has-travelled', rjP > 0.015);
+    rjScene.setAttribute('data-progress', rjP.toFixed(4));
+
+    if (rjLoopWanted || moving || rjInertiaOn || rjDrag || rjScrub) {
+      rjSchedule();
+    }
+  }
+  function rjSchedule(){
+    if (!rjRaf) rjRaf = window.requestAnimationFrame(rjFrame);
+  }
+
+  // ---- overview ----
+  function rjEnterOverview(){
+    if (rjOverview) return;
+    rjOvSaved = {scrollY: window.scrollY, p: rjProgressFromScroll()};
+    rjOverview = true;
+    rjInertiaOn = false;
+    rjScene.classList.add('is-overview');
+    rjLayout();
+    // Pin the whole compact route in the viewport.
+    window.scrollTo({top: Math.max(0, rjWrapTopDoc()), behavior:'instant'});
+    rjOvScrollY = window.scrollY;
+    rjOvArmAt = Date.now() + 400;
+    renderCarLabels();
+    rjAnnounce('Overview: the whole route on one screen.',
+               '全覽：成條路線一版睇晒。');
+    rjSchedule();
+  }
+  function rjExitOverview(restore){
+    if (!rjOverview) return;
+    rjOverview = false;
+    rjScene.classList.remove('is-overview');
+    rjLayout();
+    if (restore && rjOvSaved) {
+      window.scrollTo({top: rjOvSaved.scrollY, behavior:'instant'});
+      rjPRender = rjOvSaved.p;
+    }
+    rjOvSaved = null;
+    renderCarLabels();
+    rjSchedule();
+  }
+
+  // ---- stop detail sheet ----
+  var rjBackdrop = document.getElementById('routeSheetBackdrop');
+  var rjSheet = document.getElementById('routeSheet');
+  function rjRenderSheet(keepFocus){
+    if (rjSheetIdx === null || !rjSheet) return;
+    var i = rjSheetIdx, zh = rjZh(), stop = RJ_STOPS[i];
     var activeKey = null;
-    if (keepFocus && rcSheet.contains(document.activeElement)) {
+    if (keepFocus && rjSheet.contains(document.activeElement)) {
       activeKey = document.activeElement.getAttribute('data-sheet-focus');
     }
-    var ch = RC_CHAPTERS[rcChapterOf(i)];
-    document.getElementById('routeSheetIcon').textContent =
-      rcSheetText('.st-node', i) || '📍';
+    var ch = RJ_CHAPTERS[rjChapterOf(i)];
+    document.getElementById('routeSheetIcon').textContent = stop.icon;
     document.getElementById('routeSheetMeta').textContent =
-      ch.icon + ' ' + (zh ? ch.zh : ch.en) + ' · ' + (i + 1) + '/8';
-    document.getElementById('routeSheetTitle').textContent =
-      rcSheetText('.st-name', i) || rcName(i);
-    document.getElementById('routeSheetDates').textContent =
-      rcSheetText('.st-dates', i) || RC_DATES[i][zh ? 1 : 0];
-    document.getElementById('routeSheetHead').textContent = rcSheetText('.st-head', i);
-    document.getElementById('routeSheetSleep').textContent = rcSheetText('.st-sleep', i);
+      ch.icon + ' ' + (zh ? ch.zh : ch.en) + ' · ' + (i + 1) + '/' + RJ_N;
+    document.getElementById('routeSheetTitle').textContent = stop.name[zh ? 1 : 0];
+    document.getElementById('routeSheetDates').textContent = stop.dates[zh ? 1 : 0];
+    document.getElementById('routeSheetHead').textContent = stop.head[zh ? 1 : 0];
+    document.getElementById('routeSheetSleep').textContent = stop.sleep[zh ? 1 : 0];
     var closeBtn = document.getElementById('routeSheetClose');
     closeBtn.setAttribute('aria-label', zh ? '關閉詳情' : 'Close details');
     closeBtn.setAttribute('data-sheet-focus', 'close');
-    var chips = rcStations[i].querySelectorAll('.day-chip');
     var daysHtml = '';
-    if (chips.length) {
-      Array.prototype.forEach.call(chips, function(chip){
-        daysHtml += '<a href="' + esc(chip.getAttribute('href')) +
-          '" data-sheet-day="' + esc(chip.getAttribute('data-day') || '') +
-          '" data-sheet-focus="day-' + esc(chip.getAttribute('data-day') || '') +
-          '">📅 ' + esc(chip.textContent.trim()) + ' ›</a>';
+    if (stop.chips.length) {
+      stop.chips.forEach(function(chip){
+        var dayIdx = rjDayIndex(chip[0]);
+        var cls = (tripState === 'during' && dayIdx === todayIdx) ? ' is-today'
+          : (tripState === 'after' ||
+             (tripState === 'during' && dayIdx >= 0 && dayIdx < todayIdx))
+            ? ' is-past' : '';
+        daysHtml += '<a class="' + cls.trim() + '" href="#' + esc(chip[0]) +
+          '" data-sheet-day="' + esc(chip[0]) +
+          '" data-sheet-focus="day-' + esc(chip[0]) + '">📅 ' +
+          esc(zh ? chip[3] : chip[1]) + ' ' + esc(zh ? chip[4] : chip[2]) +
+          ' ›</a>';
       });
     } else {
-      var main = rcStations[i].querySelector('.station-main');
-      var href = main ? main.getAttribute('href') : '#days';
-      daysHtml = '<a href="' + esc(href) + '" data-sheet-day="' +
-        esc(href.slice(1)) + '" data-sheet-focus="day-' + esc(href.slice(1)) +
-        '">📅 ' + (zh ? '睇嗰日行程' : 'View that day') + ' · ' +
-        esc(RC_DATES[i][zh ? 1 : 0]) + ' ›</a>';
+      var day = stop.days[0];
+      daysHtml = '<a href="#' + esc(day) + '" data-sheet-day="' + esc(day) +
+        '" data-sheet-focus="day-' + esc(day) + '">📅 ' +
+        (zh ? '睇嗰日行程' : 'View that day') + ' · ' +
+        esc(stop.dateShort[zh ? 1 : 0]) + ' ›</a>';
     }
     var daysWrap = document.getElementById('routeSheetDays');
     daysWrap.innerHTML = daysHtml;
     Array.prototype.forEach.call(daysWrap.querySelectorAll('a'), function(a){
       a.addEventListener('click', function(){
         var id = a.getAttribute('data-sheet-day');
-        rcCloseSheet(false);
+        rjCloseSheet(false);
         window.setTimeout(function(){ flashDay(id); }, reduced ? 60 : 520);
       });
     });
@@ -3053,195 +3204,169 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     prev.textContent = zh ? '‹ 上一站' : '‹ Prev';
     next.textContent = zh ? '下一站 ›' : 'Next ›';
     prev.disabled = i === 0;
-    next.disabled = i === 7;
+    next.disabled = i === RJ_N - 1;
     prev.setAttribute('data-sheet-focus', 'prev');
     next.setAttribute('data-sheet-focus', 'next');
     var dotsHtml = '';
-    for (var d = 0; d < 8; d++) {
+    for (var d = 0; d < RJ_N; d++) {
       dotsHtml += '<button type="button" class="route-sheet-dot" data-sheet-dot="' + d +
         '" data-sheet-focus="dot-' + d + '"' +
         (d === i ? ' aria-current="true"' : '') +
         ' aria-label="' + esc(zh
-          ? ('第' + (d + 1) + '站：' + RC_NAMES[d][1])
-          : ('Stop ' + (d + 1) + ': ' + RC_NAMES[d][0])) +
+          ? ('第' + (d + 1) + '站：' + RJ_STOPS[d].name[1])
+          : ('Stop ' + (d + 1) + ': ' + RJ_STOPS[d].name[0])) +
         '"><span aria-hidden="true"></span></button>';
     }
     var dotsWrap = document.getElementById('routeSheetDots');
     dotsWrap.innerHTML = dotsHtml;
     Array.prototype.forEach.call(dotsWrap.querySelectorAll('[data-sheet-dot]'), function(btn){
       btn.addEventListener('click', function(){
-        rcSheetIdx = Number(btn.getAttribute('data-sheet-dot'));
-        rcMarkVisited(rcSheetIdx);
-        rcRenderSheet(true);
+        rjSheetIdx = Number(btn.getAttribute('data-sheet-dot'));
+        rjMarkVisited(rjSheetIdx);
+        rjRenderSheet(true);
       });
     });
     if (activeKey) {
-      var again = rcSheet.querySelector('[data-sheet-focus="' + activeKey + '"]');
+      var again = rjSheet.querySelector('[data-sheet-focus="' + activeKey + '"]');
       if (again && !again.disabled) again.focus();
     }
   }
-  function rcMarkVisited(i){
-    rcStations.forEach(function(st, j){
-      st.classList.toggle('rc-visited', j === i);
+  function rjMarkVisited(i){
+    rjStopEls.forEach(function(el, j){
+      el.btn.classList.toggle('is-visited', j === i);
     });
   }
-  function rcOpenSheet(i){
-    if (!rcBackdrop) return;
-    rcSheetIdx = i;
-    rcSheetReturnFocus = document.activeElement;
-    rcSheetScrollY = window.scrollY;
-    rcMarkVisited(i);
-    rcRenderSheet(false);
-    rcBackdrop.hidden = false;
+  function rjOpenSheet(i){
+    if (!rjBackdrop) return;
+    rjSheetIdx = i;
+    rjSheetReturnFocus = document.activeElement;
+    rjSheetScrollY = window.scrollY;
+    rjMarkVisited(i);
+    rjRenderSheet(false);
+    rjBackdrop.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     document.getElementById('routeSheetClose').focus();
   }
-  function rcCloseSheet(restoreFocus){
-    if (rcSheetIdx === null || !rcBackdrop) return;
-    rcSheetIdx = null;
-    rcBackdrop.hidden = true;
+  function rjCloseSheet(restoreFocus){
+    if (rjSheetIdx === null || !rjBackdrop) return;
+    rjSheetIdx = null;
+    rjBackdrop.hidden = true;
     document.documentElement.style.overflow = '';
-    if (Math.abs(window.scrollY - rcSheetScrollY) > 1) {
-      window.scrollTo({top: rcSheetScrollY, behavior:'instant'});
+    if (Math.abs(window.scrollY - rjSheetScrollY) > 1) {
+      window.scrollTo({top: rjSheetScrollY, behavior:'instant'});
     }
-    if (restoreFocus !== false && rcSheetReturnFocus &&
-        document.contains(rcSheetReturnFocus)) {
-      rcSheetReturnFocus.focus();
+    if (restoreFocus !== false && rjSheetReturnFocus &&
+        document.contains(rjSheetReturnFocus)) {
+      rjSheetReturnFocus.focus();
     }
-    rcSchedule();
+    rjSchedule();
   }
 
-  if (rcMap && rcStations.length === 8) {
-    var rcNS = 'http://www.w3.org/2000/svg';
-    for (var rcI = 0; rcI < 7; rcI++) {
-      var base = document.createElementNS(rcNS, 'path');
-      base.setAttribute('class', 'route-seg' + (rcIsFlight(rcI) ? ' flight' : ''));
-      var prog = document.createElementNS(rcNS, 'path');
-      prog.setAttribute('class', 'route-prog' + (rcIsFlight(rcI) ? ' flight' : ''));
-      rcSvg.appendChild(base);
-      rcSvg.appendChild(prog);
-      rcSegs.push({path:base, prog:prog, len:0, start:0});
-    }
-    rcF = rcTargetF = rcTodayStation();
-    rcControls.hidden = false;
-    rcRailWrap.hidden = false;
-    rcMap.classList.add('has-car');
-    rcRebuild();
+  // ---- wiring ----
+  if (rjWrap && rjScene && rjTrack) {
     renderCarLabels();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(rcRebuild);
-    var rcResizeTimer = null, rcLastWinW = window.innerWidth;
+    rjLayout();
+    rjSchedule();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function(){ rjLayout(); rjSchedule(); });
+    }
+    window.addEventListener('load', function(){ rjLayout(); rjSchedule(); });
+
+    // Keep the frame loop alive while the wrapper is anywhere near
+    // the viewport, so the rail tracks even momentum/iframe scroll
+    // that fires few scroll events; scroll also wakes it directly.
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function(entries){
+        rjLoopWanted = entries.some(function(en){ return en.isIntersecting; });
+        if (rjLoopWanted) rjSchedule();
+      }, {rootMargin: '80% 0px 80% 0px'}).observe(rjWrap);
+    } else {
+      rjLoopWanted = true;
+    }
+    window.addEventListener('scroll', rjSchedule, {passive:true});
+    document.addEventListener('visibilitychange', function(){
+      if (!document.hidden) rjSchedule();
+    });
+
+    var rjResizeTimer = null, rjLastWinW = window.innerWidth;
     window.addEventListener('resize', function(){
-      // Freeze the pre-resize progress immediately: crossing a
-      // breakpoint changes station heights, so the same scrollY
-      // would imply a different station, and a frame running
-      // before the debounce would overwrite the target with it.
-      if (Math.abs(window.innerWidth - rcLastWinW) > 1 &&
-          rcResizeSavedF === null && rcMode === 'travel' &&
-          !rcOverview && rcSheetIdx === null) {
-        rcResizeSavedF = rcTargetF;
-      }
-      window.clearTimeout(rcResizeTimer);
-      rcResizeTimer = window.setTimeout(function(){
-        var widthChanged = Math.abs(window.innerWidth - rcLastWinW) > 1;
-        rcLastWinW = window.innerWidth;
-        rcRebuild();
-        // Re-anchor the scroll to preserve the progress fraction
-        // when the route is on screen mid-journey (height-only
-        // resizes, e.g. mobile URL bar, never move the page).
-        if (widthChanged && rcResizeSavedF !== null) {
-          var mr = rcMap.getBoundingClientRect();
-          var savedF = rcResizeSavedF;
-          rcResizeSavedF = null;
-          if (mr.bottom > 0 && mr.top < window.innerHeight) {
-            rcScrollToF(savedF, false);
-          }
-        } else {
-          rcResizeSavedF = null;
+      window.clearTimeout(rjResizeTimer);
+      rjResizeTimer = window.setTimeout(function(){
+        var widthChanged = Math.abs(window.innerWidth - rjLastWinW) > 1;
+        rjLastWinW = window.innerWidth;
+        var pBefore = rjOverview && rjOvSaved ? rjOvSaved.p
+          : rjProgressFromScroll();
+        var rect = rjWrap.getBoundingClientRect();
+        var onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
+        rjLayout();
+        // Preserve the progress fraction across a width/orientation
+        // change mid-route; height-only resizes (mobile URL bar)
+        // never move the page.
+        if (widthChanged && onScreen && !rjOverview && rjSheetIdx === null) {
+          rjScrollToP(pBefore, false);
+          rjPRender = pBefore;
         }
-        rcSchedule();
+        rjSchedule();
       }, 120);
     });
-    if (window.ResizeObserver) {
-      var rcLastW = 0, rcLastH = 0;
-      new ResizeObserver(function(entries){
-        var r = entries[0].contentRect;
-        if (Math.abs(r.width - rcLastW) > 1 || Math.abs(r.height - rcLastH) > 1) {
-          rcLastW = r.width; rcLastH = r.height;
-          rcRebuild();
-        }
-      }).observe(rcMap);
-    }
-    // Scrolling through the section travels the route. The first
-    // scroll with the map on screen hands over from date-aware
-    // parking; the lerp glides the car to the reading line.
-    window.addEventListener('scroll', function(){
-      if (rcMode === 'parked' && !rcOverview && rcSheetIdx === null) {
-        var mr = rcMap.getBoundingClientRect();
-        if (mr.bottom > 0 && mr.top < window.innerHeight) rcMode = 'travel';
-      }
-      rcSchedule();
-    }, {passive:true});
-    document.addEventListener('visibilitychange', function(){
-      if (!document.hidden) rcSchedule();
-    });
 
-    rcChapterBtns.forEach(function(btn, i){
+    rjChapterBtns.forEach(function(btn, i){
       btn.addEventListener('click', function(){
-        rcExitOverviewForTravel();
-        rcInertiaOn = false;
-        var ch = RC_CHAPTERS[i];
-        rcScrollToF(ch.start, true);
-        rcAnnounce('Chapter: ' + ch.en + ' — ' + RC_NAMES[ch.start][0] + '.',
-          '章節：' + ch.zh + '——' + RC_NAMES[ch.start][1] + '。');
+        if (rjOverview) rjExitOverview(false);
+        rjInertiaOn = false;
+        var ch = RJ_CHAPTERS[i];
+        rjScrollToP(ch.start / (RJ_N - 1), true);
+        rjAnnounce('Chapter: ' + ch.en + ' — ' + RJ_STOPS[ch.start].name[0] + '.',
+                   '章節：' + ch.zh + '——' + RJ_STOPS[ch.start].name[1] + '。');
       });
     });
-    if (rcOverviewBtn) rcOverviewBtn.addEventListener('click', function(){
-      if (rcOverview) rcSetOverview(false, true);
-      else rcSetOverview(true, false);
+    if (rjOverviewBtn) rjOverviewBtn.addEventListener('click', function(){
+      if (rjOverview) rjExitOverview(true);
+      else rjEnterOverview();
     });
 
-    // Drag empty map space (mouse/pen; touch keeps native scroll,
-    // which already travels the route). Amplified, with inertia
+    // Drag empty scene space (mouse/pen; touch keeps native scroll,
+    // which already travels the route 1:1). Amplified, with inertia
     // written back to the real window scroll.
-    var rcDrag = null, rcSuppressClick = false;
-    rcMap.addEventListener('pointerdown', function(e){
+    rjInner.addEventListener('pointerdown', function(e){
+      rjKbFocus = false;
       if (e.pointerType === 'touch' || e.button > 0) return;
-      if (e.target.closest && e.target.closest('a, button')) return;
-      rcExitOverviewForTravel();
-      rcInertiaOn = false;
-      rcDrag = {id:e.pointerId, startY:e.clientY, startScroll:window.scrollY,
+      if (e.target.closest && e.target.closest('a, .rj-chrome, .rj-rail')) return;
+      if (rjOverview) rjExitOverview(true);
+      rjInertiaOn = false;
+      rjDrag = {id:e.pointerId, startY:e.clientY, startScroll:window.scrollY,
         lastY:e.clientY, lastT:Date.now(), vel:0, moved:0};
-      rcMap.classList.add('is-dragging');
-      try { rcMap.setPointerCapture(e.pointerId); } catch(err){}
+      rjInner.classList.add('is-dragging');
+      try { rjInner.setPointerCapture(e.pointerId); } catch(err){}
+      rjSchedule();
     });
-    rcMap.addEventListener('pointermove', function(e){
-      if (!rcDrag || e.pointerId !== rcDrag.id) return;
-      var dy = e.clientY - rcDrag.startY;
-      rcDrag.moved = Math.max(rcDrag.moved, Math.abs(dy));
-      var now = Date.now(), dt = Math.max(1, now - rcDrag.lastT);
-      rcDrag.vel = -((e.clientY - rcDrag.lastY) * 1.6) / dt * 16; // scroll px/frame
-      rcDrag.lastY = e.clientY; rcDrag.lastT = now;
-      window.scrollTo({top: rcDrag.startScroll - dy * 1.6, behavior:'instant'});
-      rcMode = 'travel';
-      rcSchedule();
+    rjInner.addEventListener('pointermove', function(e){
+      if (!rjDrag || e.pointerId !== rjDrag.id) return;
+      var dy = e.clientY - rjDrag.startY;
+      rjDrag.moved = Math.max(rjDrag.moved, Math.abs(dy));
+      var now = Date.now(), dt = Math.max(1, now - rjDrag.lastT);
+      rjDrag.vel = -((e.clientY - rjDrag.lastY) * 1.6) / dt * 16;
+      rjDrag.lastY = e.clientY; rjDrag.lastT = now;
+      window.scrollTo({top: rjDrag.startScroll - dy * 1.6, behavior:'instant'});
+      rjSchedule();
     });
-    function rcEndDrag(e){
-      if (!rcDrag || e.pointerId !== rcDrag.id) return;
-      var vel = rcDrag.vel, moved = rcDrag.moved;
-      rcDrag = null;
-      rcMap.classList.remove('is-dragging');
-      if (moved > 6) rcSuppressClick = true;
+    function rjEndDrag(e){
+      if (!rjDrag || e.pointerId !== rjDrag.id) return;
+      var vel = rjDrag.vel, moved = rjDrag.moved;
+      rjDrag = null;
+      rjInner.classList.remove('is-dragging');
+      if (moved > 6) rjSuppressClick = true;
       if (!reduced && Math.abs(vel) > 1.2) {
-        rcInertiaV = Math.max(-42, Math.min(42, vel));
-        rcInertiaOn = true;
-        rcSchedule();
+        rjInertiaV = Math.max(-42, Math.min(42, vel));
+        rjInertiaOn = true;
       }
+      rjSchedule();
     }
-    rcMap.addEventListener('pointerup', rcEndDrag);
-    rcMap.addEventListener('pointercancel', rcEndDrag);
-    rcMap.addEventListener('click', function(e){
-      if (rcSuppressClick) {
-        rcSuppressClick = false;
+    rjInner.addEventListener('pointerup', rjEndDrag);
+    rjInner.addEventListener('pointercancel', rjEndDrag);
+    rjInner.addEventListener('click', function(e){
+      if (rjSuppressClick) {
+        rjSuppressClick = false;
         e.preventDefault();
         e.stopPropagation();
       }
@@ -3249,85 +3374,88 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 
     // Scrub rail: read the fraction first, before any render or
     // layout change writes progress back into the rail.
-    var rcScrub = null;
-    function rcRailFraction(clientY){
-      var r = rcRail.getBoundingClientRect();
+    function rjRailFraction(clientY){
+      var r = rjRail.getBoundingClientRect();
       var travel = Math.max(1, r.height - 44);
-      return Math.max(0, Math.min(1, (clientY - r.top - 22) / travel));
+      return rjClamp01((clientY - r.top - 22) / travel);
     }
-    function rcScrubTo(frac){
-      rcExitOverviewForTravel();
-      rcInertiaOn = false;
-      rcScrollToF(frac * 7, false);
+    function rjScrubTo(frac){
+      if (rjOverview) rjExitOverview(false);
+      rjInertiaOn = false;
+      rjScrollToP(frac, false);
     }
-    rcRail.addEventListener('pointerdown', function(e){
-      var frac = rcRailFraction(e.clientY);
-      rcScrub = {id:e.pointerId};
-      try { rcRail.setPointerCapture(e.pointerId); } catch(err){}
+    rjRail.addEventListener('pointerdown', function(e){
+      var frac = rjRailFraction(e.clientY);
+      rjScrub = {id:e.pointerId};
+      try { rjRail.setPointerCapture(e.pointerId); } catch(err){}
       e.preventDefault();
-      rcScrubTo(frac);
+      rjScrubTo(frac);
+      rjSchedule();
     });
-    rcRail.addEventListener('pointermove', function(e){
-      if (!rcScrub || e.pointerId !== rcScrub.id) return;
-      var frac = rcRailFraction(e.clientY);
-      rcScrubTo(frac);
+    rjRail.addEventListener('pointermove', function(e){
+      if (!rjScrub || e.pointerId !== rjScrub.id) return;
+      var frac = rjRailFraction(e.clientY);
+      rjScrubTo(frac);
     });
-    function rcEndScrub(e){
-      if (rcScrub && e.pointerId === rcScrub.id) rcScrub = null;
+    function rjEndScrub(e){
+      if (rjScrub && e.pointerId === rjScrub.id) rjScrub = null;
+      rjSchedule();
     }
-    rcRail.addEventListener('pointerup', rcEndScrub);
-    rcRail.addEventListener('pointercancel', rcEndScrub);
-    rcRail.addEventListener('keydown', function(e){
-      var cur = rcTargetF, next = null; // read value before render
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = cur + 0.25;
-      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = cur - 0.25;
-      else if (e.key === 'PageDown') next = cur + 1;
-      else if (e.key === 'PageUp') next = cur - 1;
+    rjRail.addEventListener('pointerup', rjEndScrub);
+    rjRail.addEventListener('pointercancel', rjEndScrub);
+    rjRail.addEventListener('keydown', function(e){
+      var cur = rjP, next = null; // read value before render
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = cur + 0.25 / (RJ_N - 1);
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = cur - 0.25 / (RJ_N - 1);
+      else if (e.key === 'PageDown') next = cur + 1 / (RJ_N - 1);
+      else if (e.key === 'PageUp') next = cur - 1 / (RJ_N - 1);
       else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = 7;
+      else if (e.key === 'End') next = 1;
       if (next === null) return;
       e.preventDefault();
-      rcExitOverviewForTravel();
-      rcInertiaOn = false;
-      rcScrollToF(next, false);
+      rjScrubTo(rjClamp01(next));
     });
 
-    rcStations.forEach(function(st, i){
-      var main = st.querySelector('.station-main');
-      if (!main) return;
-      main.addEventListener('click', function(e){
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
-        e.preventDefault();
-        rcOpenSheet(i);
+    window.addEventListener('keydown', function(e){
+      if (e.key === 'Tab') rjKbFocus = true;
+    });
+    rjStopEls.forEach(function(el, i){
+      el.btn.addEventListener('click', function(){ rjOpenSheet(i); });
+      el.btn.addEventListener('focus', function(){
+        // Keyboard travel: bring the focused stop to the focus line.
+        if (!rjKbFocus || rjOverview) return;
+        if (Math.abs(rjP - i / (RJ_N - 1)) > 0.03) {
+          rjScrollToP(i / (RJ_N - 1), false);
+        }
       });
     });
-    if (rcBackdrop) {
-      rcBackdrop.addEventListener('click', function(e){
-        if (e.target === rcBackdrop) rcCloseSheet(true);
+    if (rjBackdrop) {
+      rjBackdrop.addEventListener('click', function(e){
+        if (e.target === rjBackdrop) rjCloseSheet(true);
       });
       document.getElementById('routeSheetClose')
-        .addEventListener('click', function(){ rcCloseSheet(true); });
+        .addEventListener('click', function(){ rjCloseSheet(true); });
       document.getElementById('routeSheetPrev')
         .addEventListener('click', function(){
-          if (rcSheetIdx > 0) {
-            rcSheetIdx--; rcMarkVisited(rcSheetIdx); rcRenderSheet(true);
+          if (rjSheetIdx > 0) {
+            rjSheetIdx--; rjMarkVisited(rjSheetIdx); rjRenderSheet(true);
           }
         });
       document.getElementById('routeSheetNext')
         .addEventListener('click', function(){
-          if (rcSheetIdx < 7) {
-            rcSheetIdx++; rcMarkVisited(rcSheetIdx); rcRenderSheet(true);
+          if (rjSheetIdx < RJ_N - 1) {
+            rjSheetIdx++; rjMarkVisited(rjSheetIdx); rjRenderSheet(true);
           }
         });
-      rcSheet.addEventListener('keydown', function(e){
+      rjSheet.addEventListener('keydown', function(e){
         if (e.key === 'Escape') {
           e.preventDefault();
-          rcCloseSheet(true);
+          rjCloseSheet(true);
           return;
         }
         if (e.key !== 'Tab') return;
         var focusables = Array.prototype.slice.call(
-          rcSheet.querySelectorAll('button:not(:disabled), a[href]'));
+          rjSheet.querySelectorAll('button:not(:disabled), a[href]'));
         if (!focusables.length) return;
         var first = focusables[0], last = focusables[focusables.length - 1];
         if (e.shiftKey && document.activeElement === first) {
@@ -3337,7 +3465,6 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         }
       });
     }
-    rcSchedule();
   }
 
   // Money: HKD ⇄ NZD converter + bill split for 6. Bills, traveller
