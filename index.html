@@ -146,9 +146,83 @@ section[id]{scroll-margin-top:14px}
 .badge.option{background:var(--blue-soft);color:var(--blue)}
 .badge.fixed{background:var(--pink-soft);color:var(--rose-deep)}
 
-/* anchors */
+/* anchors: whole section collapsed by default behind a tap-to-expand
+   header (the route scene above already covers these stops) */
 .anchors{display:grid;gap:12px}
 @media(min-width:640px){.anchors{grid-template-columns:1fr 1fr}}
+.anchors-fold{border:1.5px solid var(--line);border-radius:20px;background:var(--card);
+  box-shadow:var(--shadow);overflow:hidden}
+.anchors-summary{cursor:pointer;list-style:none;min-height:68px;display:flex;align-items:center;
+  gap:12px;padding:14px 18px}
+.anchors-summary::-webkit-details-marker{display:none}
+.anchors-summary:hover{background:var(--pink-soft)}
+.anchors-summary:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:20px}
+.anchors-summary-main{flex:1 1 auto;min-width:0}
+.anchors-summary h2{font-size:1.45rem;font-weight:600}
+.anchors-hint{display:block;color:var(--muted);font-weight:700;font-size:.92rem;margin-top:2px}
+.anchors-count{flex:0 0 auto;background:var(--pink);color:#5b2436;font-weight:800;
+  border-radius:999px;min-width:34px;height:34px;display:grid;place-items:center;padding:0 10px}
+@media (prefers-color-scheme:dark){.anchors-count{color:#ffe9ef}}
+.anchors-chev{flex:0 0 auto;color:var(--rose);font-weight:800;font-size:1.15rem;line-height:1;
+  transition:transform .2s ease}
+.anchors-fold[open] .anchors-chev{transform:rotate(180deg)}
+@media(max-width:520px){
+  .anchors-summary{gap:10px;padding:13px 14px}
+  .anchors-summary h2{font-size:1.28rem}
+  .anchors-hint{font-size:.88rem}
+}
+.anchors-panel{padding:2px 14px 16px}
+.anchors-panel .sec-intro{margin:6px 4px 14px}
+@media print{
+  .anchors-fold:not([open])>.anchors-panel{display:block}
+  .anchors-chev,.anchors-hint{display:none}
+}
+
+/* day picker sheet (dock Days): pick a day, jump to its card */
+.day-picker-backdrop{position:fixed;inset:0;z-index:90;display:grid;
+  align-items:end;justify-items:center;background:rgba(43,24,33,.48)}
+.day-picker-backdrop[hidden]{display:none}
+.day-picker{background:var(--card);color:var(--ink);width:min(580px,100%);
+  max-height:88dvh;display:flex;flex-direction:column;border-radius:26px 26px 0 0;
+  padding:18px 18px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 -14px 44px rgba(43,24,33,.35);animation:sheetUp .24s ease}
+@media(min-width:640px){
+  .day-picker-backdrop{align-items:center;padding:22px}
+  .day-picker{border-radius:26px;max-height:86dvh}
+}
+.day-picker-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.day-picker-titles{flex:1 1 auto;min-width:0}
+.day-picker-titles h3{font-size:1.32rem}
+.day-picker-sub{margin:3px 0 0;color:var(--muted);font-weight:700;font-size:.94rem}
+.day-picker-close{flex:0 0 auto;width:44px;height:44px;border-radius:50%;
+  border:1.5px solid var(--line);background:var(--paper2);color:var(--ink);
+  font:inherit;font-weight:800;cursor:pointer}
+.day-picker-close:focus-visible,.day-pick:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.day-picker-list{overflow-y:auto;display:grid;gap:8px;padding:8px 2px 2px;
+  grid-auto-rows:max-content;align-content:start;
+  -webkit-overflow-scrolling:touch}
+.day-pick{appearance:none;-webkit-appearance:none;width:100%;min-height:64px;
+  display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;
+  font:inherit;color:var(--ink);background:var(--paper2);
+  border:1.5px solid var(--line);border-radius:16px;padding:10px 14px}
+.day-pick:hover{border-color:var(--rose)}
+.day-pick.is-past{opacity:.58}
+.day-pick.is-default{border-color:var(--rose);border-width:2.5px;background:var(--pink-soft);
+  box-shadow:0 4px 14px rgba(194,73,107,.25)}
+.dp-date{flex:0 0 auto;text-align:center;min-width:58px}
+.dp-date b{display:block;font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  font-size:1.05rem;color:var(--brown);line-height:1.15;white-space:nowrap}
+.dp-date span{display:block;font-size:.82rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.dp-main{flex:1 1 auto;min-width:0}
+.dp-place{display:block;font-weight:800;overflow-wrap:anywhere;line-height:1.35}
+.dp-badge{display:inline-block;margin-top:3px;font-size:.78rem;font-weight:800;
+  padding:2px 10px;border-radius:999px;background:var(--rose);color:#fff;white-space:nowrap}
+@media (prefers-color-scheme:dark){.dp-badge{color:#4a1f30}}
+.dp-badge.next{background:var(--pink);color:#5b2436}
+@media (prefers-color-scheme:dark){.dp-badge.next{color:#ffe9ef}}
+.dp-weather{flex:0 0 auto;font-size:1.45rem;line-height:1}
+.dp-go{flex:0 0 auto;color:var(--rose-deep);font-weight:800;font-size:1.1rem}
+@media print{.day-picker-backdrop{display:none!important}}
 .anchor{padding:16px 18px}
 .anchor .when{font-size:.86rem;font-weight:800;letter-spacing:.05em;color:var(--rose);text-transform:uppercase}
 .anchor h3{font-size:1.08rem;margin:4px 0 4px}
@@ -861,7 +935,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 
 <nav class="dock" aria-label="Trip navigation">
   <a class="dock-item active" href="#glance" aria-label="Route map" aria-current="true"><span class="dock-icon" aria-hidden="true">🗺️</span><span class="dock-label" data-zh="路線">Route</span></a>
-  <a class="dock-item" href="#days" aria-label="Day by day itinerary"><span class="dock-icon" aria-hidden="true">📅</span><span class="dock-label" data-zh="行程">Days</span></a>
+  <a class="dock-item" id="daysDockBtn" href="#days" aria-label="Choose a day" aria-haspopup="dialog" aria-expanded="false" aria-controls="dayPicker"><span class="dock-icon" aria-hidden="true">📅</span><span class="dock-label" data-zh="行程">Days</span></a>
   <a class="dock-item" href="#weather" aria-label="Weather calendar"><span class="dock-icon" aria-hidden="true">🌦️</span><span class="dock-label" data-zh="天氣">Weather</span></a>
   <a class="dock-item" href="#money" aria-label="Money and bill split"><span class="dock-icon" aria-hidden="true">💰</span><span class="dock-label" data-zh="夾錢">Money</span></a>
   <a class="dock-item" href="#packing" aria-label="Packing checklist"><span class="dock-icon" aria-hidden="true">🎒</span><span class="dock-label" data-zh="行李">Packing</span></a>
@@ -869,6 +943,19 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 
 <div class="lang-toggle lang-toggle-floating" role="group" aria-label="Language / 語言">
   <button type="button" data-lang="en" class="active" aria-pressed="true" aria-label="English">EN</button><span class="sep" aria-hidden="true">|</span><button type="button" data-lang="zh" aria-pressed="false" aria-label="繁體中文">中</button>
+</div>
+
+<div class="day-picker-backdrop" id="dayPickerBackdrop" hidden>
+  <div class="day-picker" id="dayPicker" role="dialog" aria-modal="true" aria-labelledby="dayPickerTitle">
+    <div class="day-picker-head">
+      <div class="day-picker-titles">
+        <h3 id="dayPickerTitle" data-zh="📅 揀邊一日？">📅 Which day?</h3>
+        <p class="day-picker-sub" id="dayPickerSub"></p>
+      </div>
+      <button type="button" class="day-picker-close" id="dayPickerClose" aria-label="Close day picker">✕</button>
+    </div>
+    <div class="day-picker-list" id="dayPickerList"></div>
+  </div>
 </div>
 
 <main class="wrap">
@@ -999,7 +1086,17 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 
   <!-- 01 Anchors -->
   <section id="anchors">
-    <div class="sec-head"><span class="sec-num">01</span><h2>📌 Booked anchors</h2></div>
+    <details class="anchors-fold" id="anchorsFold">
+      <summary class="anchors-summary">
+        <span class="sec-num" aria-hidden="true">01</span>
+        <span class="anchors-summary-main">
+          <h2>📌 Booked anchors</h2>
+          <span class="anchors-hint" id="anchorsHint">9 items · tap to expand</span>
+        </span>
+        <span class="anchors-count" aria-hidden="true">9</span>
+        <span class="anchors-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="anchors-panel">
     <p class="sec-intro" data-zh="固定時間一覽——撳任何一格跳去嗰日行程，撳「詳細」睇細節。">Fixed times at a glance — tap any block to jump to that day, or Details for the fine print.</p>
     <div class="anchors">
       <article class="card anchor">
@@ -1075,6 +1172,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         <a class="anchor-jump" href="#j4" aria-label="View the 4 Jan itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
       </article>
     </div>
+      </div>
+    </details>
   </section>
 
 
@@ -2221,6 +2320,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   };
   var ZH_ATTR = {
     "Trip navigation":"旅程導覽","Route map":"路線圖","Day by day itinerary":"每日行程",
+    "Choose a day":"揀邊一日","Close day picker":"關閉揀日子",
     "Weather calendar":"天氣日曆","Money and bill split":"夾錢同分帳","Packing checklist":"執行李清單",
     "Swap HKD and NZD":"對調港幣同紐元","HKD per 1 NZD":"每1紐元兌港幣",
     "Quick NZD amounts":"常用紐元金額",
@@ -2304,6 +2404,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   dockItems.forEach(function(item){
     item.addEventListener('click', function(){
       userNav = true;
+      if (item.id === 'daysDockBtn') { setDockActive('days'); return; }
       dockLockTarget = item.getAttribute('href').slice(1);
       setDockActive(dockLockTarget);
       dockLockUntil = Date.now() + (reduced ? 200 : 2500);
@@ -2734,6 +2835,183 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   window.addEventListener('hashchange', function(){
     flashDay(window.location.hash.slice(1));
   });
+
+  // Booked anchors fold: collapsed by default (the route scene above
+  // already shows these stops); the expanded/collapsed choice is
+  // remembered on this device.
+  var anchorsFold = document.getElementById('anchorsFold');
+  var anchorsHint = document.getElementById('anchorsHint');
+  var ANCHORS_KEY = 'nz-south-island-trip-2026-anchors-open-v1';
+  function renderAnchorsHint(){
+    if (!anchorsFold || !anchorsHint) return;
+    var zh = document.documentElement.lang === 'zh-Hant';
+    var n = anchorsFold.querySelectorAll('.anchor').length;
+    anchorsHint.textContent = anchorsFold.open
+      ? (zh ? (n + ' 項 · 撳標題摺疊') : (n + ' items · tap to collapse'))
+      : (zh ? (n + ' 項 · 撳開睇晒') : (n + ' items · tap to expand'));
+  }
+  if (anchorsFold) {
+    try {
+      if (window.localStorage.getItem(ANCHORS_KEY) === '1') anchorsFold.open = true;
+    } catch(e) { /* storage blocked: stay collapsed by default */ }
+    anchorsFold.addEventListener('toggle', function(){
+      renderAnchorsHint();
+      try {
+        window.localStorage.setItem(ANCHORS_KEY, anchorsFold.open ? '1' : '0');
+      } catch(e) { /* in-session only */ }
+    });
+    renderAnchorsHint();
+  }
+
+  // Day picker (dock 📅 Days): lists every trip day; the default
+  // selection is today (same Hong Kong / Pacific/Auckland date logic
+  // as the trip status above), the first day before the trip and the
+  // last day after it. Choosing a day scrolls to its card + flashes it.
+  var DAY_PICK_PLACES = [
+    ['Hong Kong → Christchurch','香港 → 基督城'],
+    ['Christchurch','基督城'],
+    ['Christchurch → Kaikoura','基督城 → 凱庫拉'],
+    ['Kaikoura → Lake Tekapo','凱庫拉 → 蒂卡波湖'],
+    ['Lake Tekapo','蒂卡波湖'],
+    ['Mount Cook → Omarama','庫克山 → 奧馬拉馬'],
+    ['Omarama → Wanaka → Queenstown','奧馬拉馬 → 瓦納卡 → 皇后鎮'],
+    ['Queenstown → Glenorchy','皇后鎮 → 格林諾奇'],
+    ['Queenstown','皇后鎮'],
+    ['Queenstown · Shotover Jet','皇后鎮 · Shotover Jet'],
+    ['Queenstown → Arrowtown','皇后鎮 → 箭鎮'],
+    ['Queenstown → Hong Kong','皇后鎮 → 香港']
+  ];
+  var DAY_PICK_DATES = [
+    ['24 Dec','Thu','12月24日','週四'],['25 Dec','Fri','12月25日','週五'],
+    ['26 Dec','Sat','12月26日','週六'],['27 Dec','Sun','12月27日','週日'],
+    ['28 Dec','Mon','12月28日','週一'],['29 Dec','Tue','12月29日','週二'],
+    ['30 Dec','Wed','12月30日','週三'],['31 Dec','Thu','12月31日','週四'],
+    ['1 Jan','Fri','1月1日','週五'],['2 Jan','Sat','1月2日','週六'],
+    ['3 Jan','Sun','1月3日','週日'],['4 Jan','Mon','1月4日','週一']
+  ];
+  var dayPickerBackdrop = document.getElementById('dayPickerBackdrop');
+  var dayPickerList = document.getElementById('dayPickerList');
+  var dayPickerSub = document.getElementById('dayPickerSub');
+  var daysDockBtn = document.getElementById('daysDockBtn');
+  var dayPickerOpen = false;
+  var dayPickerReturnFocus = null;
+  function dayPickerDefaultIdx(){
+    if (tripState === 'during') return todayIdx;
+    return tripState === 'before' ? 0 : TRIP_DAYS.length - 1;
+  }
+  function renderDayPicker(){
+    if (!dayPickerList) return;
+    var zh = document.documentElement.lang === 'zh-Hant';
+    var def = dayPickerDefaultIdx();
+    if (dayPickerSub) {
+      dayPickerSub.textContent = tripState === 'during'
+        ? (zh ? '今日已幫你揀好——撳任何一日跳去嗰日行程。'
+              : 'Today is picked for you — tap any day to jump to it.')
+        : (tripState === 'before'
+          ? (zh ? '未出發，預設揀第一日——撳任何一日跳去嗰日行程。'
+                : 'Before the trip, so day one is picked — tap any day to jump to it.')
+          : (zh ? '旅程已完成，預設揀最後一日——撳任何一日重溫。'
+                : 'Trip finished, so the last day is picked — tap any day to revisit it.'));
+    }
+    dayPickerList.innerHTML = TRIP_DAYS.map(function(d, i){
+      var key = d[1];
+      var isToday = tripState === 'during' && i === todayIdx;
+      var isPast = tripState === 'after' || (tripState === 'during' && i < todayIdx);
+      var badge = isToday
+        ? '<span class="dp-badge">' + (zh ? '📍 今日' : '📍 Today') + '</span>'
+        : (tripState === 'before' && i === 0
+          ? '<span class="dp-badge next">' + (zh ? '⏳ 即將開始' : '⏳ Up next') + '</span>'
+          : (tripState === 'after' && i === TRIP_DAYS.length - 1
+            ? '<span class="dp-badge next">' + (zh ? '🏠 最後一日' : '🏠 Last day') + '</span>'
+            : ''));
+      var icon = WEATHER[key] ? WEATHER[key][0] : '✈️';
+      var date = DAY_PICK_DATES[i];
+      return '<button type="button" class="day-pick' +
+        (i === def ? ' is-default' : '') + (isPast ? ' is-past' : '') +
+        '" data-pick-day="' + key + '"' +
+        (isToday ? ' aria-current="date"' : '') + '>' +
+        '<span class="dp-date"><b>' + esc(zh ? date[2] : date[0]) + '</b>' +
+        '<span>' + esc(zh ? date[3] : date[1]) + '</span></span>' +
+        '<span class="dp-main"><span class="dp-place">' +
+        esc(DAY_PICK_PLACES[i][zh ? 1 : 0]) + '</span>' + badge + '</span>' +
+        '<span class="dp-weather" aria-hidden="true">' + icon + '</span>' +
+        '<span class="dp-go" aria-hidden="true">›</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(dayPickerList.querySelectorAll('[data-pick-day]'),
+      function(btn){
+        btn.addEventListener('click', function(){
+          goToDay(btn.getAttribute('data-pick-day'));
+        });
+      });
+  }
+  function openDayPicker(){
+    if (!dayPickerBackdrop || dayPickerOpen) return;
+    dayPickerOpen = true;
+    userNav = true;
+    dayPickerReturnFocus = document.activeElement;
+    renderDayPicker();
+    dayPickerBackdrop.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    setDockDimmed(false);
+    if (daysDockBtn) daysDockBtn.setAttribute('aria-expanded', 'true');
+    var def = dayPickerList
+      ? dayPickerList.querySelector('.day-pick.is-default') : null;
+    if (def) {
+      def.focus({preventScroll:true});
+      def.scrollIntoView({block:'center'});
+    }
+  }
+  function closeDayPicker(restoreFocus){
+    if (!dayPickerBackdrop || !dayPickerOpen) return;
+    dayPickerOpen = false;
+    dayPickerBackdrop.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (daysDockBtn) daysDockBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus !== false && dayPickerReturnFocus &&
+        document.contains(dayPickerReturnFocus)) {
+      dayPickerReturnFocus.focus({preventScroll:true});
+    }
+    if (typeof spyUpdate === 'function' && spySections) spyUpdate();
+  }
+  function goToDay(id){
+    var card = document.getElementById(id);
+    closeDayPicker(false);
+    if (!card) return;
+    setDockActive('days');
+    dockLockTarget = 'days';
+    dockLockUntil = Date.now() + (reduced ? 200 : 2500);
+    try { window.history.replaceState(null, '', '#' + id); } catch(e) {}
+    card.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'});
+    window.setTimeout(function(){ flashDay(id); }, reduced ? 60 : 520);
+  }
+  if (daysDockBtn) {
+    daysDockBtn.addEventListener('click', function(e){
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      openDayPicker();
+    });
+  }
+  if (dayPickerBackdrop) {
+    dayPickerBackdrop.addEventListener('click', function(e){
+      if (e.target === dayPickerBackdrop) closeDayPicker(true);
+    });
+    document.getElementById('dayPickerClose')
+      .addEventListener('click', function(){ closeDayPicker(true); });
+    document.addEventListener('keydown', function(e){
+      if (!dayPickerOpen) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeDayPicker(true); return; }
+      if (e.key !== 'Tab') return;
+      var focusables = Array.prototype.slice.call(
+        dayPickerBackdrop.querySelectorAll('button:not([disabled])'));
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    });
+  }
 
   // Road journey route scene (vertical, pinned): a tall scroll
   // wrapper drives one full-bleed scene. The scene is pinned with
@@ -5599,6 +5877,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     updatePackProgress();
     renderWeatherDetail();
     renderTripStatus();
+    if (typeof renderAnchorsHint === 'function') renderAnchorsHint();
+    if (dayPickerOpen && typeof renderDayPicker === 'function') renderDayPicker();
     renderMoney();
     if (typeof renderCarLabels === 'function') renderCarLabels();
     if (typeof rcRebuild === 'function') rcRebuild();
