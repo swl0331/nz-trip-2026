@@ -909,6 +909,75 @@ section[id]{scroll-margin-top:14px}
   .more summary{display:none}
 }
 
+
+/* Shortcut containers: every sub-section lives in a tappable card —
+   icon bubble + title + one-line subtitle + chevron; tap to expand.
+   Primary sub-sections start open, secondary ones collapsed. */
+.shortcut{padding:0;margin:0 0 12px;scroll-margin-top:14px}
+.shortcut>summary{cursor:pointer;list-style:none;min-height:64px;display:flex;align-items:center;
+  gap:12px;padding:12px 14px}
+.shortcut>summary::-webkit-details-marker{display:none}
+.shortcut>summary:hover{background:var(--pink-soft)}
+.shortcut[open]>summary{background:var(--paper2)}
+.shortcut>summary:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:20px}
+.shortcut-icon{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--pink-soft);
+  display:grid;place-items:center;font-size:1.3rem;line-height:1}
+.sc-blue .shortcut-icon{background:var(--blue-soft)}
+.sc-green .shortcut-icon{background:var(--green-soft)}
+.sc-amber .shortcut-icon{background:var(--amber-soft)}
+.shortcut-main{flex:1 1 auto;min-width:0}
+.shortcut-title{display:block;font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC","Nunito",sans-serif;
+  font-weight:600;font-size:1.1rem;line-height:1.3;color:var(--brown);overflow-wrap:anywhere}
+.shortcut-sub{display:block;color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.4;
+  margin-top:1px;overflow-wrap:anywhere}
+.shortcut-chev{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--card);
+  border:1.5px solid var(--line);display:grid;place-items:center;color:var(--rose);
+  font-weight:800;line-height:1;transition:transform .2s ease}
+.shortcut[open]>summary .shortcut-chev{transform:rotate(180deg)}
+.shortcut-body{border-top:1.5px dashed var(--line);padding:14px}
+.shortcut-body>:first-child{margin-top:0}
+.shortcut-body>:last-child{margin-bottom:0}
+.shortcut-nav{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+.shortcut-chip{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border-radius:999px;
+  background:var(--card);border:1.5px solid var(--pink);color:var(--rose-deep);font-weight:800;
+  font-size:.92rem;text-decoration:none}
+.shortcut-chip:hover{background:var(--pink-soft)}
+.shortcut-chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.shortcut-chip{font:inherit;cursor:pointer}
+/* existing groups / cards become shortcuts without double padding */
+.group.shortcut{padding:0}
+.group.shortcut .group-body{padding:12px 16px 16px}
+.money-card.shortcut{padding:0;margin-bottom:12px}
+.money-card.shortcut .shortcut-body{padding:16px}
+.pack-intro.shortcut{padding:0;margin-bottom:12px}
+.official.shortcut{margin-top:12px;background:var(--card)}
+.stay.shortcut,.check.shortcut{padding:0}
+.check.shortcut{border-left:6px solid var(--amber)}
+.stay.shortcut .addr{margin:0}
+.weather-summary.shortcut{background:var(--card)}
+.weather-summary.shortcut .shortcut-body{background:linear-gradient(135deg,var(--pink-soft),var(--blue-soft))}
+.shortcut .cal-card{border:0;box-shadow:none;padding:0;background:transparent}
+.shortcut .weather-detail{border:0;box-shadow:none;background:var(--paper2);
+  border-radius:16px;padding:16px;margin-top:12px}
+.shortcut .weather-sources{margin:0}
+.shortcut .fees,.shortcut .drives{gap:12px}
+/* Details inside a card = mini shortcut bar */
+.more{border-top:0;margin-top:10px}
+.more summary{background:var(--pink-soft);border:1.5px solid var(--pink);border-radius:12px;
+  padding:6px 12px;min-height:44px}
+.more summary:hover{border-color:var(--rose)}
+.more summary .chev{width:28px;height:28px;border-radius:50%;background:var(--card);
+  border:1.5px solid var(--line);display:grid;place-items:center}
+@media(max-width:639px){
+  .shortcut>summary{gap:10px;padding:11px 12px;min-height:60px}
+  .shortcut-icon{width:40px;height:40px;font-size:1.18rem}
+  .shortcut-title{font-size:1.04rem}
+  .shortcut-sub{font-size:.87rem}
+  .shortcut-body{padding:12px}
+  .money-card.shortcut .shortcut-body{padding:14px 12px}
+  .shortcut-chip{padding:8px 13px;font-size:.9rem}
+}
+
 footer{margin-top:44px;text-align:center;color:var(--muted);font-weight:600}
 footer .big{font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:1.25rem;color:var(--rose);font-weight:600}
 footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px solid var(--card);box-shadow:var(--shadow);margin:0 auto 16px;width:100%}
@@ -927,7 +996,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   .dock,.lang-toggle-floating{display:none}
   body{background:#fff}
   .card{box-shadow:none;break-inside:avoid}
-  .stay details{display:block}
+  .shortcut:not([open])>*:not(summary),.group:not([open])>*:not(summary),.anchors-fold:not([open])>*:not(summary){display:block}
+  .shortcut>summary .shortcut-chev{display:none}
 }
 </style>
 </head>
@@ -976,7 +1046,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   <!-- Journey route: road-journey scene (full-bleed, JS-pinned) -->
   <section id="glance">
     <div class="sec-head"><span class="sec-num" aria-hidden="true">🗺️</span><h2 data-zh="旅程路線圖">Journey route</h2></div>
-    <p class="sec-intro points" id="routeHint" role="list"><span class="pt" role="listitem"><b data-zh="移動：">Move:</b> <span data-zh="碌頁、拖地圖、拉右邊進度軌，或者撳章節">Scroll, drag the scene, scrub the side rail or tap a chapter</span></span><span class="pt" role="listitem"><span data-zh="粉紅車仔就會跟住你行勻全程（飛機段會變飛機 ✈️）">The little pink car travels the route with you — it turns into a plane ✈️ for the flights</span></span><span class="pt" role="listitem"><b data-zh="撳一站：">Tap a stop:</b> <span data-zh="睇詳情，入面有日期連結一撳跳去嗰日">See its details, with day links inside</span></span><span class="pt" role="listitem"><b data-zh="🏠 =">🏠 =</b> <span data-zh="嗰晚瞓邊">Where we sleep</span></span></p>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><a class="shortcut-chip" href="#routeHow" data-shortcut="routeHow"><span data-zh="🧭 點用">🧭 How to use</span></a><a class="shortcut-chip" href="#anchorsFold" data-shortcut="anchorsFold"><span data-zh="📌 重點">📌 Anchors</span></a></nav>
+    <details class="card shortcut sc-blue" id="routeHow">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🧭</span><span class="shortcut-main"><span class="shortcut-title" data-zh="點用">How to use</span><span class="shortcut-sub" data-zh="碌、拖，或者撳一站">Scroll, drag or tap a stop</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body"><p class="points" role="list"><span class="pt" role="listitem"><b data-zh="移動：">Move:</b> <span data-zh="碌頁、拖地圖、拉右邊進度軌，或者撳章節">Scroll, drag, scrub the side rail or tap a chapter</span></span><span class="pt" role="listitem"><b data-zh="撳一站：">Tap a stop:</b> <span data-zh="睇詳情，入面有日期連結">Details, with day links inside</span></span><span class="pt" role="listitem"><b>🏠 =</b> <span data-zh="嗰晚瞓邊">Where we sleep</span></span></p></div>
+    </details>
     <div class="rj-wrap" id="rjWrap">
       <div class="rj-scene" id="rjScene">
         <div class="rj-inner" id="rjInner">
@@ -1097,12 +1171,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         <span class="anchors-chev" aria-hidden="true">▾</span>
       </summary>
       <div class="anchors-panel">
-    <p class="sec-intro" data-zh="固定時間一覽——撳任何一格跳去嗰日行程，撳「詳細」睇細節。">Fixed times at a glance — tap any block to jump to that day, or Details for the fine print.</p>
     <div class="anchors">
       <article class="card anchor">
         <div class="when" data-zh="12月24日 · 週四 · 20:40 航班">24 Dec · Thu · 20:40 flight</div>
         <h3><span data-zh="✈️ CX119 香港 HKG T1 → 基督城 CHC">✈️ CX119 HKG T1 → CHC Christchurch</span> <span class="badge inplan" data-zh="已確認">Confirmed</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="✈️ 航班：">✈️ Flight:</b> <span data-zh="12月24日週四 20:40 香港（HKG 一號客運大樓）→ 12月25日週五 12:50 基督城（CHC）">Thu 24 Dec 20:40 Hong Kong (HKG Terminal 1) → Fri 25 Dec 12:50 Christchurch (CHC)</span></span><span class="pt" role="listitem"><span data-zh="11小時10分 · 經濟艙 · swl、ltw、thk">11h 10m · Economy · swl, ltw, thk</span></span><span class="pt" role="listitem"><span data-zh="所有時間均為當地時間">All times local</span></span></p>
         </details>
         <a class="anchor-jump" href="#d24" aria-label="View the 24 Dec itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1110,7 +1183,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when" data-zh="12月26日 · 週六 · 07:15 巴士">26 Dec · Sat · 07:15 bus</div>
         <h3><span data-zh="🚌 InterCity IC8707 → 凱庫拉 Kaikoura">🚌 InterCity IC8707 → Kaikoura</span> <span class="badge inplan" data-zh="6人同一班">All 6, same bus</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🚌 巴士：">🚌 Bus:</b> <span data-zh="07:15 – 10:05，基督城 Christchurch → 凱庫拉 Kaikoura">07:15 – 10:05, Christchurch → Kaikoura</span></span><span class="pt" role="listitem"><b data-zh="邊個：">Who:</b> <span data-zh="6人同一班巴士">All 6 on the same bus</span></span><span class="pt" role="listitem"><b data-zh="車票：">Tickets:</b> <span data-zh="分兩組3人預訂；其中一組 Flexi Gold 座位">Two bookings of 3 — one group Flexi Gold seats</span></span><span class="pt" role="listitem"><b data-zh="📍 上車點：">📍 Depart:</b> <span data-zh="Bus Interchange 外 Lichfield Street 近 Colombo Street——07:00 前到">Outside the Bus Interchange on Lichfield Street near Colombo Street — be there by 07:00</span></span><span class="pt" role="listitem"><b data-zh="📍 落車點：">📍 Arrive:</b> <span data-zh="The Fish Tank Lodge 外，86 West End, Kaikoura">Outside The Fish Tank Lodge, 86 West End, Kaikoura</span></span><span class="pt" role="listitem"><b data-zh="之後：">Next:</b> <span data-zh="14:00 賞鯨">Whale watching at 14:00</span></span><span class="pt" role="listitem"><b data-zh="🧳 行李：">🧳 Luggage:</b> <span data-zh="每人最多2件 × 20kg，貼上姓名＋最終目的地">Max 2 pieces × 20kg per person, labelled with name + final destination</span></span></p>
         </details>
         <a class="anchor-jump" href="#d26" aria-label="View the 26 Dec itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1118,7 +1191,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when">26 Dec · Sat · 14:00</div>
         <h3>🐋 Whale watching, Kaikoura</h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p>About 3 hours on the water.</p>
         </details>
         <a class="anchor-jump" href="#d26" aria-label="View the 26 Dec itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1126,7 +1199,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when" data-zh="12月27日 · 週日 · 11:00 巴士">27 Dec · Sun · 11:00 bus</div>
         <h3><span data-zh="🚌 InterCity IC8712 → 基督城 Christchurch">🚌 InterCity IC8712 → Christchurch</span> <span class="badge inplan" data-zh="6人同一班">All 6, same bus</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🚌 巴士：">🚌 Bus:</b> <span data-zh="11:00 – 13:50，凱庫拉 Kaikoura → 基督城 Christchurch">11:00 – 13:50, Kaikoura → Christchurch</span></span><span class="pt" role="listitem"><b data-zh="邊個：">Who:</b> <span data-zh="6人同一班巴士">All 6 on the same bus</span></span><span class="pt" role="listitem"><b data-zh="車票：">Tickets:</b> <span data-zh="分兩組3人預訂；其中一組 Flexi">Two bookings of 3 — one group Flexi</span></span><span class="pt" role="listitem"><b data-zh="📍 上車點：">📍 Depart:</b> <span data-zh="West End 公眾停車場旁巴士站（公廁與 i-Site 之間）——10:45 前到">Bus stop by the public carpark on West End, between the public toilets and the i-Site — arrive by 10:45</span></span><span class="pt" role="listitem"><b data-zh="📍 落車點：">📍 Arrive:</b> <span data-zh="Bus Interchange 外 Lichfield Street">Outside the Bus Interchange on Lichfield Street</span></span><span class="pt" role="listitem"><b data-zh="之後：">Next:</b> <span data-zh="兩架 Budget 車分別 14:00 同 14:30 取車，再自駕去蒂卡波湖 Lake Tekapo（約3小時）">Two Budget pick-ups (14:00 + 14:30), then drive to Lake Tekapo (~3h)</span></span></p>
         </details>
         <a class="anchor-jump" href="#d27" aria-label="View the 27 Dec itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1134,7 +1207,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when" data-zh="12月27日 14:00＋14:30 取兩架車 → 12月31日 20:00 還車">27 Dec 14:00 + 14:30 pick-ups → 31 Dec 20:00 drop-off</div>
         <h3><span data-zh="🚗 Budget 兩架租車（異地還車）">🚗 Two Budget cars (one-way)</span> <span class="badge inplan" data-zh="✅ 遲少少拎都得">✅ Pick up later OK</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🚗 取車：">🚗 Pick up:</b> <span data-zh="Budget 基督城機場（CHC）航站樓，櫃檯每日 06:00–01:30">Budget Christchurch Airport (CHC), Terminal Building — desk daily 06:00–01:30</span></span><span class="pt" role="listitem"><b data-zh="B車：">Car B:</b> <span data-zh="12月27日週日 14:00，Mazda CX-30 或同級、自動波、無限里數">Sun 27 Dec 14:00 — Mazda CX-30 or similar, automatic, unlimited km</span></span><span class="pt" role="listitem"><b data-zh="A車：">Car A:</b> <span data-zh="12月27日 14:30">27 Dec 14:30</span></span><span class="pt" role="listitem"><b data-zh="🚗 還車：">🚗 Return:</b> <span data-zh="兩架都喺12月31日週四 20:00 前還去 Budget 皇后鎮機場（ZQN）航站樓，櫃檯每日 08:00–22:00">Both by Thu 31 Dec 20:00 to Budget Queenstown Airport (ZQN), Terminal Building — desk daily 08:00–22:00</span></span><span class="pt" role="listitem"><b data-zh="📞 電話：">📞 Phone:</b> <span data-zh="+64 800 585 858">+64 800 585 858</span></span><span class="pt" role="listitem"><b data-zh="✅ 遲少少都得：">✅ Later OK:</b> <span data-zh="已確認遲少少拎都得，唔使趕">Picking up a bit later is fine — no rush</span></span><span class="pt" role="listitem"><span data-zh="巴士13:50到基督城，慢慢去機場拎車就得（櫃檯開到凌晨01:30）">Bus reaches Christchurch 13:50 — head to the airport at an easy pace (desk open until 01:30)</span></span></p>
         </details>
         <a class="anchor-jump" href="#d27" aria-label="View the 27 Dec itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1142,7 +1215,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when" data-zh="12月29日 · 週二 · 10:45 / 11:00">29 Dec · Tue · 10:45 / 11:00</div>
         <h3><span data-zh="🧊 庫克山 Mount Cook 冰川日">🧊 Mount Cook glacier day</span> <span class="badge confirm" data-zh="⚠️ swl 豁免表要更正">⚠️ Fix swl waiver</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="⛴ 10:45">⛴ 10:45</b> <span data-zh="Glacier Explorer，Angel &amp; Henry——要早啲離開蒂卡波湖 Lake Tekapo">Glacier Explorer — Angel &amp; Henry, leave Lake Tekapo earlier for this</span></span><span class="pt" role="listitem"><b data-zh="🚁 11:00">🚁 11:00</b> <span data-zh="Tasman Glacier Heli Hike，4人：swl、ltw、thk、mc">Tasman Glacier Heli Hike — 4 passengers: swl, ltw, thk, mc</span></span><span class="pt" role="listitem"><b data-zh="✅ 豁免表：">✅ Waivers:</b> <span data-zh="已填——但 swl 填錯咗自己名字嘅資料">Done — but swl filled in some wrong data for her name</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 要更正：">⚠️ Fix:</b> <span data-zh="出發前用同護照／證件完全一致嘅名字重新填，或者聯絡營辦商改">Before the tour, redo the waiver with her name exactly as on her passport/ID, or contact the operator to correct it</span></span></p>
         </details>
         <a class="anchor-jump" href="#d29" aria-label="View the 29 Dec itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1150,7 +1223,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when" data-zh="1月1日 · 週五 · 18:15 晚餐">1 Jan · Fri · 18:15 dinner</div>
         <h3><span data-zh="🍽 Botswana Butchery，皇后鎮 Queenstown">🍽 Botswana Butchery, Queenstown</span> <span class="badge inplan" data-zh="已預訂 · 6位">Booked · 6 guests</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="🍽 時間：">🍽 When:</b> <span data-zh="18:15–20:45，6位">18:15–20:45, 6 guests</span></span><span class="pt" role="listitem"><b data-zh="📍 地點：">📍 Where:</b> <span data-zh="17 Marine Parade, Queenstown，電話 +64 3-442 6994">17 Marine Parade, Queenstown · +64 3-442 6994</span></span><span class="pt" role="listitem"><b data-zh="⚠️ No-show：">⚠️ No-show:</b> <span data-zh="每人 $50——計劃有變要提早24小時通知餐廳">$50 per person — tell them 24 hours ahead if plans change</span></span><span class="pt" role="listitem"><b data-zh="🧾 帳單：">🧾 Bill:</b> <span data-zh="每枱一張單，只可平均分拆付款">One bill per table, split into equal payments only</span></span><span class="pt" role="listitem"><span data-zh="之後用「夾錢」部分結算">Settle up afterwards in the Money section</span></span></span> <a href="https://www.google.com/maps/search/?api=1&amp;query=Botswana+Butchery+17+Marine+Parade+Queenstown" target="_blank" rel="noopener" data-zh="📍 地圖">📍 Map</a></p>
         </details>
         <a class="anchor-jump" href="#j1" aria-label="View the 1 Jan itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1158,7 +1231,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when" data-zh="1月2日 · 週六 · 13:15 集合">2 Jan · Sat · 13:15 meet</div>
         <h3><span data-zh="🚤 Shotover Jet，皇后鎮 Queenstown">🚤 Shotover Jet, Queenstown</span> <span class="badge inplan" data-zh="已預訂 · 6位成人">Booked · 6 adults</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🎟 已預訂：">🎟 Booked:</b> <span data-zh="6位成人，包接送">6 adults, transfer included</span></span><span class="pt" role="listitem"><b data-zh="入場：">Entry:</b> <span data-zh="憑 e-ticket／voucher 入場——記得帶定">By e-ticket/voucher — keep it handy</span></span><span class="pt" role="listitem"><b data-zh="📍 集合：">📍 Meet:</b> <span data-zh="13:15 喺 Station Building 集合（Camp 與 Shotover Streets 街角）">13:15 at the Station Building, corner of Camp &amp; Shotover Streets</span></span><span class="pt" role="listitem"><b data-zh="🚤 出發：">🚤 Ride:</b> <span data-zh="14:00 出發">14:00</span></span><span class="pt" role="listitem"><b data-zh="取消：">Cancellation:</b> <span data-zh="免費取消期限：12月30日 18:00（當地時間）前">Free until 30 Dec 18:00 local time if plans change</span></span></p>
         </details>
         <a class="anchor-jump" href="#j2" aria-label="View the 2 Jan itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1166,7 +1239,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card anchor">
         <div class="when" data-zh="1月4日 · 週一 · 回程航班">4 Jan · Mon · Return flights</div>
         <h3><span data-zh="✈️ NZ612 + CX198 回香港">✈️ NZ612 + CX198 home to Hong Kong</span> <span class="badge confirm" data-zh="🧳 奧克蘭拎行李再托運">🧳 Recheck bags in Auckland</span></h3>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="✈️ 第一段：">✈️ Leg 1:</b> <span data-zh="10:35 皇后鎮（ZQN）→ 12:25 奧克蘭（AKL 國內航站樓 D）">10:35 Queenstown (ZQN) → 12:25 Auckland (AKL Domestic Terminal D)</span></span><span class="pt" role="listitem"><b data-zh="✈️ 第二段：">✈️ Leg 2:</b> <span data-zh="14:55 奧克蘭國際航站樓（I）→ 21:15 香港（HKG 一號客運大樓）">14:55 Auckland International Terminal (I) → 21:15 Hong Kong (HKG Terminal 1)</span></span><span class="pt" role="listitem"><span data-zh="轉機2小時30分 · 經濟艙 · swl、ltw、thk">2h 30m layover · Economy · swl, ltw, thk</span></span><span class="pt" role="listitem"><b data-zh="🧳 行李：">🧳 Bags:</b> <span data-zh="唔直掛">NOT through-checked</span></span><span class="pt" role="listitem"><b data-zh="①">①</b> <span data-zh="奧克蘭國內航站樓拎行李">Collect bags at Auckland Domestic</span></span><span class="pt" role="listitem"><b data-zh="②">②</b> <span data-zh="去國際航站樓">Transfer to International terminal</span></span><span class="pt" role="listitem"><b data-zh="③">③</b> <span data-zh="重新托運上 CX198">Recheck for CX198</span></span><span class="pt" role="listitem"><span data-zh="所有時間均為當地時間">All times local</span></span></p>
         </details>
         <a class="anchor-jump" href="#j4" aria-label="View the 4 Jan itinerary" data-zh="📅 睇嗰日行程 ›">📅 View that day ›</a>
@@ -1180,13 +1253,16 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   <!-- 02 Weather calendar -->
   <section id="weather">
     <div class="sec-head"><span class="sec-num">02</span><h2 data-zh="🌤️ 天氣日曆">🌤️ Weather calendar</h2></div>
-    <p class="sec-intro" data-zh="點按任何日子查看詳情——對行程的影響同當日穿著／攜帶建議。">Tap any date for the detail — what it means for the plan, and what to wear and bring that day.</p>
-    <span class="weather-checked" data-zh="🗓 預報於12月22日查核——出發前再查，12月28及31日左右再查一次">🗓 Forecast checked 22 Dec — recheck before departure and again around 28 &amp; 31 Dec</span>
-    <span class="forecast-updated" data-zh="🌤️ 天氣最後更新：2026年12月22日">🌤️ Forecast last checked: 22 Dec 2026</span>
-    <div class="card weather-summary">
-      <h3 data-zh="☀️🌧️ 一眼看清">☀️🌧️ The short version</h3>
-      <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="☀️ 開頭：">☀️ Start:</b> <span data-zh="溫暖晴朗（12月27日蒂卡波湖高達27°C、晚上最清）">Warm and sunny — up to 27°C at Tekapo on the 27th, with the clearest night of the trip</span></span><span class="pt" role="listitem"><b data-zh="🌧️ 最濕最涼：">🌧️ Wettest / coolest:</b> <span data-zh="12月29日庫克山同12月31日–1月1日格林諾奇／皇后鎮（夜晚低至9–13°C）">Around 29 Dec at Mount Cook and 31 Dec–1 Jan in Glenorchy/Queenstown (lows 9–13°C)</span></span><span class="pt" role="listitem"><b data-zh="☀️ 紫外線：">☀️ UV:</b> <span data-zh="晴天非常強">Very high on sunny days</span></span><span class="pt" role="listitem"><b data-zh="🌡️ 溫差：">🌡️ Swings:</b> <span data-zh="日夜溫差亦大">Day–night swings are big</span></span><span class="pt" role="listitem"><b data-zh="👕 對策：">👕 Answer:</b> <span data-zh="洋蔥式穿搭加防水外層是關鍵">Layers plus waterproofs</span></span></p>
-    </div>
+    <p class="sec-intro" data-zh="撳日子睇詳情同穿著建議。">Tap a date for detail + what to wear.</p>
+    <span class="weather-checked" data-zh="🗓 12月22日查核 · 12月28及31日再查">🗓 Checked 22 Dec · recheck 28 &amp; 31 Dec</span>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><a class="shortcut-chip" href="#weatherSummary" data-shortcut="weatherSummary"><span data-zh="☀️ 一眼看清">☀️ Short version</span></a><a class="shortcut-chip" href="#weatherCalendar" data-shortcut="weatherCalendar"><span data-zh="📅 日曆">📅 Calendar</span></a><a class="shortcut-chip" href="#weatherSources" data-shortcut="weatherSources"><span data-zh="🔗 來源">🔗 Sources</span></a></nav>
+    <details class="card shortcut weather-summary sc-blue" id="weatherSummary">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">☀️</span><span class="shortcut-main"><span class="shortcut-title" data-zh="一眼看清">The short version</span><span class="shortcut-sub" data-zh="開頭溫暖 · 12月29及31日最濕">Warm start · wettest 29 &amp; 31 Dec</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body"><p class="points" role="list"><span class="pt" role="listitem"><b data-zh="☀️ 開頭：">☀️ Start:</b> <span data-zh="溫暖晴朗（12月27日蒂卡波湖高達27°C、晚上最清）">Warm and sunny — up to 27°C at Tekapo on the 27th, with the clearest night of the trip</span></span><span class="pt" role="listitem"><b data-zh="🌧️ 最濕最涼：">🌧️ Wettest / coolest:</b> <span data-zh="12月29日庫克山同12月31日–1月1日格林諾奇／皇后鎮（夜晚低至9–13°C）">Around 29 Dec at Mount Cook and 31 Dec–1 Jan in Glenorchy/Queenstown (lows 9–13°C)</span></span><span class="pt" role="listitem"><b data-zh="☀️ 紫外線：">☀️ UV:</b> <span data-zh="晴天非常強">Very high on sunny days</span></span><span class="pt" role="listitem"><b data-zh="🌡️ 溫差：">🌡️ Swings:</b> <span data-zh="日夜溫差亦大">Day–night swings are big</span></span><span class="pt" role="listitem"><b data-zh="👕 對策：">👕 Answer:</b> <span data-zh="洋蔥式穿搭加防水外層是關鍵">Layers plus waterproofs</span></span></p></div>
+    </details>
+    <details class="card shortcut sc-blue" id="weatherCalendar" open>
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">📅</span><span class="shortcut-main"><span class="shortcut-title" data-zh="日曆">Calendar</span><span class="shortcut-sub" data-zh="12月25日–1月4日 · 撳日子">25 Dec – 4 Jan · tap a date</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
     <div class="card cal-card">
       <div class="cal-head" aria-hidden="true"><span data-zh="週五">Fri</span><span data-zh="週六">Sat</span><span data-zh="週日">Sun</span><span data-zh="週一">Mon</span><span data-zh="週二">Tue</span><span data-zh="週三">Wed</span><span data-zh="週四">Thu</span></div>
       <p class="cal-month" data-zh="2026年12月">December 2026</p>
@@ -1201,7 +1277,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       </div>
     </div>
     <article class="card weather-detail" id="weatherDetail" aria-live="polite"></article>
-    <p class="weather-sources">
+      </div>
+    </details>
+    <details class="card shortcut sc-blue" id="weatherSources">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🔗</span><span class="shortcut-main"><span class="shortcut-title" data-zh="來源">Sources</span><span class="shortcut-sub" data-zh="weather.com · 12月22日查核">weather.com · checked 22 Dec</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body"><p class="weather-sources">
       <span class="points" role="list"><span class="pt" role="listitem"><b data-zh="來源：">Sources:</b> <span data-zh="12月22日查核">Checked 22 Dec</span></span><span class="pt" role="listitem"><b data-zh="12月25日–1月1日：">25 Dec–1 Jan:</b> <span data-zh="weather.com 各鎮10天預報">weather.com 10-day forecasts per town</span></span><span class="pt" role="listitem"><b data-zh="1月2–4日：">2–4 Jan:</b> <span data-zh="多個延伸預報的共識範圍">Consensus range across extended forecasts</span></span></span><br>
       <a href="https://weather.com/nz/canterbury/city/christchurch/tenday" target="_blank" rel="noopener" data-zh="基督城 ↗">Christchurch ↗</a>
       <a href="https://weather.com/nz/canterbury/city/kaikoura/tenday" target="_blank" rel="noopener" data-zh="凱庫拉 ↗">Kaikoura ↗</a>
@@ -1211,13 +1291,15 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <a href="https://weather.com/nz/otago/city/wanaka/tenday" target="_blank" rel="noopener" data-zh="瓦納卡 ↗">Wanaka ↗</a>
       <a href="https://weather.com/nz/otago/city/queenstown/tenday" target="_blank" rel="noopener" data-zh="皇后鎮 ↗">Queenstown ↗</a>
       <a href="https://weather.com/nz/otago/city/glenorchy/tenday" target="_blank" rel="noopener" data-zh="格林諾奇 ↗">Glenorchy ↗</a>
-    </p>
+    </p></div>
+    </details>
   </section>
 
   <!-- 03 Day by day -->
   <section id="days">
     <div class="sec-head"><span class="sec-num">03</span><h2>🗓 Day by day</h2></div>
-    <p class="sec-intro" data-zh="重點喺面，撳「詳細」睇全部。🚗 = 自駕日。">Key points up front — tap Details for everything else. 🚗 = driving day.</p>
+    <p class="sec-intro" data-zh="🚗 = 自駕日 · 撳「詳細」睇全部。">🚗 = driving day · tap Details for more.</p>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><button type="button" class="shortcut-chip" id="pickDayChip"><span data-zh="📅 揀日子">📅 Pick a day</span></button><a class="shortcut-chip" id="todayChip" href="#d24"><span data-zh="⏳ 第一日">⏳ First day</span></a></nav>
     <div class="days">
 
       <article class="card day" id="d24">
@@ -1232,7 +1314,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🌙 瞓機上">🌙 Sleep on the plane</span></li>
           </ul>
           <p class="warn-line" data-zh="⚠️ 預先填好 NZ 旅客申報">⚠️ Fill in the NZ Traveller Declaration first</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time">~17:40</span><span class="what"><b data-zh="🧳 前往香港機場一號客運大樓（HKG T1）">🧳 Head to Hong Kong Airport Terminal 1 (HKG T1)</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="⏰ 目標：">⏰ Aim:</b> <span data-zh="約17:40到機場（起飛前3小時）">At the airport by about 17:40 (3 hours before departure)</span></span><span class="pt" role="listitem"><span data-zh="預留充足時間">Leave plenty of time</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 注意：">⚠️ Note:</b> <span data-zh="平安夜機場可能較繁忙">Christmas Eve can be busy</span></span></span></span></li>
             <li><span class="time">20:40</span><span class="what"><b data-zh="✈️ CX119 香港 → 基督城（swl、ltw、thk）">✈️ CX119 Hong Kong → Christchurch (swl, ltw, thk)</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="✈️ 航班：">✈️ Flight:</b> <span data-zh="經濟艙，飛行11小時10分，夜機">Economy, 11h 10m overnight</span></span><span class="pt" role="listitem"><b data-zh="🛬 抵達：">🛬 Land:</b> <span data-zh="12月25日週五 12:50 抵達基督城（CHC）">Christchurch (CHC) at 12:50 on Fri 25 Dec</span></span><span class="pt" role="listitem"><span data-zh="所有時間均為當地時間">All times local</span></span></span></span></li>
@@ -1257,7 +1339,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 基督城 Airbnb">🏠 Christchurch Airbnb</span></li>
           </ul>
           <p class="warn-line" data-zh="⚠️ 聽朝 07:00 到巴士站">⚠️ Tomorrow: 07:00 at the bus stop</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time">12:50</span><span class="what"><b data-zh="🛬 CX119 抵達基督城（CHC）">🛬 CX119 lands in Christchurch (CHC)</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="🛂 檢查：">🛂 Checks:</b> <span data-zh="入境同生物安全檢查">Immigration and biosecurity</span></span><span class="pt" role="listitem"><b data-zh="申報：">Declare:</b> <span data-zh="食物、蜜糖、木製品同用過的戶外裝備／鞋靴">Food, honey, wooden items and used outdoor gear/boots</span></span></span></span></li>
             <li><span class="time">then</span><span class="what"><b data-zh="🚕 前往基督城住宿">🚕 Transfer to the Christchurch stay</b><span class="note" data-zh="入住、梳洗、休息——長途夜機後唔好排太密。">Check in, freshen up and rest — keep it light after the overnight flight.</span></span></li>
@@ -1286,7 +1368,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 Mondello 酒店">🏠 Mondello Kaikoura</span></li>
           </ul>
           <p class="warn-line" data-zh="✅ 6人同一班巴士 — 07:00 巴士站集合">✅ All 6 on the same bus — meet 07:00 at the bus stop</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time">07:00</span><span class="what"><b data-zh="📍 到巴士站集合">📍 Be at the bus stop</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="📍 地點：">📍 Where:</b> <span data-zh="Bus Interchange 外 Lichfield Street 近 Colombo Street">Outside the Bus Interchange on Lichfield Street near Colombo Street</span></span><span class="pt" role="listitem"><b data-zh="🚌 邊個：">🚌 Who:</b> <span data-zh="6人同一班巴士去凱庫拉 Kaikoura">All 6 on the same bus to Kaikoura</span></span><span class="pt" role="listitem"><b data-zh="🎟 車票：">🎟 Tickets:</b> <span data-zh="分兩組3人預訂（其中一組 Flexi Gold）">Two bookings of 3 (one group Flexi Gold)</span></span></span></span></li>
             <li><span class="time">07:15</span><span class="what"><b>🚌 InterCity IC8707</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="🚌 路線：">🚌 Route:</b> <span data-zh="基督城 Christchurch → 凱庫拉 Kaikoura">Christchurch → Kaikoura</span></span><span class="pt" role="listitem"><b data-zh="📍 抵達：">📍 Arrive:</b> <span data-zh="10:05 抵達 The Fish Tank Lodge 外（86 West End）">10:05 outside The Fish Tank Lodge (86 West End)</span></span><span class="pt" role="listitem"><b data-zh="🧳 行李：">🧳 Luggage:</b> <span data-zh="每人最多2件 × 20kg，貼姓名＋最終目的地">Max 2 pieces × 20kg per person, labelled with name + final destination</span></span></span></span></li>
@@ -1312,7 +1394,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 蒂卡波湖 Airbnb">🏠 Lake Tekapo Airbnb</span></li>
           </ul>
           <p class="warn-line" data-zh="✅ 拎車遲少少都得，唔使趕">✅ Car pick-up later is OK — no rush</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time">10:00</span><span class="what"><b data-zh="🏨 Mondello Kaikoura 退房">🏨 Check out of Mondello Kaikoura</b><span class="note" data-zh="退房時間10:00，之後去巴士站。">Check-out by 10:00, then head to the bus stop.</span></span></li>
             <li><span class="time">10:45</span><span class="what"><b data-zh="📍 到巴士站集合">📍 Be at the bus stop</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="📍 地點：">📍 Where:</b> <span data-zh="West End 公眾停車場旁巴士站（公廁與 i-Site 之間）">Bus stop by the public carpark on West End, between the public toilets and the i-Site</span></span><span class="pt" role="listitem"><b data-zh="🚌 邊個：">🚌 Who:</b> <span data-zh="6人同一班巴士">All 6 on the same bus</span></span><span class="pt" role="listitem"><b data-zh="🎟 車票：">🎟 Tickets:</b> <span data-zh="分兩組3人預訂（其中一組 Flexi）">Two bookings of 3 (one group Flexi)</span></span></span></span></li>
@@ -1338,7 +1420,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🌌 觀星（選項）">🌌 Stargazing (option)</span></li>
             <li><span data-zh="🏠 蒂卡波湖 Airbnb">🏠 Lake Tekapo Airbnb</span></li>
           </ul>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <p class="free-note points" role="list"><span class="pt" role="listitem"><span data-zh="行程暫時未有固定活動。">No fixed activity in the plan yet.</span></span><span class="pt" role="listitem"><b data-zh="選項：">Options:</b> <span data-zh="Air Safaris 觀光飛行，或晚上觀星團 🌌（睇">Air Safaris scenic flight or a stargazing tour at night 🌌 (see </span><a href="#fees"><span data-zh="活動與費用">Activities &amp; fees</span></a><span data-zh="）">)</span></span></p>
           <div class="stay-line"><span>🏠 Lake Tekapo Airbnb <span class="who">· 2nd night</span></span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Lake+Tekapo+New+Zealand" target="_blank" rel="noopener">📍 Map</a></div>
           </details>
@@ -1359,7 +1441,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 奧馬拉馬 Omarama">🏠 Omarama</span></li>
           </ul>
           <p class="warn-line" data-zh="⚠️ Waiver 已填，但 swl 名字資料有誤——要更正">⚠️ Waiver done, but swl name data wrong — fix it</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time">~09:00</span><span class="what"><b data-zh="🚗 離開蒂卡波湖 Lake Tekapo → 庫克山 Mount Cook">🚗 Leave Lake Tekapo → Mount Cook</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="🏠 退房：">🏠 Check-out:</b> <span data-zh="退房時間11:00，但要約09:00出發">11:00 — but leave around 09:00</span></span><span class="pt" role="listitem"><b data-zh="🚗 車程：">🚗 Drive:</b> <span data-zh="車程約1.5小時">~1.5h to Mount Cook</span></span><span class="pt" role="listitem"><b data-zh="⛴ 10:45">⛴ 10:45</b> <span data-zh="Glacier Explorer——Explorer 一組要早啲">Glacier Explorer — the Explorer pair needs the earlier start</span></span><span class="pt" role="listitem"><b data-zh="🚁 11:00">🚁 11:00</b> <span data-zh="Heli Hike">Heli Hike</span></span><span class="pt" role="listitem"><b data-zh="📸 停留：">📸 Stop:</b> <span data-zh="沿途可停 Peter&#x27;s Lookout 影相">Peter's Lookout photo stop on the way</span></span></span></span></li>
             <li><span class="time">10:45</span><span class="what"><b>⛴ Glacier Explorer</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="邊個：">Who:</b> <span data-zh="Angel &amp; Henry">Angel &amp; Henry</span></span><span class="pt" role="listitem"><b data-zh="⏱️ 時長：">⏱️ Duration:</b> <span data-zh="約2.75–3小時">~2.75–3 hours</span></span><span class="pt" role="listitem"><b data-zh="🚗 接送：">🚗 Drop-off:</b> <span data-zh="一位司機先車 Angel + Henry 去 Hermitage，先再去 heli hike 嗰邊">One driver drops Angel + Henry at the Hermitage first, then heads to the heli hike</span></span></span></span></li>
@@ -1387,7 +1469,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 皇后鎮 Airbnb">🏠 Queenstown Airbnb</span></li>
           </ul>
           <p class="warn-line" data-zh="🦌 Deer Park：明日（23/12）確認 book + 保險">🦌 Deer Park: confirm booking + insurance tomorrow (23 Dec)</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time none">drive</span><span class="what"><b>🚗 Omarama → Wanaka</b><span class="note">About 1.5 hours.</span></span></li>
             <li><span class="time none">stop</span><span class="what"><b>📍 Wanaka stop</b><span class="note"><a href="https://www.google.com/maps/search/?api=1&amp;query=Wanaka+New+Zealand" target="_blank" rel="noopener">📍 Wanaka</a></span></span></li>
@@ -1414,7 +1496,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 皇后鎮 Airbnb">🏠 Queenstown Airbnb</span></li>
           </ul>
           <p class="warn-line" data-zh="⚠️ 還車前入滿油">⚠️ Refuel before returning the cars</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time">06:30</span><span class="what"><b data-zh="🪂 跳傘 Skydive（皇后鎮 Queenstown）">🪂 Skydive (Queenstown)</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="🪂 開始：">🪂 Start:</b> <span data-zh="團體活動清單上嘅早場">Early start from the group activity list</span></span><span class="pt" role="listitem"><b data-zh="邊個：">Who:</b> <span data-zh="參加者待定">Participants TBC</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 天氣：">⚠️ Weather:</b> <span data-zh="受天氣影響">Weather-dependent</span></span><span class="pt" role="listitem"><b data-zh="之後：">Next:</b> <span data-zh="先出發去格林諾奇 Glenorchy">On to Glenorchy</span></span></span></span></li>
             <li><span class="time none">drive</span><span class="what"><b>🚗 Queenstown → Glenorchy</b><span class="note"><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="🚗 車程：">🚗 Drive:</b> <span data-zh="單程約45分鐘">About 45 minutes each way</span></span><span class="pt" role="listitem"><b data-zh="✅ 已確認：">✅ Confirmed:</b> <span data-zh="格林諾奇 Glenorchy 已確認（唔係瓦納卡 Wanaka）">Glenorchy today (not Wanaka)</span></span><span class="pt" role="listitem"><b data-zh="1月1日：">1 Jan:</b> <span data-zh="皇后鎮 Queenstown 日">A Queenstown day</span></span><span class="pt" role="listitem"><b data-zh="選項：">Option:</b> <span data-zh="格林諾奇騎馬 trekking">Glenorchy horse trekking</span></span></span> <a href="https://www.google.com/maps/search/?api=1&amp;query=Glenorchy+New+Zealand" target="_blank" rel="noopener">📍 Glenorchy</a></span></span></li>
@@ -1439,7 +1521,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 皇后鎮 Airbnb">🏠 Queenstown Airbnb</span></li>
           </ul>
           <p class="warn-line" data-zh="⚠️ No-show 每人 $50">⚠️ No-show fee $50 per person</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time" data-zh="全日">day</span><span class="what"><b data-zh="🎉 皇后鎮 Queenstown 慢慢過">🎉 Easy Queenstown day</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="🎉 節奏：">🎉 Pace:</b> <span data-zh="新一年慢慢開始">A slow start to the year</span></span><span class="pt" role="listitem"><b data-zh="選項一：">Option 1:</b> <span data-zh="Skyline Luge（任何一日都去得）">Skyline Luge (go any day)</span></span><span class="pt" role="listitem"><b data-zh="選項二：">Option 2:</b> <span data-zh="皇后鎮熱水池——Aluume bathing 係唯一仲有位嘅">Queenstown hot pool — Aluume bathing was the only one with availability</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 狀態：">⚠️ Status:</b> <span data-zh="未 book，大家未揀時間，待定">Not booked yet; no time preference from the group so far, still to decide</span></span></span></span></li>
             <li><span class="time">18:15</span><span class="what"><b data-zh="🍽 Botswana Butchery 晚餐（6位）">🍽 Botswana Butchery dinner (6 guests)</b><span class="note"><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="🍽 時間：">🍽 When:</b> <span data-zh="18:15–20:45">18:15–20:45</span></span><span class="pt" role="listitem"><b data-zh="📍 地點：">📍 Where:</b> <span data-zh="17 Marine Parade, Queenstown，電話 +64 3-442 6994">17 Marine Parade, Queenstown · +64 3-442 6994</span></span><span class="pt" role="listitem"><b data-zh="⚠️ No-show：">⚠️ No-show:</b> <span data-zh="每人 $50，計劃有變提早24小時通知">$50 per person; give 24 hours' notice of changes</span></span><span class="pt" role="listitem"><b data-zh="🧾 帳單：">🧾 Bill:</b> <span data-zh="每枱一張單，只可平均分拆——用「夾錢」結算">One bill per table, equal split only — settle in the Money section</span></span><span class="pt" role="listitem"><b data-zh="👍 推介：">👍 Source:</b> <span data-zh="群組分享嘅皇后鎮攻略都有推介呢間">The Queenstown guide shared in the group chat recommends it too</span></span></span> <a href="https://www.google.com/maps/search/?api=1&amp;query=Botswana+Butchery+17+Marine+Parade+Queenstown" target="_blank" rel="noopener" data-zh="📍 地圖">📍 Map</a></span></span></li>
@@ -1462,7 +1544,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🏠 皇后鎮 Airbnb">🏠 Queenstown Airbnb</span></li>
           </ul>
           <p class="warn-line" data-zh="⚠️ 帶定 e-ticket">⚠️ Bring the e-ticket</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time" data-zh="上午">am</span><span class="what"><b data-zh="☕ The Boat Shed Cafe brunch">☕ The Boat Shed Cafe brunch</b><span class="note"><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="📍 地點：">📍 Where:</b> <span data-zh="847 Frankton Road, Queenstown，湖畔船屋 cafe">847 Frankton Road, Queenstown — lakeside boathouse cafe</span></span><span class="pt" role="listitem"><b data-zh="來源：">Source:</b> <span data-zh="群組分享嘅皇后鎮攻略推介">From the Queenstown guide shared in the group chat</span></span><span class="pt" role="listitem"><b data-zh="🕐 時間：">🕐 Hours:</b> <span data-zh="每日 08:00–15:00">Open daily 8am–3pm</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 時間：">⚠️ Timing:</b> <span data-zh="食完 brunch 預留時間，13:15 前返到 Station Building 集合">Finish brunch in time to be back at the Station Building for the 13:15 meet</span></span><span class="pt" role="listitem"><b data-zh="後備：">Backup:</b> <span data-zh="瞓晏啲，市中心 cafe 隨便食">Sleep in and grab a town-centre cafe</span></span></span> <a href="https://www.google.com/maps/search/?api=1&amp;query=The+Boat+Shed+Cafe+847+Frankton+Road+Queenstown" target="_blank" rel="noopener" data-zh="📍 地圖">📍 Map</a></span></span></li>
             <li><span class="time">13:15</span><span class="what"><b>📍 Meet at the Station Building</b><span class="note">Corner of Camp &amp; Shotover Streets, Queenstown. <a href="https://www.google.com/maps/search/?api=1&amp;query=Station+Building+Camp+Street+Shotover+Street+Queenstown" target="_blank" rel="noopener">📍 Map</a></span></span></li>
@@ -1484,7 +1566,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="🍷 Ayrburn 午餐（建議 book 6位）">🍷 Ayrburn lunch (book for 6)</span></li>
             <li><span data-zh="🏠 皇后鎮 Airbnb（最後一晚）">🏠 Queenstown Airbnb (last night)</span></li>
           </ul>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time" data-zh="全日">day</span><span class="what"><b data-zh="🍂 箭鎮 Arrowtown 一日遊（已確認去）">🍂 Arrowtown day trip (confirmed)</b><span class="note"><span data-zh="行吓歷史主街、影相、食雪糕。">Stroll the historic main street, photos and ice cream.</span> <a href="https://www.google.com/maps/search/?api=1&amp;query=Arrowtown+New+Zealand" target="_blank" rel="noopener">📍 Arrowtown</a></span></span></li>
             <li><span class="time" data-zh="午餐">lunch</span><span class="what"><b data-zh="🍷 Ayrburn 午餐">🍷 Ayrburn lunch</b><span class="note"><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="📍 地點：">📍 Where:</b> <span data-zh="1 Ayr Avenue, Arrowtown，箭鎮隔籬嘅百年農莊酒莊">1 Ayr Avenue, Arrowtown — historic farm estate and winery next to Arrowtown</span></span><span class="pt" role="listitem"><b data-zh="來源：">Source:</b> <span data-zh="群組分享嘅皇后鎮攻略推介">From the Queenstown guide shared in the group chat</span></span><span class="pt" role="listitem"><b data-zh="🕐 時間：">🕐 Hours:</b> <span data-zh="每日 09:00 開到夜">Open daily from 9am</span></span><span class="pt" role="listitem"><b data-zh="🍽 午餐：">🍽 Lunch:</b> <span data-zh="The Bakehouse（pizza、烤雞）或者 The Woolshed">The Bakehouse (pizza, roast chicken) or The Woolshed</span></span><span class="pt" role="listitem"><b data-zh="之後：">After:</b> <span data-zh="行吓草地飲杯酒">A wander on the lawns with a glass of wine</span></span><span class="pt" role="listitem"><b data-zh="⚠️ Book 位：">⚠️ Book:</b> <span data-zh="6個人建議預先 book 位">Book ahead for 6</span></span><span class="pt" role="listitem"><b data-zh="後備：">Backup:</b> <span data-zh="箭鎮主街 cafe">Arrowtown main street cafes</span></span></span> <a href="https://www.google.com/maps/search/?api=1&amp;query=Ayrburn+1+Ayr+Avenue+Arrowtown" target="_blank" rel="noopener" data-zh="📍 地圖">📍 Map</a></span></span></li>
@@ -1508,7 +1590,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><span data-zh="21:15 🏠 到香港">21:15 🏠 Home in Hong Kong</span></li>
           </ul>
           <p class="warn-line" data-zh="🧳 奧克蘭行李唔直掛——要拎出嚟再托運">🧳 Auckland bags not through-checked — collect &amp; recheck</p>
-          <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+          <details class="more"><summary><span data-zh="📖 詳細">📖 Details</span><span class="chev" aria-hidden="true">▾</span></summary>
           <ul class="timeline">
             <li><span class="time">~08:50</span><span class="what"><b data-zh="🧳 到皇后鎮機場（ZQN）">🧳 Be at Queenstown Airport (ZQN)</b><span class="note points" role="list"><span class="pt" role="listitem"><b data-zh="🏠 退房：">🏠 Check-out:</b> <span data-zh="退房時間10:00，但唔好等到退房時間">10:00 — but don't wait for it</span></span><span class="pt" role="listitem"><b data-zh="🚌 交通：">🚌 Transport:</b> <span data-zh="搭巴士去機場">Bus to the airport</span></span><span class="pt" role="listitem"><b data-zh="⏰ 出發：">⏰ Leave:</b> <span data-zh="預留行李同等車時間，約08:30前出發">By around 08:30, with luggage/waiting buffer</span></span><span class="pt" role="listitem"><b data-zh="🎯 目標：">🎯 Arrive:</b> <span data-zh="約08:50到機場（起飛前約1小時45分）">About 08:50 at the airport (about 1h 45m before departure)</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 先 check：">⚠️ Check:</b> <span data-zh="假期巴士班次">The holiday bus timetable beforehand</span></span></span></span></li>
             <li><span class="time">10:35</span><span class="what"><b data-zh="✈️ NZ612 皇后鎮 → 奧克蘭（swl、ltw、thk）">✈️ NZ612 Queenstown → Auckland (swl, ltw, thk)</b><span class="note" data-zh="經濟艙，12:25 抵達奧克蘭國內航站樓（D）。">Economy, arriving 12:25 at Auckland Domestic Terminal (D).</span></span></li>
@@ -1526,9 +1608,16 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   <!-- 03 Driving -->
   <section id="driving">
     <div class="sec-head"><span class="sec-num">04</span><h2>🚗 Driving times</h2></div>
-    <details class="more"><summary><span data-zh="🚗 租車重點（時間、地點）">🚗 Car rental essentials (times, places)</span><span class="chev" aria-hidden="true">▾</span></summary>
-    <p class="sec-intro points" role="list"><span class="pt" role="listitem"><b data-zh="🚗 車：">🚗 Cars:</b> <span data-zh="Budget 兩架車異地還車">Two Budget cars, one-way</span></span><span class="pt" role="listitem"><b data-zh="取車：">Pick up:</b> <span data-zh="12月27日基督城機場（CHC）取車">27 Dec at Christchurch Airport (CHC)</span></span><span class="pt" role="listitem"><b data-zh="B車：">Car B:</b> <span data-zh="14:00 Mazda CX-30 或同級、自動波、無限里數">14:00 — Mazda CX-30 or similar, automatic, unlimited km</span></span><span class="pt" role="listitem"><b data-zh="A車：">Car A:</b> <span data-zh="14:30">14:30</span></span><span class="pt" role="listitem"><b data-zh="還車：">Return:</b> <span data-zh="12月31日 20:00 皇后鎮機場（ZQN）還車">Both off 31 Dec 20:00 at Queenstown Airport (ZQN)</span></span><span class="pt" role="listitem"><b data-zh="✅ 遲少少都得：">✅ Later OK:</b> <span data-zh="遲少少拎車都得，唔使趕（巴士13:50到基督城）">Picking up a bit later is fine — no rush (bus arrives Christchurch 13:50)</span></span><span class="pt" role="listitem"><b data-zh="備註：">Note:</b> <span data-zh="時間為行程估計">Times are estimates from the plan</span></span></p>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><a class="shortcut-chip" href="#drivingRental" data-shortcut="drivingRental"><span data-zh="🚗 租車">🚗 Car rental</span></a><a class="shortcut-chip" href="#drivingLegs" data-shortcut="drivingLegs"><span data-zh="🛣️ 車程">🛣️ Driving legs</span></a></nav>
+    <details class="card shortcut sc-blue" id="drivingRental">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🚗</span><span class="shortcut-main"><span class="shortcut-title" data-zh="租車">Car rental</span><span class="shortcut-sub" data-zh="12月27日 CHC 取車 → 12月31日 ZQN 還車 · 兩架車">27 Dec CHC → 31 Dec ZQN · 2 cars</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
+    <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="取車：">Pick up:</b> <span data-zh="12月27日基督城機場（CHC）· B車14:00、A車14:30">27 Dec Christchurch Airport (CHC) · Car B 14:00, Car A 14:30</span></span><span class="pt" role="listitem"><b data-zh="🚗 車：">🚗 Cars:</b> <span data-zh="Budget 兩架異地還車（B車 Mazda CX-30 或同級、自動波、無限里數）">Two Budget cars, one-way (Car B Mazda CX-30 or similar, auto, unlimited km)</span></span><span class="pt" role="listitem"><b data-zh="還車：">Return:</b> <span data-zh="12月31日 20:00 皇后鎮機場（ZQN）">31 Dec 20:00 Queenstown Airport (ZQN)</span></span><span class="pt" role="listitem"><b data-zh="✅ 遲少少都得：">✅ Later OK:</b> <span data-zh="巴士13:50到基督城，唔使趕">Bus arrives 13:50 — no rush</span></span></p>
+      </div>
     </details>
+    <details class="card shortcut sc-blue" id="drivingLegs" open>
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🛣️</span><span class="shortcut-main"><span class="shortcut-title" data-zh="車程">Driving legs</span><span class="shortcut-sub" data-zh="6 段 · 時間為估計">6 legs · times are estimates</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
     <div class="drives">
       <article class="card drive"><div class="dur">~3h<small>27 DEC</small></div><div><b>Christchurch → Lake Tekapo</b><span>After the 11:00 bus back from Kaikoura</span></div></article>
       <article class="card drive"><div class="dur">~1.5h<small>29 DEC</small></div><div><b>Lake Tekapo → Mount Cook</b><span data-zh="趕10:45 Glacier Explorer／11:00 Heli Hike，約09:00出發">For the 10:45 Glacier Explorer / 11:00 Heli Hike — leave ~09:00</span></div></article>
@@ -1537,14 +1626,19 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <article class="card drive"><div class="dur">~1.25h<small>30 DEC</small></div><div><b data-zh="瓦納卡 Wanaka → Deer Park Heights → 皇后鎮 Queenstown">Wanaka → Deer Park Heights → Queenstown</b><span data-zh="經 Deer Park Heights（明日確認預訂＋保險）入皇后鎮住5晚">Via Deer Park Heights (confirm booking + insurance 23 Dec) into Queenstown for 5 nights</span></div></article>
       <article class="card drive"><div class="dur">~45m<small>31 DEC</small></div><div><b>Queenstown → Glenorchy</b><span>New Year's Eve day trip</span></div></article>
     </div>
+      </div>
+    </details>
   </section>
 
   <!-- 04 Fees -->
   <section id="fees">
     <div class="sec-head"><span class="sec-num">05</span><h2>🎟 Activities &amp; fees</h2></div>
-    <p class="sec-intro">Prices as noted in the plan (HKD ≈ rough conversion). Tap through for the official pages.</p>
+    <p class="sec-intro" data-zh="港幣約數換算。">HKD ≈ rough conversion.</p>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><a class="shortcut-chip" href="#feesInPlan" data-shortcut="feesInPlan"><span data-zh="✅ 已安排">✅ In the itinerary</span></a><a class="shortcut-chip" href="#feesOptions" data-shortcut="feesOptions"><span data-zh="💭 待決定">💭 Options</span></a></nav>
 
-    <h3 class="fee-group">✅ Already in the itinerary</h3>
+    <details class="card shortcut sc-green" id="feesInPlan" open>
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">✅</span><span class="shortcut-main"><span class="shortcut-title" data-zh="已在行程中">Already in the itinerary</span><span class="shortcut-sub" data-zh="4 項活動">4 activities</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
     <div class="fees">
       <article class="card fee">
         <span class="place">Kaikoura · 26 Dec 14:00</span>
@@ -1576,7 +1670,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       </article>
     </div>
 
-    <h3 class="fee-group">💭 Options to decide</h3>
+      </div>
+    </details>
+    <details class="card shortcut sc-amber" id="feesOptions">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">💭</span><span class="shortcut-main"><span class="shortcut-title" data-zh="待決定選項">Options to decide</span><span class="shortcut-sub" data-zh="9 個想法 · 未預訂">9 ideas · not booked</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
     <div class="fees">
       <article class="card fee">
         <span class="place">Lake Tekapo</span>
@@ -1640,15 +1738,19 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         <div class="go"><a href="https://www.google.com/maps/search/?api=1&amp;query=Glenorchy+horse+trekking" target="_blank" rel="noopener" data-zh="📍 地圖">📍 Map</a></div>
       </article>
     </div>
+      </div>
+    </details>
   </section>
 
   <!-- 06 Money -->
   <section id="money">
     <div class="sec-head"><span class="sec-num">06</span><h2 data-zh="💱 夾錢 · 港幣 ⇄ 紐元">💱 Money · HKD ⇄ NZD</h2></div>
-    <p class="sec-intro points" role="list"><span class="pt" role="listitem"><b data-zh="👥 邊個：">👥 For:</b> <span data-zh="6個人夾錢專用">The 6 of us</span></span><span class="pt" role="listitem"><b data-zh="🔁 換算：">🔁 Convert:</b> <span data-zh="港幣 ⇄ 紐元換算">HKD ⇄ NZD</span></span><span class="pt" role="listitem"><b data-zh="🧾 分帳：">🧾 Split:</b> <span data-zh="即時分帳">Split a bill on the spot</span></span><span class="pt" role="listitem"><b data-zh="📒 帳本：">📒 Ledger:</b> <span data-zh="成個旅程嘅帳本">A running ledger for the trip</span></span><span class="pt" role="listitem"><b data-zh="📱 預設：">📱 Default:</b> <span data-zh="帳單預設只儲喺呢部手機">Bills save on this phone only</span></span><span class="pt" role="listitem"><b data-zh="☁️ 共享：">☁️ Shared:</b> <span data-zh="連接下面嘅 Google Sheet 之後，6個人共用同一本帳">Connect the Google Sheet below and all 6 phones share one ledger</span></span><span class="pt" role="listitem"><b data-zh="📥 完結：">📥 End:</b> <span data-zh="旅程完咗匯出 CSV 對數結算">Export the CSV at the end of the trip to settle up</span></span></p>
-
-    <div class="card money-card">
-      <h3 data-zh="🔁 匯率換算">🔁 Currency converter</h3>
+    <p class="sec-intro" data-zh="6個人夾錢 · 未連接共享前，帳單只儲喺呢部手機。">For the 6 of us · bills stay on this phone until Shared is connected.</p>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><a class="shortcut-chip" href="#moneyConverter" data-shortcut="moneyConverter"><span data-zh="🔁 換算">🔁 Converter</span></a><a class="shortcut-chip" href="#moneyLedger" data-shortcut="moneyLedger"><span data-zh="📒 帳本">📒 Ledger</span></a><a class="shortcut-chip" href="#moneySplit" data-shortcut="moneySplit"><span data-zh="🧾 即時夾錢">🧾 Quick split</span></a><a class="shortcut-chip" href="#syncCard" data-shortcut="syncCard"><span data-zh="☁️ 共享">☁️ Shared</span></a></nav>
+    
+    <details class="card money-card shortcut" id="moneyConverter" open>
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🔁</span><span class="shortcut-main"><span class="shortcut-title" data-zh="匯率換算">Currency converter</span><span class="shortcut-sub" data-zh="港幣 ⇄ 紐元 · 撳匯率可改">HKD ⇄ NZD · tap rate to edit</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
       <div class="rate-line">
         <span data-zh="匯率：1 紐元 =">Rate: 1 NZD =</span>
         <input id="rateInput" type="text" inputmode="decimal" value="4.20" aria-label="HKD per 1 NZD" aria-describedby="rateNote rateMsg">
@@ -1676,66 +1778,12 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         <button type="button" class="quick-chip" data-quick-nzd="199" data-zh="NZ$199 🚤 快艇">NZ$199 🚤 jet boat</button>
       </div>
       <p class="conv-out" id="convOut" aria-live="polite"></p>
-    </div>
+      </div>
+    </details>
 
-    <div class="card money-card">
-      <h3 data-zh="🧾 即時夾錢">🧾 Quick split</h3>
-      <p class="hint" data-zh="入總數、揀邊個俾咗、剔邊啲人分——即刻知每人俾幾多。">Enter the total, who paid, and tick who's sharing — see each share straight away.</p>
-      <div class="form-grid two">
-        <div class="field">
-          <label for="quickAmount" data-zh="帳單總數">Bill total</label>
-          <input id="quickAmount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="quickMsg">
-        </div>
-        <div class="field">
-          <label id="quickCurLabel" data-zh="貨幣">Currency</label>
-          <div class="seg" role="group" aria-labelledby="quickCurLabel">
-            <button type="button" id="quickCurNzd" class="active" aria-pressed="true">NZD 紐元</button>
-            <button type="button" id="quickCurHkd" aria-pressed="false">HKD 港幣</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="quickPayer" data-zh="邊個俾咗？">Who paid?</label>
-          <select id="quickPayer"></select>
-        </div>
-        <div class="field">
-          <label for="quickExtra" data-zh="額外 %（服務費／貼士，紐西蘭唔使俾貼士）">Extra % (service / tip — tipping isn't expected in NZ)</label>
-          <input id="quickExtra" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="quickMsg">
-        </div>
-      </div>
-      <p class="money-subhead" data-zh="邊啲人分？">Who's sharing?</p>
-      <div class="ppl-grid" id="quickPpl" role="group" aria-label="Who is sharing the quick split" aria-describedby="quickMsg"></div>
-      <p class="money-msg" id="quickMsg" aria-live="polite"></p>
-      <div class="split-out" id="quickOut" aria-live="polite"></div>
-    </div>
-
-    <div class="card money-card" id="syncCard">
-      <h3 data-zh="☁️ 共享記帳（Google Sheet）">☁️ Shared ledger (Google Sheet)</h3>
-      <p class="hint points" role="list"><span class="pt" role="listitem"><b data-zh="🔗 貼上：">🔗 Paste:</b> <span data-zh="Apps Script Web App 網址（script.google.com/macros/…/exec）">The Apps Script Web App URL (script.google.com/macros/…/exec)</span></span><span class="pt" role="listitem"><b data-zh="☁️ 效果：">☁️ Result:</b> <span data-zh="6部手機共用同一本帳">All 6 phones share one ledger</span></span><span class="pt" role="listitem"><b data-zh="同步：">Sync:</b> <span data-zh="入帳即同步">Bills sync as you add them</span></span><span class="pt" role="listitem"><b data-zh="📴 離線：">📴 Offline:</b> <span data-zh="離線入帳會先存本機、有網自動補上載">Offline bills upload automatically when you're back online</span></span><span class="pt" role="listitem"><b data-zh="唔連接：">Without it:</b> <span data-zh="照舊只儲喺呢部手機">Bills stay on this phone only</span></span></p>
-      <div class="sync-confirm" id="ledgerConfirm" hidden>
-        <p id="ledgerConfirmText"></p>
-        <div class="btn-row">
-          <button type="button" class="money-btn" id="ledgerYesBtn"></button>
-          <button type="button" class="money-btn ghost" id="ledgerNoBtn"></button>
-        </div>
-      </div>
-      <p class="sync-status" id="syncStatus" aria-live="polite"></p>
-      <div class="field">
-        <label for="syncUrl" data-zh="Web App 網址">Web App URL</label>
-        <input id="syncUrl" class="sync-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" aria-describedby="syncMsg">
-      </div>
-      <div class="btn-row">
-        <button type="button" class="money-btn" id="syncConnectBtn" data-zh="連接共享帳本">Connect shared ledger</button>
-        <button type="button" class="money-btn ghost" id="syncNowBtn" data-zh="🔄 立即同步" hidden>🔄 Sync now</button>
-        <button type="button" class="money-btn ghost" id="syncCopyUrlBtn" data-zh="📋 複製 Web App 網址" hidden>📋 Copy Web App URL</button>
-        <button type="button" class="money-btn ghost" id="syncDisconnectBtn" data-zh="斷開連接" hidden>Disconnect</button>
-      </div>
-      <p class="money-msg" id="syncMsg" aria-live="polite"></p>
-      <p class="hint" id="webAppHint" aria-live="polite"></p>
-    </div>
-
-    <div class="card money-card">
-      <h3 data-zh="📒 旅程帳本">📒 Trip bill ledger</h3>
-      <p class="hint points" role="list"><span class="pt" role="listitem"><b data-zh="🧾 加帳：">🧾 Add:</b> <span data-zh="逐張帳加落去">Add each bill</span></span><span class="pt" role="listitem"><b data-zh="🧮 自動計：">🧮 Works out:</b> <span data-zh="每人俾咗幾多、應分幾多、最後邊個俾邊個">Who paid, each share, and who settles with whom</span></span><span class="pt" role="listitem"><b data-zh="🗓 分組：">🗓 Grouped:</b> <span data-zh="已記錄嘅帳單按日子分組摺埋">Recorded bills are grouped by day</span></span><span class="pt" role="listitem"><b data-zh="⚖️ 摺疊：">⚖️ Fold:</b> <span data-zh="每人結餘同最後結算都可以摺埋">Balances and settle-up sections fold away too</span></span><span class="pt" role="listitem"><b data-zh="👆 撳：">👆 Tap:</b> <span data-zh="撳標題就收起／展開">Tap a header to collapse or expand it</span></span></p>
+    <details class="card money-card shortcut" id="moneyLedger" open>
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">📒</span><span class="shortcut-main"><span class="shortcut-title" data-zh="旅程帳本">Trip bill ledger</span><span class="shortcut-sub" data-zh="加帳單 · 結餘 · 結算">Add bills · balances · settle up</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
       <p class="hint" id="storageNotice" aria-live="polite"></p>
       <p class="money-subhead" data-zh="6位旅伴（可以改名）">The 6 travellers (tap to rename)</p>
       <div class="name-grid" id="nameGrid"></div>
@@ -1809,137 +1857,175 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       </div>
       <p class="hint" id="clearNote" aria-live="polite"></p>
       <p class="money-msg" id="copyMsg" aria-live="polite"></p>
-    </div>
+      </div>
+    </details>
+
+    <details class="card money-card shortcut" id="moneySplit">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🧾</span><span class="shortcut-main"><span class="shortcut-title" data-zh="即時夾錢">Quick split</span><span class="shortcut-sub" data-zh="一張單，即時分">One bill, on the spot</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
+      <div class="form-grid two">
+        <div class="field">
+          <label for="quickAmount" data-zh="帳單總數">Bill total</label>
+          <input id="quickAmount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="quickMsg">
+        </div>
+        <div class="field">
+          <label id="quickCurLabel" data-zh="貨幣">Currency</label>
+          <div class="seg" role="group" aria-labelledby="quickCurLabel">
+            <button type="button" id="quickCurNzd" class="active" aria-pressed="true">NZD 紐元</button>
+            <button type="button" id="quickCurHkd" aria-pressed="false">HKD 港幣</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="quickPayer" data-zh="邊個俾咗？">Who paid?</label>
+          <select id="quickPayer"></select>
+        </div>
+        <div class="field">
+          <label for="quickExtra" data-zh="額外 %（服務費／貼士，紐西蘭唔使俾貼士）">Extra % (service / tip — tipping isn't expected in NZ)</label>
+          <input id="quickExtra" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="quickMsg">
+        </div>
+      </div>
+      <p class="money-subhead" data-zh="邊啲人分？">Who's sharing?</p>
+      <div class="ppl-grid" id="quickPpl" role="group" aria-label="Who is sharing the quick split" aria-describedby="quickMsg"></div>
+      <p class="money-msg" id="quickMsg" aria-live="polite"></p>
+      <div class="split-out" id="quickOut" aria-live="polite"></div>
+      </div>
+    </details>
+
+    <details class="card money-card shortcut sc-blue" id="syncCard">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">☁️</span><span class="shortcut-main"><span class="shortcut-title" data-zh="共享記帳（Google Sheet）">Shared ledger (Google Sheet)</span><span class="shortcut-sub" data-zh="6部手機，同一本帳">All 6 phones, one ledger</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
+      <p class="hint" data-zh="貼上 Web App 網址就連接 · 離線入帳有網自動同步。">Paste the Web App URL to connect · offline bills sync when back online.</p>
+      <div class="sync-confirm" id="ledgerConfirm" hidden>
+        <p id="ledgerConfirmText"></p>
+        <div class="btn-row">
+          <button type="button" class="money-btn" id="ledgerYesBtn"></button>
+          <button type="button" class="money-btn ghost" id="ledgerNoBtn"></button>
+        </div>
+      </div>
+      <p class="sync-status" id="syncStatus" aria-live="polite"></p>
+      <div class="field">
+        <label for="syncUrl" data-zh="Web App 網址">Web App URL</label>
+        <input id="syncUrl" class="sync-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" aria-describedby="syncMsg">
+      </div>
+      <div class="btn-row">
+        <button type="button" class="money-btn" id="syncConnectBtn" data-zh="連接共享帳本">Connect shared ledger</button>
+        <button type="button" class="money-btn ghost" id="syncNowBtn" data-zh="🔄 立即同步" hidden>🔄 Sync now</button>
+        <button type="button" class="money-btn ghost" id="syncCopyUrlBtn" data-zh="📋 複製 Web App 網址" hidden>📋 Copy Web App URL</button>
+        <button type="button" class="money-btn ghost" id="syncDisconnectBtn" data-zh="斷開連接" hidden>Disconnect</button>
+      </div>
+      <p class="money-msg" id="syncMsg" aria-live="polite"></p>
+      <p class="hint" id="webAppHint" aria-live="polite"></p>
+      </div>
+    </details>
+
   </section>
 
   <!-- 07 Stays -->
   <section id="stays">
     <div class="sec-head"><span class="sec-num">07</span><h2>🏠 Stays</h2></div>
-    <p class="sec-intro">Tap “Stay details” for the exact address and map.</p>
     <div class="stays">
-      <article class="card stay">
-        <span class="nights">25 Dec · 1 night</span>
-        <h3>Christchurch Airbnb</h3>
-        <span class="by">Booked by Angel</span>
-        <details><summary>Stay details</summary>
+      <details class="card stay shortcut sc-green">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🏠</span><span class="shortcut-main"><span class="shortcut-title">Christchurch Airbnb</span><span class="shortcut-sub"><span class="nights">25 Dec · 1 night</span> · <span class="by">Booked by Angel</span></span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
           <div class="addr">214 Hereford Street, Unit 13, Christchurch, Canterbury 8011<br>
           <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=214+Hereford+Street+Unit+13+Christchurch+8011" target="_blank" rel="noopener">📍 Open in Google Maps</a></div>
-        </details>
-      </article>
-      <article class="card stay">
-        <span class="nights">26 Dec · 1 night</span>
-        <h3>Mondello Kaikoura</h3>
-        <span class="by">Hotel · booked by ltw</span>
-        <details><summary>Stay details</summary>
+        </div>
+      </details>
+      <details class="card stay shortcut sc-green">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🏠</span><span class="shortcut-main"><span class="shortcut-title">Mondello Kaikoura</span><span class="shortcut-sub"><span class="nights">26 Dec · 1 night</span> · <span class="by">Hotel · booked by ltw</span></span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
           <div class="addr"><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="📍 地址：">📍 Address:</b> <span data-zh="29 Beach Road, Kaikoura">29 Beach Road, Kaikoura</span></span><span class="pt" role="listitem"><b data-zh="🏨 房間：">🏨 Rooms:</b> <span data-zh="3間房／6位成人">3 rooms / 6 adults</span></span><span class="pt" role="listitem"><b data-zh="入住：">Check-in:</b> <span data-zh="入住12月26日14:00–20:00（前台08:00–20:00）">26 Dec 14:00–20:00 (front desk 08:00–20:00)</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 遲入住：">⚠️ Late:</b> <span data-zh="賞鯨約17:00完，17:00後入住要預先通知">Whale watching ends ~17:00 — tell them if arriving after 17:00</span></span><span class="pt" role="listitem"><b data-zh="退房：">Check-out:</b> <span data-zh="退房12月27日10:00">27 Dec 10:00</span></span><span class="pt" role="listitem"><b data-zh="早餐：">Breakfast:</b> <span data-zh="不包早餐">Not included</span></span><span class="pt" role="listitem"><b data-zh="帶：">Bring:</b> <span data-zh="相片證件＋信用卡（雜費按金），不收現金">Photo ID + card for incidentals; no cash</span></span></span><br>
           <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=29+Beach+Road+Kaikoura" target="_blank" rel="noopener">📍 Open in Google Maps</a></div>
-        </details>
-      </article>
-      <article class="card stay">
-        <span class="nights">27–28 Dec · 2 nights</span>
-        <h3>Lake Tekapo Airbnb</h3>
-        <span class="by" data-zh="由 ltw 預訂 · host Ohana · 有熱水浴缸">Booked by ltw · host Ohana · hot tub</span>
-        <details><summary>Stay details</summary>
+        </div>
+      </details>
+      <details class="card stay shortcut sc-green">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🏠</span><span class="shortcut-main"><span class="shortcut-title">Lake Tekapo Airbnb</span><span class="shortcut-sub"><span class="nights">27–28 Dec · 2 nights</span> · <span class="by" data-zh="由 ltw 預訂 · host Ohana · 有熱水浴缸">Booked by ltw · host Ohana · hot tub</span></span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
           <div class="addr"><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="📍 地址：">📍 Address:</b> <span data-zh="13 Tekapo-Twizel Road, Lake Tekapo, Canterbury 7999">13 Tekapo-Twizel Road, Lake Tekapo, Canterbury 7999</span></span><span class="pt" role="listitem"><b data-zh="入住：">Check-in:</b> <span data-zh="入住12月27日16:00">27 Dec 16:00</span></span><span class="pt" role="listitem"><b data-zh="退房：">Check-out:</b> <span data-zh="退房12月29日11:00">29 Dec 11:00</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 出發：">⚠️ Leave:</b> <span data-zh="要約09:00出發去庫克山 Mount Cook">Around 09:00 for Mount Cook</span></span></span><br>
           <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=13+Tekapo-Twizel+Road+Lake+Tekapo+7999" target="_blank" rel="noopener">📍 Open in Google Maps</a></div>
-        </details>
-      </article>
-      <article class="card stay">
-        <span class="nights">29 Dec · 1 night</span>
-        <h3>Ahuriri Motels, Omarama</h3>
-        <span class="by">Booked by Angel</span>
-        <details><summary>Stay details</summary>
+        </div>
+      </details>
+      <details class="card stay shortcut sc-green">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🏠</span><span class="shortcut-main"><span class="shortcut-title">Ahuriri Motels, Omarama</span><span class="shortcut-sub"><span class="nights">29 Dec · 1 night</span> · <span class="by">Booked by Angel</span></span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
           <div class="addr">Ahuriri Motels, Omarama<br>
           <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Ahuriri+Motels+Omarama" target="_blank" rel="noopener">📍 Open in Google Maps</a></div>
-        </details>
-      </article>
-      <article class="card stay">
-        <span class="nights">30 Dec – 4 Jan · 5 nights</span>
-        <h3>Queenstown Airbnb</h3>
-        <span class="by" data-zh="由 ltw 預訂 · host Professionals Queenstown Accommodation">Booked by ltw · host Professionals Queenstown Accommodation</span>
-        <details><summary>Stay details</summary>
+        </div>
+      </details>
+      <details class="card stay shortcut sc-green">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🏠</span><span class="shortcut-main"><span class="shortcut-title">Queenstown Airbnb</span><span class="shortcut-sub"><span class="nights">30 Dec – 4 Jan · 5 nights</span> · <span class="by" data-zh="由 ltw 預訂 · host Professionals Queenstown Accommodation">Booked by ltw · host Professionals Queenstown Accommodation</span></span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
           <div class="addr"><span class="points" role="list"><span class="pt" role="listitem"><b data-zh="📍 地址：">📍 Address:</b> <span data-zh="O&#x27;Kane Lane, Queenstown, Otago 9300">O'Kane Lane, Queenstown, Otago 9300</span></span><span class="pt" role="listitem"><b data-zh="入住：">Check-in:</b> <span data-zh="入住12月30日15:00">30 Dec 15:00</span></span><span class="pt" role="listitem"><b data-zh="退房：">Check-out:</b> <span data-zh="退房1月4日10:00">4 Jan 10:00</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 出發：">⚠️ Leave:</b> <span data-zh="唔好等退房時間，約08:30出發去機場搭10:35航班">Don't wait for check-out time — leave around 08:30 for the 10:35 flight</span></span></span><br>
           <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=O%27Kane+Lane+Queenstown+9300" target="_blank" rel="noopener">📍 Open in Google Maps</a></div>
-        </details>
-      </article>
+        </div>
+      </details>
     </div>
   </section>
 
   <!-- 08 Needs checking -->
   <section id="check">
     <div class="sec-head"><span class="sec-num">08</span><h2>⚠️ Needs checking</h2></div>
-    <p class="sec-intro" data-zh="一覽清單——撳任何一項「詳細」睇內容。">Short list — tap Details on any item for the full note.</p>
     <div class="checks">
-      <article class="card check">
-        <h3><span data-zh="🦌 Deer Park Heights 預訂＋保險">🦌 Deer Park Heights booking + insurance</span> <span class="badge confirm" data-zh="明日確認">Confirm 23 Dec</span></h3>
-        <p class="check-line" data-zh="12月30日 · 明日（23/12）確認">30 Dec · confirm tomorrow (23 Dec)</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🦌</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="Deer Park Heights 預訂＋保險">Deer Park Heights booking + insurance</span> <span class="badge confirm" data-zh="明日確認">Confirm 23 Dec</span></span><span class="shortcut-sub" data-zh="12月30日 · 明日（23/12）確認">30 Dec · confirm tomorrow (23 Dec)</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🦌 行程：">🦌 Plan:</b> <span data-zh="12月30日行程有 Deer Park Heights">Deer Park Heights is on the 30 Dec route</span></span><span class="pt" role="listitem"><b data-zh="🗓 明日：">🗓 Tomorrow:</b> <span data-zh="明日（12月23日）確認預訂">Confirm the booking tomorrow (23 Dec)</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 確認：">⚠️ Check:</b> <span data-zh="Budget 租車條款／保險包唔包入場">The Budget rental terms/insurance allow it</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="📝 Heli Hike 豁免表要更正">📝 Heli Hike waiver — fix needed</span> <span class="badge confirm" data-zh="⚠️ swl 名字有誤">⚠️ swl name wrong</span></h3>
-        <p class="check-line" data-zh="12月29日 · 已填，swl 名字資料有誤">29 Dec · done, but swl name data wrong</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">📝</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="Heli Hike 豁免表要更正">Heli Hike waiver — fix needed</span> <span class="badge confirm" data-zh="⚠️ swl 名字有誤">⚠️ swl name wrong</span></span><span class="shortcut-sub" data-zh="12月29日 · 已填，swl 名字資料有誤">29 Dec · done, but swl name data wrong</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="✅ 豁免表：">✅ Waivers:</b> <span data-zh="已填，但 swl 填錯咗自己名字嘅資料">Done — but swl filled in some wrong data for her name</span></span><span class="pt" role="listitem"><b data-zh="⏰ 期限：">⏰ Deadline:</b> <span data-zh="12月29日11:00 Tasman Glacier Heli Hike 前更正">Fix before the 29 Dec 11:00 Tasman Glacier Heli Hike</span></span><span class="pt" role="listitem"><b data-zh="點改：">How:</b> <span data-zh="用同護照／證件完全一致嘅名字重新填，或者聯絡營辦商改">Redo the waiver with her name exactly as on her passport/ID, or contact the operator to correct it</span></span><span class="pt" role="listitem"><b data-zh="其他人：">Others:</b> <span data-zh="其他3位（ltw、thk、mc）照常">The other 3 (ltw, thk, mc) are fine</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="🛂 NZeTA + NZ 旅客申報">🛂 NZeTA + NZ Traveller Declaration</span> <span class="badge confirm" data-zh="明日提醒">Reminder 23 Dec</span></h3>
-        <p class="check-line" data-zh="出發前 · 明日（23/12）提醒檢查">Before departure · reminder tomorrow (23 Dec)</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🛂</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="NZeTA + NZ 旅客申報">NZeTA + NZ Traveller Declaration</span> <span class="badge confirm" data-zh="明日提醒">Reminder 23 Dec</span></span><span class="shortcut-sub" data-zh="出發前 · 明日（23/12）提醒檢查">Before departure · reminder tomorrow (23 Dec)</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🗓 明日：">🗓 Tomorrow:</b> <span data-zh="明日（12月23日）提醒">Reminder tomorrow (23 Dec)</span></span><span class="pt" role="listitem"><b data-zh="檢查：">Check:</b> <span data-zh="逐個確認 6 人 NZeTA（如適用）同 NZ Traveller Declaration 搞掂未">All 6 people have their NZeTA (if it applies) and NZ Traveller Declaration done</span></span><span class="pt" role="listitem"><b data-zh="⏳ 預留：">⏳ Allow:</b> <span data-zh="NZeTA 預留最多72小時處理，唔好拖到出發日">Up to 72 hours for NZeTA processing — don't leave it to departure day</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="♨️ 皇后鎮熱水池訂唔訂">♨️ Queenstown hot pool decision</span> <span class="badge confirm" data-zh="未 book · 待定">Not booked yet</span></h3>
-        <p class="check-line" data-zh="Aluume · 未 book，等大家揀時間">Aluume · not booked, waiting on time preferences</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">♨️</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="皇后鎮熱水池訂唔訂">Queenstown hot pool decision</span> <span class="badge confirm" data-zh="未 book · 待定">Not booked yet</span></span><span class="shortcut-sub" data-zh="Aluume · 未 book，等大家揀時間">Aluume · not booked, waiting on time preferences</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="♨️ Aluume：">♨️ Aluume:</b> <span data-zh="唯一仲有位嘅皇后鎮熱水池">The only Queenstown hot pool with availability</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 狀態：">⚠️ Status:</b> <span data-zh="而家未 book，群組未有人俾時間 preference">Not booked yet, and no time preference from the group so far</span></span><span class="pt" role="listitem"><b data-zh="下一步：">Next:</b> <span data-zh="大家揀好時間就盡快落訂留位">Once a time is picked, book straight away to hold the slot</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="📞 King Tide Boxing Day 開唔開">📞 King Tide on Boxing Day</span> <span class="badge confirm" data-zh="出發前打去確認">Call ahead</span></h3>
-        <p class="check-line" data-zh="12月26日 · 凱庫拉晚餐，公眾假期">26 Dec · Kaikoura dinner, public holiday</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">📞</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="King Tide Boxing Day 開唔開">King Tide on Boxing Day</span> <span class="badge confirm" data-zh="出發前打去確認">Call ahead</span></span><span class="shortcut-sub" data-zh="12月26日 · 凱庫拉晚餐，公眾假期">26 Dec · Kaikoura dinner, public holiday</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🍽 晚餐：">🍽 Dinner:</b> <span data-zh="26/12 晚餐 King Tide Eatery（凱庫拉）唔使 book">26 Dec at King Tide Eatery (Kaikoura) — no booking needed</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 假期：">⚠️ Holiday:</b> <span data-zh="Boxing Day 係公眾假期">Boxing Day is a public holiday</span></span><span class="pt" role="listitem"><b data-zh="📞 打去：">📞 Call:</b> <span data-zh="出發前打去確認開唔開，同埋有冇假期附加費">Call ahead to confirm they're open and whether a holiday surcharge applies</span></span><span class="pt" role="listitem"><b data-zh="後備：">Backup:</b> <span data-zh="買外賣返酒店食">Takeaway at the hotel</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="🍷 Ayrburn 午餐 book 位">🍷 Ayrburn lunch booking</span> <span class="badge confirm" data-zh="建議 book 6位">Book for 6</span></h3>
-        <p class="check-line" data-zh="1月3日 · 箭鎮已確認去，Ayrburn 午餐">3 Jan · Arrowtown confirmed, Ayrburn lunch</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🍷</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="Ayrburn 午餐 book 位">Ayrburn lunch booking</span> <span class="badge confirm" data-zh="建議 book 6位">Book for 6</span></span><span class="shortcut-sub" data-zh="1月3日 · 箭鎮已確認去，Ayrburn 午餐">3 Jan · Arrowtown confirmed, Ayrburn lunch</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="✅ 已確認：">✅ Confirmed:</b> <span data-zh="1月3日箭鎮已確認去">Arrowtown on 3 Jan</span></span><span class="pt" role="listitem"><b data-zh="🍷 午餐：">🍷 Lunch:</b> <span data-zh="Ayrburn（1 Ayr Avenue, Arrowtown）6個人建議預先 book 位">Ayrburn (1 Ayr Avenue, Arrowtown) — book ahead for 6</span></span><span class="pt" role="listitem"><b data-zh="邊間：">Where:</b> <span data-zh="The Bakehouse 或 The Woolshed">The Bakehouse or The Woolshed</span></span><span class="pt" role="listitem"><b data-zh="後備：">Backup:</b> <span data-zh="箭鎮主街 cafe">Arrowtown main street cafes</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="🍳 聖誕晚餐食物敏感／偏好">🍳 Christmas dinner allergies / preferences</span> <span class="badge confirm" data-zh="收集緊">Collecting</span></h3>
-        <p class="check-line" data-zh="12月25日 · 菜單已定，allergy 收集緊">25 Dec · menu set, allergies still collecting</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🍳</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="聖誕晚餐食物敏感／偏好">Christmas dinner allergies / preferences</span> <span class="badge confirm" data-zh="收集緊">Collecting</span></span><span class="shortcut-sub" data-zh="12月25日 · 菜單已定，allergy 收集緊">25 Dec · menu set, allergies still collecting</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🍽 菜單：">🍽 Menu:</b> <span data-zh="12月25日晚6人：蒜蓉牛油青口 → 三文魚 + 牛扒 → 忌廉意粉 + 沙律 → Pavlova">25 Dec for 6: garlic butter mussels → salmon + steak → creamy pasta + salad → pavlova</span></span><span class="pt" role="listitem"><b data-zh="🛒 買餸：">🛒 Buy:</b> <span data-zh="食材12月24日買定">Ingredients on 24 Dec</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 原因：">⚠️ Why:</b> <span data-zh="超市平安夜早閂、聖誕日休息">Supermarkets close early Christmas Eve, closed Christmas Day</span></span><span class="pt" role="listitem"><b data-zh="食物敏感：">Allergies:</b> <span data-zh="食物偏好／敏感仲收集緊——未講嘅記得講，買餸前要知">Preferences/allergies still being collected — speak up before the shopping is done</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="🚗 12月27日兩架車取車">🚗 27 Dec two-car pick-up</span> <span class="badge inplan" data-zh="✅ 遲少少都得">✅ Later OK</span></h3>
-        <p class="check-line" data-zh="12月27日 · 14:00 + 14:30，遲少少拎都得">27 Dec · 14:00 + 14:30, later pick-up OK</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🚗</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="12月27日兩架車取車">27 Dec two-car pick-up</span> <span class="badge inplan" data-zh="✅ 遲少少都得">✅ Later OK</span></span><span class="shortcut-sub" data-zh="12月27日 · 14:00 + 14:30，遲少少拎都得">27 Dec · 14:00 + 14:30, later pick-up OK</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="✅ 已確認：">✅ Confirmed:</b> <span data-zh="遲少少拎車都得，唔使趕">Picking up a bit later is fine, no rush</span></span><span class="pt" role="listitem"><b data-zh="🚌 巴士：">🚌 Bus:</b> <span data-zh="13:50到基督城">Arrives Christchurch 13:50</span></span><span class="pt" role="listitem"><b data-zh="🚗 取車：">🚗 Pick up:</b> <span data-zh="慢慢去基督城機場（CHC）拎兩架車">Head to Christchurch Airport (CHC) at an easy pace for both cars</span></span><span class="pt" role="listitem"><b data-zh="時間：">Times:</b> <span data-zh="B車14:00、A車14:30，櫃檯開到凌晨01:30">Car B 14:00, Car A 14:30, desk open until 01:30</span></span><span class="pt" role="listitem"><b data-zh="之後：">Next:</b> <span data-zh="自駕去蒂卡波湖">Drive to Lake Tekapo</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="🚌 1月4日搭巴士去皇后鎮機場">🚌 4 Jan bus to Queenstown Airport</span> <span class="badge inplan" data-zh="搭巴士">By bus</span></h3>
-        <p class="check-line" data-zh="1月4日 · 搭巴士，~08:30 前出發">4 Jan · by bus, leave by ~08:30</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🚌</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="1月4日搭巴士去皇后鎮機場">4 Jan bus to Queenstown Airport</span> <span class="badge inplan" data-zh="搭巴士">By bus</span></span><span class="shortcut-sub" data-zh="1月4日 · 搭巴士，~08:30 前出發">4 Jan · by bus, leave by ~08:30</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🚗 車：">🚗 Cars:</b> <span data-zh="兩架車12月31日已還">Both go back 31 Dec</span></span><span class="pt" role="listitem"><b data-zh="🚌 1月4日：">🚌 4 Jan:</b> <span data-zh="搭巴士去皇后鎮機場（ZQN）">Bus to Queenstown Airport (ZQN)</span></span><span class="pt" role="listitem"><b data-zh="⏰ 出發：">⏰ Leave:</b> <span data-zh="預留行李同等車時間，約08:30前離開住宿">By ~08:30, with luggage/waiting buffer</span></span><span class="pt" role="listitem"><b data-zh="🎯 目標：">🎯 Arrive:</b> <span data-zh="目標約08:50到機場">~08:50 at the airport</span></span><span class="pt" role="listitem"><b data-zh="⚠️ 先 check：">⚠️ Check:</b> <span data-zh="假期巴士班次">The holiday bus timetable beforehand</span></span><span class="pt" role="listitem"><b data-zh="🧳 奧克蘭：">🧳 Auckland:</b> <span data-zh="轉機行李唔直掛：拎行李 → 轉國際航站樓 → 重新托運上 CX198">Bags are not through-checked: collect bags → International terminal → recheck for CX198</span></span></p>
-        </details>
-      </article>
-      <article class="card check">
-        <h3><span data-zh="🪪 租車駕駛者同保險">🪪 Rental drivers &amp; insurance</span> <span class="badge confirm" data-zh="取車前確認">Confirm before pick-up</span></h3>
-        <p class="check-line" data-zh="兩架車 · 駕駛者名單 + 墊底費">Both cars · named drivers + excess</p>
-        <details class="more"><summary><span data-zh="📖 詳細（時間、地點、地圖）">📖 Details (times, places, maps)</span><span class="chev" aria-hidden="true">▾</span></summary>
+        </div>
+      </details>
+      <details class="card check shortcut sc-amber">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🪪</span><span class="shortcut-main"><span class="shortcut-title"><span data-zh="租車駕駛者同保險">Rental drivers &amp; insurance</span> <span class="badge confirm" data-zh="取車前確認">Confirm before pick-up</span></span><span class="shortcut-sub" data-zh="兩架車 · 駕駛者名單 + 墊底費">Both cars · named drivers + excess</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+        <div class="shortcut-body">
         <p class="points" role="list"><span class="pt" role="listitem"><b data-zh="🪪 駕駛者：">🪪 Drivers:</b> <span data-zh="確認兩架車所有會揸車嘅人都列名喺Budget租約上">Confirm every driver is named on both Budget rentals</span></span><span class="pt" role="listitem"><b data-zh="保險：">Insurance:</b> <span data-zh="睇清楚保險保障同墊底費（excess）">Check the insurance cover and excess</span></span><span class="pt" role="listitem"><b data-zh="🦌 Deer Park：">🦌 Deer Park:</b> <span data-zh="確認租車條款／保險包唔包入 Deer Park Heights（有啲租車公司唔包）">Check whether the rental terms/insurance allow Deer Park Heights (some rentals don't)</span></span><span class="pt" role="listitem"><b data-zh="幾時問：">When:</b> <span data-zh="明日確認 Deer Park 時一併問">Ask when confirming Deer Park tomorrow</span></span></p>
-        </details>
-      </article>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1947,10 +2033,10 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   <!-- 09 Travel notes -->
   <section id="notes">
     <div class="sec-head"><span class="sec-num">09</span><h2 data-zh="🧳 旅遊注意事項">🧳 Travel notes</h2></div>
-    <p class="sec-intro" data-zh="點按主題展開——南島夏季聖誕新年之旅的重點須知。">Tap a topic to open it — the essentials for a South Island summer trip over Christmas &amp; New Year.</p>
-    <div class="groups">
-      <details class="card group" open>
-        <summary><span data-zh="✈️ 出發前">✈️ Before departure</span><span class="chev" aria-hidden="true">▾</span></summary>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><a class="shortcut-chip" href="#notesBefore" data-shortcut="notesBefore"><span data-zh="✈️ 出發前">✈️ Before departure</span></a><a class="shortcut-chip" href="#notesHoliday" data-shortcut="notesHoliday"><span data-zh="🎄 假期">🎄 Holidays</span></a><a class="shortcut-chip" href="#notesMoney" data-shortcut="notesMoney"><span data-zh="💳 金錢網絡">💳 Money &amp; data</span></a><a class="shortcut-chip" href="#notesDriving" data-shortcut="notesDriving"><span data-zh="🚗 自駕">🚗 Driving</span></a><a class="shortcut-chip" href="#notesHealth" data-shortcut="notesHealth"><span data-zh="☀️ 防曬健康">☀️ Sun &amp; health</span></a><a class="shortcut-chip" href="#notesNature" data-shortcut="notesNature"><span data-zh="🌿 大自然">🌿 Nature</span></a><a class="shortcut-chip" href="#notesOfficial" data-shortcut="notesOfficial"><span data-zh="🔗 官方">🔗 Official</span></a></nav>
+        <div class="groups">
+      <details class="card group shortcut" id="notesBefore" open>
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">✈️</span><span class="shortcut-main"><span class="shortcut-title" data-zh="出發前">Before departure</span><span class="shortcut-sub" data-zh="12 點">12 points</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="note-list">
             <li><b data-zh="🛂 檢查：">🛂 Check:</b> <span data-zh="按自己護照檢查入境要求">Entry rules for your own passport</span></li>
             <li><b data-zh="NZeTA：">NZeTA:</b> <span data-zh="免簽證旅客需要 NZeTA（App 申請 NZD 17／網頁 NZD 23，如適用另加 IVL NZD 100）">Visa-waiver visitors need one — NZD 17 via app / NZD 23 on web, plus IVL NZD 100 if it applies</span></li>
@@ -1966,8 +2052,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><b data-zh="📱 離線：">📱 Offline:</b> <span data-zh="離線儲存預訂及證件副本">Keep offline copies of bookings and documents</span></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="🎄 聖誕及新年期間">🎄 Christmas &amp; New Year period</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="notesHoliday">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🎄</span><span class="shortcut-main"><span class="shortcut-title" data-zh="聖誕及新年期間">Christmas &amp; New Year period</span><span class="shortcut-sub" data-zh="14 點">14 points</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="note-list">
             <li><b data-zh="🎄 公眾假期：">🎄 Holidays:</b> <span data-zh="12月25、26日及1月1、2日是紐西蘭公眾假期">25 &amp; 26 Dec and 1 &amp; 2 Jan are NZ public holidays</span></li>
             <li><b data-zh="⚠️ 影響：">⚠️ Effect:</b> <span data-zh="不少商店餐廳休息或縮短營業時間">Many shops and restaurants close or shorten hours</span></li>
@@ -1985,8 +2071,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><b data-zh="🗳️ 投票：">🗳️ Vote:</b> <span data-zh="匿名投票選最唔想要嘅禮物">Anonymous vote for the most-unwanted gift</span></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="💳 金錢與網絡">💳 Money &amp; connectivity</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="notesMoney">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">💳</span><span class="shortcut-main"><span class="shortcut-title" data-zh="金錢與網絡">Money &amp; connectivity</span><span class="shortcut-sub" data-zh="5 點">5 points</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="note-list">
             <li data-zh="大部分地方接受信用卡；帶少量紐元現金傍身。">Cards are widely accepted; carry a little NZD cash just in case.</li>
             <li><b data-zh="📶 網絡：">📶 Data:</b> <span data-zh="預先安排 eSIM 或漫遊">Arrange an eSIM or roaming</span></li>
@@ -1995,8 +2081,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li data-zh="紐西蘭插頭是 Type I、230V——記得帶轉插頭。">NZ power plugs are Type I, 230V — bring a travel adapter.</li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="🚗 自駕 · 12月27–31日">🚗 Driving · 27–31 Dec</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="notesDriving">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🚗</span><span class="shortcut-main"><span class="shortcut-title" data-zh="自駕 · 12月27–31日">Driving · 27–31 Dec</span><span class="shortcut-sub" data-zh="21 點">21 points</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="note-list">
             <li><b data-zh="🚗 車：">🚗 Cars:</b> <span data-zh="Budget 兩架車異地還車">Two Budget cars, one-way</span></li>
             <li><b data-zh="取車：">Pick up:</b> <span data-zh="12月27日基督城機場（CHC）取車，櫃檯 06:00–01:30">27 Dec at Christchurch Airport (CHC), desk 06:00–01:30</span></li>
@@ -2021,8 +2107,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li data-zh="泊車時不要將貴重物品放在車內當眼處。">Don&#x27;t leave valuables visible in the parked car.</li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="☀️ 天氣、防曬與健康">☀️ Weather, sun &amp; health</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="notesHealth">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">☀️</span><span class="shortcut-main"><span class="shortcut-title" data-zh="天氣、防曬與健康">Weather, sun &amp; health</span><span class="shortcut-sub" data-zh="19 點">19 points</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="note-list">
             <li><b data-zh="☀️ 夏天：">☀️ Summer:</b> <span data-zh="當地是夏天，日照時間長">Long daylight evenings</span></li>
             <li><b data-zh="🕐 時差：">🕐 Time:</b> <span data-zh="夏天紐西蘭比香港快5小時">NZ is 5 hours ahead of Hong Kong in summer</span></li>
@@ -2045,8 +2131,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><b data-zh="最終決定：">Final call:</b> <span data-zh="活動最終是否進行由營辦商按天氣決定">Activity operators make the final weather calls</span></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="🌿 大自然禮儀">🌿 Nature etiquette</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="notesNature">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🌿</span><span class="shortcut-main"><span class="shortcut-title" data-zh="大自然禮儀">Nature etiquette</span><span class="shortcut-sub" data-zh="5 點">5 points</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="note-list">
             <li><b data-zh="🥾 步道：">🥾 Tracks:</b> <span data-zh="留在已修建的步道上">Stay on formed tracks</span></li>
             <li><b data-zh="🗑️ 垃圾：">🗑️ Rubbish:</b> <span data-zh="帶走所有垃圾">Take all rubbish with you</span></li>
@@ -2056,23 +2142,33 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         </ul></div>
       </details>
     </div>
-    <div class="official">
-      <h3 data-zh="🔗 官方資訊">🔗 Official sources</h3>
+    <details class="card shortcut official sc-blue" id="notesOfficial">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🔗</span><span class="shortcut-main"><span class="shortcut-title" data-zh="官方資訊">Official sources</span><span class="shortcut-sub" data-zh="4 條連結">4 links</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
       <ul>
           <li><a href="https://nzeta.immigration.govt.nz/" target="_blank" rel="noopener" data-zh="Immigration NZ — NZeTA 申請 ↗">Immigration NZ — NZeTA ↗</a></li>
           <li><a href="https://www.mpi.govt.nz/bring-send-to-nz/bringing-and-posting-items-to-nz/how-to-declare-items-when-arriving-in-nz" target="_blank" rel="noopener" data-zh="MPI — 入境申報物品 ↗">MPI — declaring items on arrival ↗</a></li>
           <li><a href="https://nzta.govt.nz/travelling-on-our-roads/visitors-and-new-residents/driving-on-nz-roads" target="_blank" rel="noopener" data-zh="NZTA — 在紐西蘭駕駛 ↗">NZTA — driving on NZ roads ↗</a></li>
           <li><a href="https://www.govt.nz/browse/work-and-tax/public-holidays-and-work/dates-for-public-holidays-and-anniversary-days/" target="_blank" rel="noopener" data-zh="紐西蘭公眾假期日期 ↗">NZ public holiday dates ↗</a></li>
       </ul>
-    </div>
+      </div>
+    </details>
   </section>
 
   <!-- 10 Packing -->
   <section id="packing">
     <div class="sec-head"><span class="sec-num">10</span><h2 data-zh="🎒 執行李清單">🎒 Packing checklist</h2></div>
-    <p class="sec-intro points" role="list"><span class="pt" role="listitem"><b data-zh="🌤️ 已更新：">🌤️ Updated:</b> <span data-zh="已按12月22日天氣預報更新（標「天氣」的項目）">For the 22 Dec forecast (items tagged “weather”)</span></span><span class="pt" role="listitem"><b data-zh="✅ 剔選：">✅ Tick:</b> <span data-zh="放入行李後逐項剔選">Things off as they go in the bag</span></span><span class="pt" role="listitem"><b data-zh="📱 儲存：">📱 Saved:</b> <span data-zh="剔選會儲喺呢部手機／瀏覽器，唔會同群組同步">Ticks are saved on this phone/browser only, not shared with the group</span></span></p>
-    <div class="card pack-intro">
-      <h3 data-zh="🧺 點樣執行李">🧺 How to pack</h3>
+    <p class="sec-intro" data-zh="剔選只儲喺呢部手機 · 已按12月22日天氣更新。">Ticks save on this phone only · updated for the 22 Dec forecast.</p>
+    <nav class="shortcut-nav" aria-label="Section shortcuts"><a class="shortcut-chip" href="#packHow" data-shortcut="packHow"><span data-zh="🧺 點執">🧺 How to pack</span></a><a class="shortcut-chip" href="#packClothes" data-shortcut="packClothes"><span data-zh="👕 衣物">👕 Clothes</span></a><a class="shortcut-chip" href="#packShoes" data-shortcut="packShoes"><span data-zh="👟 鞋">👟 Shoes</span></a><a class="shortcut-chip" href="#packActivity" data-shortcut="packActivity"><span data-zh="🎒 活動裝備">🎒 Activity kit</span></a><a class="shortcut-chip" href="#packHealth" data-shortcut="packHealth"><span data-zh="🧴 健康護理">🧴 Health</span></a><a class="shortcut-chip" href="#packDocs" data-shortcut="packDocs"><span data-zh="🛂 證件">🛂 Documents</span></a><a class="shortcut-chip" href="#packRoad" data-shortcut="packRoad"><span data-zh="🚗 自駕小物">🚗 Road extras</span></a><a class="shortcut-chip" href="#packDont" data-shortcut="packDont"><span data-zh="🚫 不要帶">🚫 Don't pack</span></a></nav>
+        <div class="pack-head">
+      <span class="pack-progress" id="packProgress" aria-live="polite">0 packed</span>
+      <span class="pack-bar" id="packBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Packing progress"><i id="packBarFill"></i></span>
+      <button type="button" class="pack-reset" id="packReset" data-zh="清除剔選">Reset ticks</button>
+      <span class="pack-note" id="packStorageNote" aria-live="polite" hidden></span>
+    </div>
+    <details class="card pack-intro shortcut" id="packHow">
+      <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🧺</span><span class="shortcut-main"><span class="shortcut-title" data-zh="點樣執行李">How to pack</span><span class="shortcut-sub" data-zh="洋蔥式 · 隨身行李 · 按天氣執">Layers · hand luggage · by weather</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
+      <div class="shortcut-body">
       <ul class="note-list">
           <li><b data-zh="🧳 份量：">🧳 Pack for:</b> <span data-zh="12天行程，但按約5–6天份量執行李">12 days, but pack for ~5–6 days</span></li>
             <li><b data-zh="重複：">Repeat:</b> <span data-zh="重複穿搭／洗衫">Repeat outfits / do laundry</span></li>
@@ -2092,16 +2188,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li><b data-zh="12月31日：">31 Dec:</b> <span data-zh="全套防水">Full waterproofs</span></li>
             <li><b data-zh="1月2日：">2 Jan:</b> <span data-zh="Shotover 後乾衫替換">Dry change after Shotover</span></li>
       </ul>
-    </div>
-    <div class="pack-head">
-      <span class="pack-progress" id="packProgress" aria-live="polite">0 packed</span>
-      <span class="pack-bar" id="packBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Packing progress"><i id="packBarFill"></i></span>
-      <button type="button" class="pack-reset" id="packReset" data-zh="清除剔選">Reset ticks</button>
-      <span class="pack-note" id="packStorageNote" aria-live="polite" hidden></span>
-    </div>
+      </div>
+    </details>
     <div class="groups">
-      <details class="card group" open>
-        <summary><span data-zh="👕 衣物">👕 Clothes</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="packClothes" open>
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">👕</span><span class="shortcut-main"><span class="shortcut-title" data-zh="衣物">Clothes</span><span class="shortcut-sub" data-zh="15 項">15 items</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="pack-list">
             <li class="pack-item"><label><input type="checkbox"><span data-zh="4–5件速乾／美麗諾羊毛 T 恤">4–5 quick-dry / merino tees</span></label></li>
             <li class="pack-item"><label><input type="checkbox"><span data-zh="2件長袖上衣">2 long-sleeve tops</span></label></li>
@@ -2120,8 +2211,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li class="pack-item"><label><input type="checkbox"><span data-zh="薄身保暖底層上衣＋打底褲（夜晚9–13°C、冰川日）">Thin thermal base top + leggings (9–13°C nights, glacier day)</span> <span class="wtag" data-zh="天氣">weather</span></label></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="👟 鞋與冰川日">👟 Shoes &amp; glacier day</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="packShoes">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">👟</span><span class="shortcut-main"><span class="shortcut-title" data-zh="鞋與冰川日">Shoes &amp; glacier day</span><span class="shortcut-sub" data-zh="4 項">4 items</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="pack-list">
             <li class="pack-item"><label><input type="checkbox"><span data-zh="堅固行山鞋——穿上機，省位">Sturdy walking shoes — wear them on the plane</span></label></li>
             <li class="pack-item"><label><input type="checkbox"><span data-zh="涼鞋／拖鞋（住宿及溫泉用）">Sandals / slides for accommodation and onsen</span></label></li>
@@ -2129,8 +2220,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li class="pack-item"><label><input type="checkbox"><span data-zh="12月29日背囊：太陽眼鏡、防曬、潤唇膏、防風外套、小背囊、長褲">29 Dec daypack: sunglasses, sunscreen, lip balm, windproof jacket, small daypack, long trousers</span></label></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="🎒 活動裝備">🎒 Activity kit</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="packActivity">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🎒</span><span class="shortcut-main"><span class="shortcut-title" data-zh="活動裝備">Activity kit</span><span class="shortcut-sub" data-zh="10 項">10 items</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="pack-list">
             <li class="pack-item"><label><input type="checkbox"><span data-zh="Glacier Explorer：保暖層次、堅固鞋、防水外套">Glacier Explorer: warm layers, sturdy shoes, waterproof jacket</span></label></li>
             <li class="pack-item"><label><input type="checkbox"><span data-zh="賞鯨：防風外層＋暈浪藥">Whale watching: windproof layer + motion-sickness remedy</span></label></li>
@@ -2144,8 +2235,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li class="pack-item"><label><input type="checkbox"><span data-zh="小型雨傘（可選——有風時連帽防水外套更實用）">Compact umbrella (optional only — a hooded shell is more useful in wind)</span> <span class="wtag" data-zh="天氣">weather</span></label></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="🧴 健康與個人護理">🧴 Health &amp; toiletries</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="packHealth">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🧴</span><span class="shortcut-main"><span class="shortcut-title" data-zh="健康與個人護理">Health &amp; toiletries</span><span class="shortcut-sub" data-zh="10 項">10 items</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="pack-list">
             <li class="pack-item"><label><input type="checkbox"><span data-zh="SPF 50 防曬">SPF 50 sunscreen</span> <span class="wtag" data-zh="天氣">weather</span></label></li>
             <li class="pack-item"><label><input type="checkbox"><span data-zh="含 SPF 潤唇膏">Lip balm with SPF</span></label></li>
@@ -2159,8 +2250,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li class="pack-item"><label><input type="checkbox"><span data-zh="污衣袋">Laundry bag</span></label></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="🛂 證件與電子用品（隨身行李）">🛂 Documents &amp; tech (hand luggage)</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="packDocs">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🛂</span><span class="shortcut-main"><span class="shortcut-title" data-zh="證件與電子用品（隨身行李）">Documents &amp; tech (hand luggage)</span><span class="shortcut-sub" data-zh="8 項">8 items</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="pack-list">
             <li class="pack-item"><label><input type="checkbox"><span data-zh="護照">Passport</span></label></li>
             <li class="pack-item"><label><input type="checkbox"><span data-zh="駕駛執照＋IDP／英文譯本">Driving licence + IDP / English translation</span></label></li>
@@ -2172,8 +2263,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li class="pack-item"><label><input type="checkbox"><span data-zh="耳機">Earbuds</span></label></li>
         </ul></div>
       </details>
-      <details class="card group">
-        <summary><span data-zh="🚗 自駕小物">🚗 Road-trip extras</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut" id="packRoad">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🚗</span><span class="shortcut-main"><span class="shortcut-title" data-zh="自駕小物">Road-trip extras</span><span class="shortcut-sub" data-zh="5 項">5 items</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="pack-list">
             <li class="pack-item"><label><input type="checkbox"><span data-zh="可重用水樽">Reusable water bottle</span></label></li>
             <li class="pack-item"><label><input type="checkbox"><span data-zh="在紐西蘭買的小食">Snacks bought in NZ</span></label></li>
@@ -2182,8 +2273,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
             <li class="pack-item"><label><input type="checkbox"><span data-zh="洗衣紙＋旅行晾衣繩（1月1日雨天洗衣／晾衫日）">Laundry detergent sheets + travel clothesline (1 Jan laundry/drying day)</span> <span class="wtag" data-zh="天氣">weather</span></label></li>
         </ul></div>
       </details>
-      <details class="card group dont">
-        <summary><span data-zh="🚫 不要帶">🚫 Don&#x27;t pack</span><span class="chev" aria-hidden="true">▾</span></summary>
+      <details class="card group shortcut dont sc-amber" id="packDont">
+        <summary class="shortcut-head"><span class="shortcut-icon" aria-hidden="true">🚫</span><span class="shortcut-main"><span class="shortcut-title" data-zh="不要帶">Don&#x27;t pack</span><span class="shortcut-sub" data-zh="6 項">6 items</span></span><span class="shortcut-chev" aria-hidden="true">▾</span></summary>
         <div class="group-body"><ul class="note-list">
             <li data-zh="新鮮食物、水果、肉類、蜜糖或種子">Fresh food, fruit, meat, honey or seeds</li>
             <li data-zh="未清潔的行山鞋（泥土＝生物安全風險）">Dirty hiking boots (soil = biosecurity risk)</li>
@@ -2345,7 +2436,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       "回憶、笑聲和美景永遠留存！· 2026年12月24日 – 2027年1月4日"
   };
   var ZH_ATTR = {
-    "Trip navigation":"旅程導覽","Route map":"路線圖","Day by day itinerary":"每日行程",
+    "Trip navigation":"旅程導覽","Section shortcuts":"分節捷徑","Route map":"路線圖","Day by day itinerary":"每日行程",
     "Choose a day":"揀邊一日","Close day picker":"關閉揀日子",
     "Weather calendar":"天氣日曆","Money and bill split":"夾錢同分帳","Packing checklist":"執行李清單",
     "Swap HKD and NZD":"對調港幣同紐元","HKD per 1 NZD":"每1紐元兌港幣",
@@ -2573,8 +2664,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     if (packStorageNote) {
       packStorageNote.hidden = packStorageOk;
       if (!packStorageOk) packStorageNote.textContent = zh
-        ? '呢個瀏覽器唔俾儲存——剔選只會保留今次瀏覽。'
-        : 'This browser is blocking storage — ticks will only stay for this visit.';
+        ? '⚠️ 儲存被封鎖——剔選只留今次瀏覽。'
+        : '⚠️ Storage blocked — ticks stay for this visit only.';
     }
     renderPackReset();
   }
@@ -2645,6 +2736,14 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     el.hidden = false;
     el.setAttribute('href', '#' + (tripState === 'during' ? TRIP_DAYS[todayIdx][1]
       : (tripState === 'before' ? TRIP_DAYS[0][1] : 'days')));
+    var todayChipEl = document.getElementById('todayChip');
+    if (todayChipEl) {
+      todayChipEl.setAttribute('href', el.getAttribute('href'));
+      todayChipEl.firstChild.textContent = tripState === 'during'
+        ? (zh ? '📍 今日' : '📍 Today')
+        : (tripState === 'before' ? (zh ? '⏳ 第一日' : '⏳ First day')
+                                  : (zh ? '🗓 全部日子' : '🗓 All days'));
+    }
     if (tripState === 'before') {
       el.textContent = zh
         ? ('⏳ 仲有 ' + daysToGo + ' 日出發 · 12月24日 20:40 CX119 見 →')
@@ -2813,6 +2912,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   Array.prototype.forEach.call(document.querySelectorAll('[data-weather-link]'), function(a){
     a.addEventListener('click', function(){
       currentWeather = a.getAttribute('data-weather-link');
+      var cal = document.getElementById('weatherCalendar');
+      if (cal) cal.open = true;
       renderWeatherDetail();
     });
   });
@@ -2860,6 +2961,47 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   });
   window.addEventListener('hashchange', function(){
     flashDay(window.location.hash.slice(1));
+  });
+
+
+  // Shortcut chips: open the target sub-section (and any folded
+  // ancestor) and scroll to it. Hash links do the same, so a shared
+  // #syncCard / #packClothes link lands expanded, not hidden.
+  function openShortcutTarget(el){
+    var node = el;
+    while (node) {
+      if (node.tagName === 'DETAILS') node.open = true;
+      node = node.parentElement;
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-shortcut]'), function(chip){
+    chip.addEventListener('click', function(e){
+      var target = document.getElementById(chip.getAttribute('data-shortcut'));
+      if (!target) return;
+      e.preventDefault();
+      userNav = true;
+      openShortcutTarget(target);
+      target.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+      var summary = target.querySelector(':scope > summary');
+      if (summary) summary.focus({preventScroll: true});
+    });
+  });
+  function openHashTarget(){
+    if (!window.location.hash) return;
+    var target = document.getElementById(window.location.hash.slice(1));
+    if (target) openShortcutTarget(target);
+  }
+  openHashTarget();
+  window.addEventListener('hashchange', openHashTarget);
+  var pickDayChip = document.getElementById('pickDayChip');
+  if (pickDayChip) pickDayChip.addEventListener('click', function(){
+    var btn = document.getElementById('daysDockBtn');
+    if (btn) btn.click();
+  });
+  var todayChip = document.getElementById('todayChip');
+  if (todayChip) todayChip.addEventListener('click', function(){
+    var id = (todayChip.getAttribute('href') || '').slice(1);
+    window.setTimeout(function(){ flashDay(id); }, reduced ? 60 : 520);
   });
 
   // Booked anchors fold: collapsed by default (the route scene above
@@ -4323,33 +4465,21 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     if (!el) return;
     setPoints(el, (storageOk && syncEndpoint)
       ? (isZh()
-        ? [['☁️ 已連接：','Google Sheet 共享帳本'],
-           ['同步：','帳單會同步俾6個人'],
-           ['📴 離線：','離線入帳會先存本機、有網自動補上載'],
-           ['📥 完結：','旅程完咗匯出 CSV 留底對數']]
-        : [['☁️ Connected:','Shared Google Sheet ledger'],
-           ['Sync:','Bills sync to all 6 phones'],
-           ['📴 Offline:','Offline bills are kept on this phone and uploaded when you are back online'],
-           ['📥 End:','Export the CSV at the end of the trip as the final record']])
+        ? [['☁️ 共享中：','Google Sheet 帳本，同步俾6個人'],
+           ['📴 離線：','有網自動補上載']]
+        : [['☁️ Shared:','Google Sheet ledger, syncs to all 6'],
+           ['📴 Offline:','Bills upload when back online']])
       : storageOk
       ? (isZh()
-        ? [['⚠️ 未連接：','共享帳本'],
-           ['儲存：','帳單同旅伴名只儲喺呢個瀏覽器／Web App，唔會同群組同步'],
-           ['🔗 連接：','用群組條 ?ledger= 連結開一次，或者喺上面貼 Web App 網址連接'],
-           ['之後：','連接後會自動攞返群組嘅人名同帳單'],
-           ['📱 iPhone：','主畫面 Web App 同 Safari 儲存係分開嘅——要喺 Web App 入面連接一次，入面先會見到人名']]
-        : [['⚠️ Not connected:','Shared ledger'],
-           ['Saved:','Bills and traveller names are saved in this browser / web app only and do not sync with the group'],
-           ['🔗 Connect:','Open the group ?ledger= link once, or paste the Web App URL above'],
-           ['Then:','The group names and bills load automatically'],
-           ['📱 iPhone:','The home-screen web app has separate storage from Safari, so connect once inside the web app itself']])
+        ? [['⚠️ 未共享：','帳單同人名只儲喺呢部手機'],
+           ['🔗 連接：','用 ?ledger= 連結，或者喺下面「共享」貼網址']]
+        : [['⚠️ Not shared yet:','Bills and names stay on this phone'],
+           ['🔗 Connect:','Open the ?ledger= link, or paste the URL in Shared below']])
       : (isZh()
-        ? [['⚠️ 封鎖：','呢個瀏覽器封鎖咗本機儲存'],
-           ['帳單：','只會留喺今次瀏覽'],
-           ['⚠️ 閂頁前：','記得複製結算摘要或者匯出 CSV']]
-        : [['⚠️ Blocked:','This browser is blocking local saving'],
-           ['Bills:','They will stay for this visit only'],
-           ['⚠️ Before closing:','Copy the settle-up summary or export the CSV']]));
+        ? [['⚠️ 儲存被封鎖：','帳單只留今次瀏覽'],
+           ['📥 閂頁前：','複製摘要或者匯出 CSV']]
+        : [['⚠️ Storage blocked:','Bills stay for this visit only'],
+           ['📥 Before closing:','Copy the summary or export the CSV']]));
   }
   loadMoneyState();
   try {
@@ -4417,19 +4547,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var inv = (1/currentRate).toFixed(3);
     setPoints(el, rateEdited
       ? (isZh()
-        ? [['用緊：','你喺呢部手機儲低嘅匯率（1 港幣 ≈ ' + inv + ' 紐元）'],
-           ['頁面預設：','2026年12月22日查核嘅 4.20'],
-           ['改：','撳入去可以再改']]
-        : [['Using:','Your rate saved on this phone (1 HKD ≈ ' + inv + ' NZD)'],
-           ['Page default:','4.20, checked 22 Dec 2026'],
-           ['Edit:','Tap to edit']])
+        ? [['你嘅匯率：','儲喺呢部手機 · 1 港幣 ≈ ' + inv + ' 紐元']]
+        : [['Your rate:','Saved on this phone · 1 HKD ≈ ' + inv + ' NZD']])
       : (isZh()
-        ? [['匯率：','2026年12月22日查核（1 港幣 ≈ ' + inv + ' 紐元）'],
-           ['改：','撳入去可以改，改完會儲喺呢部手機'],
-           ['⚠️ 注意：','銀行／信用卡匯率會有出入，呢個只係夾錢估算']]
-        : [['Rate:','Checked 22 Dec 2026 (1 HKD ≈ ' + inv + ' NZD)'],
-           ['Edit:','Tap to edit; your edit is saved on this phone'],
-           ['⚠️ Note:','Bank/card rates differ; this is an estimate for splitting']]));
+        ? [['匯率：','12月22日查核 · 1 港幣 ≈ ' + inv + ' 紐元 · 只係估算']]
+        : [['Rate:','Checked 22 Dec · 1 HKD ≈ ' + inv + ' NZD · estimate only']]));
   }
   function convFrom(src){
     lastConv = src;
@@ -4567,16 +4689,10 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var metaPending = syncOutbox.some(function(op){ return op.type === 'meta'; });
     if (!syncEndpoint) {
       setPoints(el, zh
-        ? [['⚠️ 未連接：','共享帳本'],
-           ['人名：','只儲喺呢個瀏覽器／Web App'],
-           ['🔗 連接：','用 ?ledger= 連結開一次（或者喺上面貼 Web App 網址）'],
-           ['之後：','連接後會自動攞返群組人名；改名會同步俾全組'],
-           ['📱 iPhone：','主畫面 Web App 同 Safari 儲存分開，要喺 Web App 入面連接一次']]
-        : [['⚠️ Not connected:','Shared ledger'],
-           ['Names:','Saved in this browser / web app only'],
-           ['🔗 Connect:','Open the ?ledger= link once (or paste the Web App URL above)'],
-           ['Then:','The group names load automatically; renames sync to everyone'],
-           ['📱 iPhone:','The home-screen web app has separate storage from Safari, so connect once inside the web app']]);
+        ? [['⚠️ 未共享：','人名只儲喺呢部手機'],
+           ['🔗 連接：','用 ?ledger= 連結，或者喺下面「共享」貼網址']]
+        : [['⚠️ Not shared yet:','Names stay on this phone'],
+           ['🔗 Connect:','Open the ?ledger= link, or paste the URL in Shared below']]);
     } else if (metaPending || syncState === 'syncing') {
       setPoints(el, [zh ? '⏳ 人名同步緊去共享帳本…' : '⏳ Syncing names to the shared ledger…']);
     } else if (syncState === 'error' && namesEdited) {
@@ -4595,12 +4711,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
                           : ('✅ Names synced to the whole group (' + t + ')')]);
     } else {
       setPoints(el, zh
-        ? [['☁️ 同步：','人名跟共享帳本同步'],
-           ['改名：','會即刻上載俾全組'],
-           ['唔使：','另外撳儲存']]
-        : [['☁️ Sync:','Names sync with the shared ledger'],
-           ['Renames:','Upload to the whole group straight away'],
-           ['No need:','No separate save needed']]);
+        ? [['☁️ 同步：','改名即刻同步俾全組，唔使撳儲存']]
+        : [['☁️ Sync:','Renames sync to everyone — no save needed']]);
     }
   }
 
@@ -5225,8 +5337,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   });
   if ($('clearBtn')) $('clearBtn').addEventListener('click', function(){
     if (syncEndpoint) {
-      setMsg('copy','Shared mode: clear-all is disabled so nobody wipes the group ledger. Delete bills one by one or a day at a time, or disconnect first.',
-        '共享模式下「清除所有帳單」已停用，免得一個人清晒全組帳。要刪就逐張刪或者成日刪，或者先斷開連接。');
+      setMsg('copy','Shared mode: clear-all is disabled. Delete bills one by one, or disconnect first.',
+        '共享模式：「清除所有」已停用。逐張刪，或者先斷開連接。');
       return;
     }
     var namesDefault = moneyNames.every(function(n, i){ return n === DEFAULT_NAMES[i]; });
@@ -5280,8 +5392,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     }
     var cn = $('clearNote');
     if (cn) cn.textContent = syncEndpoint
-      ? (isZh() ? '☁️ 共享模式：「清除所有帳單」已停用，免得一個人清晒全組帳。'
-                : '☁️ Shared mode: “Clear all bills” is disabled so nobody wipes the group ledger.')
+      ? (isZh() ? '☁️ 共享模式：「清除所有帳單」已停用。'
+                : '☁️ Shared mode: “Clear all bills” is disabled.')
       : '';
     renderSyncUI();
   }
@@ -5649,14 +5761,14 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var syncTimeStr = '';
     if (!syncEndpoint) {
       status.textContent = zh
-        ? '📱 本機模式（未連接共享帳本）：帳單同人名只儲喺呢個瀏覽器／Web App，唔會同群組同步。用 ?ledger= 連結開一次，或者貼 Web App 網址連接。'
-        : '📱 Local mode (not connected to the shared ledger): bills and names are saved in this browser / web app only. Open the ?ledger= link once, or paste the Web App URL to connect.';
+        ? '📱 本機模式：未連接共享，帳單只儲喺呢部手機。'
+        : '📱 Local mode: not shared yet — bills stay on this phone.';
     } else if (syncState === 'syncing') {
       status.textContent = (zh ? '☁️ 同步緊…' : '☁️ Syncing…') + pendingTxt;
     } else if (syncState === 'error') {
       status.textContent = (zh
-        ? '⚠️ 同步失敗（' + (lastSyncError || '未知錯誤') + '）——帳單已存本機，撳「立即同步」再試。如果一直失敗，試下用手機瀏覽器直接開條 link（唔好喺 app 內置瀏覽器開），同埋確認兩部機連接緊同一條 Web App 網址。'
-        : '⚠️ Sync failed (' + (lastSyncError || 'unknown error') + ') — bills are kept on this phone; tap Sync now to retry. If it keeps failing, open the link directly in your phone browser (not an in-app browser) and check both phones use the same Web App URL.') + pendingTxt;
+        ? '⚠️ 同步失敗（' + (lastSyncError || '未知錯誤') + '）——帳單已存本機，撳「立即同步」再試；一直失敗就用手機瀏覽器直接開條 link。'
+        : '⚠️ Sync failed (' + (lastSyncError || 'unknown error') + ') — bills are safe on this phone; tap Sync now. Still failing? Open the link in your phone browser.') + pendingTxt;
     } else if (lastSyncAt) {
       var d = new Date(lastSyncAt);
       var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
@@ -5664,15 +5776,14 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       syncTimeStr = hh + ':' + mm + ':' + ss;
       status.textContent = (zh
         ? '☁️ 已同步 ' + syncTimeStr + ' · 共 ' + moneyBills.length + ' 張帳單' +
-          (lastSyncAdded ? '（今次新增 ' + lastSyncAdded + ' 張）' : '') + ' · 6個人共用同一本帳'
+          (lastSyncAdded ? '（新增 ' + lastSyncAdded + ' 張）' : '')
         : '☁️ Synced ' + syncTimeStr + ' · ' + moneyBills.length +
           (moneyBills.length === 1 ? ' bill' : ' bills') +
-          (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '') +
-          ' · all 6 phones share this ledger') + pendingTxt;
+          (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '')) + pendingTxt;
     } else {
       status.textContent = (zh
-        ? '☁️ 已連接共享帳本，撳「立即同步」或者入帳就會同步。'
-        : '☁️ Connected to the shared ledger — tap Sync now, or add a bill to sync.') + pendingTxt;
+        ? '☁️ 已連接——撳「立即同步」或者入帳就會同步。'
+        : '☁️ Connected — tap Sync now, or add a bill.') + pendingTxt;
     }
     var urlInput = $('syncUrl');
     if (urlInput && document.activeElement !== urlInput && urlInput.value !== syncEndpoint) {
@@ -5685,21 +5796,15 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var waHint = $('webAppHint');
     if (waHint) setPoints(waHint, syncEndpoint
       ? (zh
-        ? [['📱 iPhone 注意：','主畫面 Web App 同 Safari 儲存係分開嘅'],
-           ['如果：','Web App 入面見唔到人名／帳單'],
-           ['做法：','撳「複製 Web App 網址」，去 Web App 入面貼上連接一次'],
-           ['之後：','人名同帳單就會同步']]
-        : [['📱 iPhone note:','The home-screen web app has separate storage from Safari'],
-           ['If:','Names/bills are missing inside the web app'],
-           ['Do:','Tap “Copy Web App URL”, paste it inside the web app and connect once'],
-           ['Then:','Names and bills will sync there']])
+        ? [['📱 iPhone：','主畫面 Web App 同 Safari 儲存分開'],
+           ['做法：','複製網址，去 Web App 入面貼上連接一次']]
+        : [['📱 iPhone:','Web app and Safari storage are separate'],
+           ['Do:','Copy the URL and connect once inside the web app']])
       : (zh
-        ? [['📱 iPhone 注意：','主畫面 Web App 同 Safari 儲存係分開嘅'],
-           ['⚠️ 唔等於：','喺 Safari 連接咗唔等於 Web App 入面連接咗'],
-           ['做法：','喺 Web App 入面用 ?ledger= 連結開一次，或者貼 Web App 網址連接一次']]
-        : [['📱 iPhone note:','The home-screen web app has separate storage from Safari'],
-           ['⚠️ Not the same:','Connecting in Safari does not connect the web app'],
-           ['Do:','Inside the web app, open the ?ledger= link once or paste the Web App URL to connect']]));
+        ? [['📱 iPhone：','主畫面 Web App 同 Safari 儲存分開'],
+           ['做法：','喺 Web App 入面用 ?ledger= 連結或者貼網址連接一次']]
+        : [['📱 iPhone:','Web app and Safari storage are separate'],
+           ['Do:','Connect once inside the web app (?ledger= link or paste URL)']]));
     renderNameStatus();
     // Both Sync buttons (shared-ledger card + beside Add bill) share
     // one label/state, and only show in shared mode. They stay
@@ -5735,33 +5840,30 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         mini.textContent = syncBusy
           ? (zh ? '☁️ 同步緊…' : '☁️ Syncing…') + pendingTxt
           : syncState === 'error'
-            ? (zh ? '⚠️ 同步失敗——撳「立即同步」再試，詳情睇上面共享記帳。'
-                  : '⚠️ Sync failed — tap Sync now to retry; details in the shared-ledger card above.') + pendingTxt
+            ? (zh ? '⚠️ 同步失敗——撳「立即同步」再試，詳情睇下面「共享」。'
+                  : '⚠️ Sync failed — tap Sync now; details in Shared below.') + pendingTxt
             : lastSyncAt
               ? (zh ? '☁️ 已同步 ' + syncTimeStr + ' · 共 ' + moneyBills.length + ' 張帳單' +
                       (lastSyncAdded ? '（今次新增 ' + lastSyncAdded + ' 張）' : '')
                     : '☁️ Synced ' + syncTimeStr + ' · ' + moneyBills.length +
                       (moneyBills.length === 1 ? ' bill' : ' bills') +
                       (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '')) + pendingTxt
-              : (zh ? '☁️ 已連接共享帳本，撳「立即同步」或者入帳就會同步。'
-                    : '☁️ Connected to the shared ledger — tap Sync now, or add a bill to sync.') + pendingTxt;
+              : (zh ? '☁️ 已連接——撳「立即同步」或者入帳就會同步。'
+                    : '☁️ Connected — tap Sync now, or add a bill.') + pendingTxt;
       }
     }
     var confirmBox = $('ledgerConfirm');
     if (confirmBox) {
       confirmBox.hidden = !pendingLedgerUrl;
+      if (pendingLedgerUrl && $('syncCard')) $('syncCard').open = true;
       if (pendingLedgerUrl) {
         var depId = (pendingLedgerUrl.match(/\/macros\/s\/([^/]+)\/exec/) || [])[1] || '';
         var fingerprint = depId ? (depId.slice(0, 6) + '…' + depId.slice(-6)) : pendingLedgerUrl;
         setPoints($('ledgerConfirmText'), zh
-          ? [['☁️ 連結：','呢條連結想連接 Google Sheet 共享帳本'],
-             ['部署 ID：', fingerprint],
-             ['連接之後：','呢部手機現有嘅帳單同旅伴名會上載去嗰個帳本同群組共用'],
-             ['⚠️ 先確認：','部署 ID 同群組俾你嗰條一樣先好連接']]
-          : [['☁️ Link:','This link wants to connect a shared Google Sheet ledger'],
-             ['Deployment ID:', fingerprint],
-             ['Once connected:','Bills and traveller names on this phone will upload to that ledger'],
-             ['⚠️ Check first:','The deployment ID matches the one your group gave you before connecting']]);
+          ? [['☁️ 連接共享帳本？','部署 ID：' + fingerprint],
+             ['⚠️ 確認：','ID 同群組俾你嗰條一樣先連接——連接後呢部手機嘅帳單同人名會上載共用']]
+          : [['☁️ Connect shared ledger?','Deployment ID: ' + fingerprint],
+             ['⚠️ Check:','ID matches your group’s first — connecting uploads this phone’s bills and names']]);
         $('ledgerYesBtn').textContent = zh ? '連接' : 'Connect';
         $('ledgerNoBtn').textContent = zh ? '唔連接' : 'Not now';
       }
@@ -5786,8 +5888,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var norm = normalizeEndpoint($('syncUrl').value);
     if (!norm) {
       setInvalid('syncUrl', true);
-      setMsg('sync', 'That does not look like an Apps Script Web App URL — it should start with https://script.google.com/macros/ and end with /exec.',
-        '呢個唔似 Apps Script Web App 網址——應該係 https://script.google.com/macros/ 開頭、/exec 結尾。');
+      setMsg('sync', 'Not a Web App URL — needs script.google.com/macros/…/exec.',
+        '唔係 Web App 網址——要 script.google.com/macros/…/exec。');
       return;
     }
     setInvalid('syncUrl', false);
@@ -5795,9 +5897,9 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       '連接緊…呢部手機嘅帳單會上載去共享帳本。');
     connectEndpoint(norm).then(function(ok){
       setMsg('sync', ok ? 'Connected ☁️ All 6 phones now share this ledger.'
-                        : 'Saved the link, but sync failed — check the deployment (access: Anyone) and your connection, then tap Sync now.',
-        ok ? '連接好啦 ☁️ 6部手機而家共用同一本帳。'
-           : '網址已儲存，但同步失敗——檢查部署（存取權：任何人）同網絡，再撳「立即同步」。');
+                        : 'Link saved, sync failed — check access (Anyone) + connection, then Sync now.',
+        ok ? '連接好啦 ☁️ 6部手機共用同一本帳。'
+           : '網址已儲存，同步失敗——檢查存取權（任何人）同網絡，再撳「立即同步」。');
     });
   });
   if ($('syncNowBtn')) $('syncNowBtn').addEventListener('click', function(){ syncNow(); });
@@ -5810,23 +5912,23 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     syncState = 'idle';
     lastSyncAt = 0;
     saveMoneyState();
-    setMsg('sync', 'Disconnected — bills stay on this phone from now on. The shared Sheet keeps its copy.',
-      '已斷開——之後帳單只儲喺呢部手機；Google Sheet 入面嗰份會保留。');
+    setMsg('sync', 'Disconnected — bills stay on this phone; the Sheet keeps its copy.',
+      '已斷開——帳單只儲喺呢部手機；Sheet 嗰份保留。');
     renderMoney();
   });
   if ($('syncCopyUrlBtn')) $('syncCopyUrlBtn').addEventListener('click', function(){
     if (!syncEndpoint) return;
     function done(){
-      setMsg('sync', 'Web App URL copied — paste it inside the home-screen web app to connect there 📋',
-        'Web App 網址複製好啦——去主畫面 Web App 入面貼上連接 📋');
+      setMsg('sync', 'URL copied — paste it in the web app to connect 📋',
+        '網址複製好啦——去 Web App 貼上連接 📋');
     }
     function fallback(){
       var ta = document.createElement('textarea');
       ta.value = syncEndpoint; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); done(); }
-      catch(e){ setMsg('sync', 'Copy failed — long-press the Web App URL field above to copy it.',
-        '複製唔到——長按上面 Web App 網址欄複製啦。'); }
+      catch(e){ setMsg('sync', 'Copy failed — long-press the URL field to copy.',
+        '複製唔到——長按網址欄複製啦。'); }
       document.body.removeChild(ta);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
