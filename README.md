@@ -59,6 +59,7 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 - 共享帳本後台：Google Sheets + Apps Script
 - 影單 OCR：Tesseract.js，喺手機本機處理，相唔會上載
 - 託管：GitHub Pages，經 GitHub Actions 部署（CI 檢查唔過就唔部署）
+- CI/CD 記錄：https://github.com/swl0331/nz-trip-2026/actions
 
 ---
 
@@ -122,3 +123,4 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 - Shared ledger backend: Google Sheets + Apps Script
 - Receipt OCR: Tesseract.js, processed on-device; photos are never uploaded
 - Hosting: GitHub Pages, deployed via GitHub Actions (deployment is blocked if CI validation fails)
+- CI/CD runs: https://github.com/swl0331/nz-trip-2026/actions
