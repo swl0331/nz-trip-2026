@@ -57,3 +57,64 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 - 共享帳本後台：Google Sheets + Apps Script
 - 影單 OCR：Tesseract.js，喺手機本機處理，相唔會上載
 - 託管：GitHub Pages
+
+---
+
+# 🇳🇿 2026 New Zealand South Island Trip (English)
+
+A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 travellers, 25 Dec 2026 – 4 Jan 2027.
+
+**Live site:** https://swl0331.github.io/nz-trip-2026/
+
+## 📱 Install (Add to Home Screen)
+
+### iPhone / iPad (Safari)
+1. Open the link above in Safari
+2. Tap the **Share** button (square with up arrow)
+3. Choose **Add to Home Screen**
+4. Tap **Add** — a pink car icon appears on your home screen
+
+### Android (Chrome)
+1. Open the link above in Chrome
+2. Tap the **⋮** menu (top right)
+3. Choose **Add to Home screen / Install app**
+4. Tap **Install**
+
+> Installation is optional — it also works in the browser. Installed, it runs full-screen like a real app.
+
+## 📴 Offline use
+
+- Open it once **with internet** and the whole page is saved on your phone
+- After that, itinerary, weather and packing list work with no signal
+- Bills can still be entered offline; they sync automatically when back online
+- When a new version is available, an "🔄 Update available" button appears
+
+## 🧭 How to use
+
+- **Bottom dock:** 🗺️ Route / 📅 Days / 🌦️ Weather / 💰 Money / 🎒 Packing
+- **🗺️ Route:** scroll to travel along the road with the car; tap a stop for details
+- **📅 Days:** tap to pick a day (defaults to today); each day card shows key points + weather, details folded inside
+- **🌦️ Weather:** whole-trip weather calendar with what-to-wear tips per day
+- **💰 Money:**
+  - HKD ⇄ NZD converter
+  - 📷 Scan receipt: photograph a receipt to auto-fill the total (always check before saving)
+  - Ledger: who paid, who shares, balances and settle-up calculated automatically
+  - Shared ledger: open the `?ledger=` link from the organiser once, and all 6 phones share one ledger
+  - Export CSV at the end of the trip
+- **🎒 Packing:** checklist that remembers your ticks
+- **Language:** EN / 繁體中文 toggle at bottom right
+- **Shortcut cards:** content is folded into cards; tap a title to expand, chips at the top of each section jump straight there
+- **Feature flags:** `?flags=name` enables a trial feature, `?flags=off:ocr` disables receipt scanning; the setting is remembered on that phone
+
+## ⚠️ Notes
+
+- The page contains stay addresses and flight times — **share only with the trip group, do not forward publicly**
+- Anyone with the `?ledger=` link can view and add bills — keep it private too
+- Weather is a forecast and updates daily; always go by conditions on the day
+
+## 🛠️ Tech
+
+- Single HTML file (images embedded) + `sw.js` offline cache + `manifest.json`
+- Shared ledger backend: Google Sheets + Apps Script
+- Receipt OCR: Tesseract.js, processed on-device; photos are never uploaded
+- Hosting: GitHub Pages
