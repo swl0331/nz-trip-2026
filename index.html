@@ -413,6 +413,50 @@ section[id]{scroll-margin-top:14px}
 .bill-del{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);
   background:var(--card);color:var(--rose-deep);font:inherit;font-weight:800;cursor:pointer}
 .bill-del:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* bill ledger grouped by day, collapsible so recorded bills stay compact */
+.bill-groups-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:18px 0 10px}
+.bill-groups-title{font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  font-weight:600;color:var(--brown);font-size:1.02rem;margin:0;flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.bill-groups-title .bgt-total{color:var(--rose-deep);white-space:nowrap}
+.bill-toggle-all{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--rose-deep);font:inherit;font-weight:800;font-size:.88rem;cursor:pointer}
+.bill-toggle-all:hover{border-color:var(--rose)}
+.bill-toggle-all:focus-visible,.bill-day-head:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bill-groups{display:grid;gap:8px}
+.bill-day{border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.bill-day.is-today{border-color:var(--rose);border-width:2px}
+.bill-day-head{display:flex;align-items:center;gap:8px 10px;width:100%;min-height:56px;
+  padding:10px 14px;border:0;background:var(--pink-soft);color:var(--ink);font:inherit;
+  text-align:left;cursor:pointer}
+.bill-day-head:hover{background:var(--paper2)}
+.bill-day.is-today .bill-day-head{background:var(--pink-soft)}
+.bd-date{font-weight:800;color:var(--brown);white-space:nowrap}
+.bd-place{font-weight:700;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.bd-today{flex:0 0 auto;background:var(--rose);color:#fff;border-radius:999px;
+  padding:2px 10px;font-size:.78rem;font-weight:800;white-space:nowrap}
+@media (prefers-color-scheme:dark){.bd-today{color:#4a1f30}}
+.bd-meta{margin-left:auto;flex:0 0 auto;text-align:right;font-weight:800;color:var(--rose-deep);
+  font-size:.94rem;white-space:nowrap}
+.bd-meta .bd-count{display:block;color:var(--muted);font-weight:700;font-size:.8rem}
+.bd-chev{flex:0 0 auto;color:var(--rose-deep);font-weight:800;font-size:1.05rem;line-height:1;
+  transition:transform .18s ease}
+.bill-day-head[aria-expanded="false"] .bd-chev{transform:rotate(-90deg)}
+.bill-day-panel{padding:8px}
+.bill-day-panel[hidden]{display:none}
+.bill-day-panel .bill-list{margin:0;gap:6px}
+.bill-day-panel .bill-item{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;padding:8px 10px;border-radius:12px;gap:2px 10px}
+.bill-day-panel .bill-item .b-main{grid-row:1/span 2;min-width:0}
+.bill-day-panel .bill-item .b-amt{grid-column:2;grid-row:1;font-weight:800;
+  white-space:nowrap;text-align:right}
+.bill-day-panel .bill-item .b-sub{font-size:.84rem;overflow-wrap:anywhere}
+.bill-day-panel .bill-del{grid-column:2;grid-row:2;justify-self:end;
+  min-height:44px;padding:6px 12px;font-size:.88rem}
+@media(max-width:480px){
+  .bill-day-head{padding:10px 12px;gap:6px 8px}
+  .bd-place{display:block}
+  .bd-meta{font-size:.88rem}
+}
 .empty-note{color:var(--muted);font-weight:600;margin:14px 0 0}
 .balance-grid{display:grid;gap:8px;margin-top:14px}
 @media(min-width:640px){.balance-grid{grid-template-columns:1fr 1fr}}
@@ -1428,7 +1472,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 
     <div class="card money-card">
       <h3 data-zh="📒 旅程帳本">📒 Trip bill ledger</h3>
-      <p class="hint" data-zh="逐張帳加落去，自動計每人俾咗幾多、應分幾多、最後邊個俾邊個。">Add each bill and it works out who paid, each share, and who settles with whom.</p>
+      <p class="hint" data-zh="逐張帳加落去，自動計每人俾咗幾多、應分幾多、最後邊個俾邊個。已記錄嘅帳單會按日子分組摺埋，撳日子標題就展開睇返。">Add each bill and it works out who paid, each share, and who settles with whom. Recorded bills are grouped by day and folded away — tap a day header to expand it.</p>
       <p class="hint" id="storageNotice" aria-live="polite"></p>
       <p class="money-subhead" data-zh="6位旅伴（可以改名）">The 6 travellers (tap to rename)</p>
       <div class="name-grid" id="nameGrid"></div>
@@ -3321,6 +3365,69 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     }
     return out;
   }
+  // Recorded bills grouped by day, collapsible, so a long ledger
+  // does not take over the page. Open/closed choices are remembered
+  // on this device; a day with no saved choice opens only when it is
+  // today (NZ time) or the newest day with bills.
+  var BILL_DAYS_KEY = 'nz-south-island-trip-2026-bill-days-v1';
+  var billDayOpen = {};
+  try {
+    var savedBillDays = JSON.parse(window.localStorage.getItem(BILL_DAYS_KEY) || '{}');
+    if (savedBillDays && typeof savedBillDays === 'object') {
+      Object.keys(savedBillDays).forEach(function(k){
+        if (typeof savedBillDays[k] === 'boolean') billDayOpen[k] = savedBillDays[k];
+      });
+    }
+  } catch(e){ /* storage blocked: keep choices in-session only */ }
+  function saveBillDayOpen(){
+    try { window.localStorage.setItem(BILL_DAYS_KEY, JSON.stringify(billDayOpen)); }
+    catch(e){ /* in-session state above still applies */ }
+  }
+  var BILL_DAY_PLACES = {
+    '2026-12-24': ['香港出發', 'Hong Kong → NZ'],
+    '2026-12-25': ['基督城', 'Christchurch'],
+    '2026-12-26': ['凱庫拉', 'Kaikoura'],
+    '2026-12-27': ['蒂卡波湖', 'Lake Tekapo'],
+    '2026-12-28': ['蒂卡波湖', 'Lake Tekapo'],
+    '2026-12-29': ['庫克山 → 奧馬拉馬', 'Mount Cook → Omarama'],
+    '2026-12-30': ['瓦納卡 → 皇后鎮', 'Wanaka → Queenstown'],
+    '2026-12-31': ['皇后鎮 · 格林諾奇', 'Queenstown · Glenorchy'],
+    '2027-01-01': ['皇后鎮', 'Queenstown'],
+    '2027-01-02': ['皇后鎮', 'Queenstown'],
+    '2027-01-03': ['箭鎮', 'Arrowtown'],
+    '2027-01-04': ['皇后鎮 → 香港', 'Queenstown → Hong Kong']
+  };
+  function billDateKey(b){
+    if (typeof b.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.date)) {
+      var p = b.date.split('-');
+      var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+      if (d.getUTCFullYear() === +p[0] && d.getUTCMonth() === +p[1] - 1 &&
+          d.getUTCDate() === +p[2]) return b.date;
+    }
+    if (isFinite(b.updatedAt) && b.updatedAt > 0) {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {timeZone:'Pacific/Auckland',
+          year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(b.updatedAt));
+      } catch(e){
+        return new Date(b.updatedAt).toISOString().slice(0, 10);
+      }
+    }
+    return 'unknown';
+  }
+  function billDayLabel(key, zh){
+    if (key === 'unknown') return {date: zh ? '未知日期' : 'No date', place: ''};
+    var p = key.split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    var wkZh = ['週日','週一','週二','週三','週四','週五','週六'][d.getUTCDay()];
+    var wkEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()];
+    var monEn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1] - 1];
+    var place = BILL_DAY_PLACES[key];
+    return {
+      date: zh ? (+p[1] + '月' + (+p[2]) + '日 · ' + wkZh)
+               : ((+p[2]) + ' ' + monEn + ' · ' + wkEn),
+      place: place ? place[zh ? 0 : 1] : ''
+    };
+  }
   function renderLedger(){
     var zh = isZh();
     var listWrap = $('billListWrap'), balWrap = $('balanceWrap'), setWrap = $('settleWrap');
@@ -3332,22 +3439,108 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     }
     var pendingIds = {};
     syncOutbox.forEach(function(op){ if (op.type === 'upsert' && op.bill) pendingIds[op.bill.id] = 1; });
-    var html = '<ul class="bill-list">';
+    // Group by day, newest day first; newest bill first within a day.
+    var groups = {}, groupKeys = [];
     moneyBills.forEach(function(b, bi){
-      var total = billTotalNzd(b);
-      html += '<li class="bill-item"><span class="b-main"><b>' + esc(b.desc) + '</b> · ' +
-        fmtMoney(total,'NZD') + ' (' + fmtMoney(total*currentRate,'HKD') + ')' +
-        '<span class="b-sub">' + (zh ? '由 ' : 'Paid by ') + esc(moneyNames[b.payer]) +
-        (zh ? ' 俾 · ' : ' · split by ') + b.parts.map(function(i){ return esc(moneyNames[i]); }).join(', ') +
-        (b.cur === 'HKD' || b.extra > 0
-          ? ' · ' + (zh ? '原價 ' : 'entered ') + fmtMoney(b.amount, b.cur) + (b.extra > 0 ? ' +' + b.extra + '%' : '')
-          : '') +
-        (b.date ? ' · ' + esc(b.date) : '') +
-        (pendingIds[b.id] ? ' · ⏳ ' + (zh ? '待同步' : 'waiting to sync') : '') +
-        '</span></span><button type="button" class="bill-del" data-del="' + bi + '">' +
-        (zh ? '刪除' : 'Delete') + '</button></li>';
+      var key = billDateKey(b);
+      if (!groups[key]) { groups[key] = {key:key, items:[], total:0}; groupKeys.push(key); }
+      groups[key].items.push({b:b, bi:bi});
+      groups[key].total += billTotalNzd(b);
     });
-    listWrap.innerHTML = html + '</ul>';
+    groupKeys.sort(function(a, b){
+      if (a === 'unknown') return 1;
+      if (b === 'unknown') return -1;
+      return a < b ? 1 : (a > b ? -1 : 0);
+    });
+    var today = todayNz();
+    var latestKey = groupKeys[0];
+    var grandTotal = groupKeys.reduce(function(s, k){ return s + groups[k].total; }, 0);
+    var anyOpen = groupKeys.some(function(k){
+      return typeof billDayOpen[k] === 'boolean' ? billDayOpen[k]
+        : (k === today || k === latestKey);
+    });
+    var html = '<div class="bill-groups-head">' +
+      '<p class="bill-groups-title">' + (zh ? '🧾 已記錄帳單（按日子）' : '🧾 Recorded bills (by day)') +
+      ' · ' + moneyBills.length + (zh ? ' 張' : (moneyBills.length === 1 ? ' bill' : ' bills')) +
+      ' · <span class="bgt-total">' + fmtMoney(grandTotal,'NZD') + '</span></p>' +
+      '<button type="button" class="bill-toggle-all" id="billToggleAllBtn">' +
+      (anyOpen ? (zh ? '全部收起' : 'Collapse all') : (zh ? '展開全部' : 'Expand all')) +
+      '</button></div><div class="bill-groups">';
+    groupKeys.forEach(function(key){
+      var g = groups[key];
+      var label = billDayLabel(key, zh);
+      var open = typeof billDayOpen[key] === 'boolean' ? billDayOpen[key]
+        : (key === today || key === latestKey);
+      var panelId = 'bill-day-' + key;
+      g.items.sort(function(x, y){
+        var dx = isFinite(x.b.updatedAt) ? x.b.updatedAt : 0;
+        var dy = isFinite(y.b.updatedAt) ? y.b.updatedAt : 0;
+        return dy !== dx ? dy - dx : y.bi - x.bi;
+      });
+      html += '<div class="bill-day' + (key === today ? ' is-today' : '') + '">' +
+        '<button type="button" class="bill-day-head" data-bill-day="' + esc(key) + '"' +
+        ' aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + panelId + '">' +
+        '<span><span class="bd-date">' + esc(label.date) + '</span>' +
+        (label.place ? ' <span class="bd-place">' + esc(label.place) + '</span>' : '') + '</span>' +
+        (key === today ? '<span class="bd-today">' + (zh ? '今日' : 'Today') + '</span>' : '') +
+        '<span class="bd-meta">' + fmtMoney(g.total,'NZD') +
+        '<span class="bd-count">' + g.items.length +
+        (zh ? ' 張 · ' : (g.items.length === 1 ? ' bill · ' : ' bills · ')) +
+        fmtHkdApprox(g.total) + '</span></span>' +
+        '<span class="bd-chev" aria-hidden="true">▾</span></button>' +
+        '<div class="bill-day-panel" id="' + panelId + '"' + (open ? '' : ' hidden') + '>' +
+        '<ul class="bill-list">';
+      g.items.forEach(function(it){
+        var b = it.b;
+        var total = billTotalNzd(b);
+        var partsTxt = b.parts.length === 6
+          ? (zh ? '6人分' : 'all 6')
+          : b.parts.map(function(i){ return esc(moneyNames[i]); }).join(', ');
+        html += '<li class="bill-item"><span class="b-main"><b>' + esc(b.desc) + '</b>' +
+          '<span class="b-sub">' + (zh ? '由 ' : 'Paid by ') + esc(moneyNames[b.payer]) +
+          (zh ? ' 俾 · ' : ' · ') + partsTxt +
+          (b.cur === 'HKD' || b.extra > 0
+            ? ' · ' + (zh ? '原價 ' : 'entered ') + fmtMoney(b.amount, b.cur) + (b.extra > 0 ? ' +' + b.extra + '%' : '')
+            : '') +
+          (pendingIds[b.id] ? ' · ⏳ ' + (zh ? '待同步' : 'waiting to sync') : '') +
+          '</span></span><span class="b-amt">' + fmtMoney(total,'NZD') +
+          '<span class="b-sub" style="display:block;text-align:right">' +
+          fmtMoney(total*currentRate,'HKD') + '</span></span>' +
+          '<button type="button" class="bill-del" data-del="' + it.bi + '">' +
+          (zh ? '刪除' : 'Delete') + '</button></li>';
+      });
+      html += '</ul></div></div>';
+    });
+    listWrap.innerHTML = html + '</div>';
+    Array.prototype.forEach.call(listWrap.querySelectorAll('[data-bill-day]'), function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-bill-day');
+        var nowOpen = btn.getAttribute('aria-expanded') !== 'true';
+        billDayOpen[key] = nowOpen;
+        saveBillDayOpen();
+        btn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+        var panel = $(btn.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !nowOpen;
+        var toggleAll = $('billToggleAllBtn');
+        if (toggleAll) {
+          var stillOpen = Array.prototype.some.call(
+            listWrap.querySelectorAll('[data-bill-day]'),
+            function(x){ return x.getAttribute('aria-expanded') === 'true'; });
+          toggleAll.textContent = stillOpen
+            ? (isZh() ? '全部收起' : 'Collapse all')
+            : (isZh() ? '展開全部' : 'Expand all');
+        }
+      });
+    });
+    var toggleAllBtn = $('billToggleAllBtn');
+    if (toggleAllBtn) toggleAllBtn.addEventListener('click', function(){
+      var openAll = !Array.prototype.some.call(
+        listWrap.querySelectorAll('[data-bill-day]'),
+        function(x){ return x.getAttribute('aria-expanded') === 'true'; });
+      groupKeys.forEach(function(k){ billDayOpen[k] = openAll; });
+      saveBillDayOpen();
+      renderLedger();
+    });
     Array.prototype.forEach.call(listWrap.querySelectorAll('[data-del]'), function(btn){
       btn.addEventListener('click', function(){
         var removed = moneyBills.splice(Number(btn.getAttribute('data-del')), 1)[0];
@@ -3403,6 +3596,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       createdBy: moneyNames[payerIdx], date: todayNz()
     };
     moneyBills.push(newBill);
+    billDayOpen[billDateKey(newBill)] = true;
+    saveBillDayOpen();
     $('billDesc').value = ''; $('billAmount').value = '';
     queueUpsert(newBill);
     saveMoneyState();
@@ -3461,6 +3656,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       return;
     }
     moneyBills = [];
+    billDayOpen = {};
+    try { window.localStorage.removeItem(BILL_DAYS_KEY); } catch(e){}
     moneyNames = DEFAULT_NAMES.slice();
     currentRate = DEFAULT_RATE;
     rateEdited = false;
