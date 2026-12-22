@@ -1031,6 +1031,14 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller){var b=document.createElement('button');b.textContent='🔄 有新版，撳更新 · Update available';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9999;padding:12px 20px;border:none;border-radius:999px;background:#ff8fab;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);min-height:48px';b.onclick=function(){location.reload()};document.body.appendChild(b)}})})}).catch(function(){})})}
 </script>
+<!-- Feature flags: ?flags=name1,name2 enables; ?flags=off:name disables; persisted in localStorage. Defaults below. -->
+<script>
+(function(){var DEFAULTS={ocr:true};var store={};try{store=JSON.parse(localStorage.getItem('nz-flags')||'{}')}catch(e){}
+var q=new URLSearchParams(location.search).get('flags');
+if(q){q.split(',').forEach(function(f){f=f.trim();if(f.indexOf('off:')===0)store[f.slice(4)]=false;else if(f)store[f]=true});try{localStorage.setItem('nz-flags',JSON.stringify(store))}catch(e){}}
+window.__flags=function(name){return name in store?!!store[name]:!!DEFAULTS[name]};
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-flag]').forEach(function(el){if(!window.__flags(el.getAttribute('data-flag')))el.style.display='none'})});})();
+</script>
 </head>
 <body>
 
@@ -1833,7 +1841,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 .ocr-chip small{display:block;font-size:.72rem;font-weight:700;opacity:.75}
 #ocrBtn[disabled]{opacity:.55;cursor:wait}
 </style>
-<div class="ocr-box" id="ocrBox">
+<div class="ocr-box" id="ocrBox" data-flag="ocr">
   <div class="btn-row">
     <button type="button" class="money-btn ghost" id="ocrBtn" data-zh="📷 影單入帳（OCR 試用）">📷 Scan receipt (OCR trial)</button>
     <input type="file" id="ocrFile" accept="image/*" hidden>
