@@ -44,8 +44,7 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
   - 共享帳本：用管理員俾嘅 `?ledger=` link 開一次，6 部手機共用一個帳本
   - 旅程完結可匯出 CSV
 - **🎒 行李**：執行李清單，剔咗會記住
-- **語言**：右下角 EN / 繁體中文切換
-- **⬆️ 返回頂部**：碌落去後右下角出現，撳一下返頂
+- **➕ 右下角 ＋ 掣**：撳開有 🔍 搜尋、EN/中 語言、⬆️ 返回頂部（碌落去先出現）
 - **Shortcut 卡**：各部分內容收埋喺卡入面，撳標題展開；節頂 chips 一撳跳去
 
 ## ⚠️ 注意 / Notes
@@ -97,7 +96,7 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 - **Bottom dock:** 🗺️ Route / 📅 Days / 🌦️ Weather / 💰 Money / 🎒 Packing
 - **🗺️ Route:** scroll to travel along the road with the car; tap a stop for details
 - **📅 Days:** tap to pick a day (defaults to today); today's card opens automatically, other days fold to one line — tap the title to expand
-- **🔍 Search:** 🔍 icon at the bottom-right corner (above the language toggle), tap to expand search — try "onsen" or "car return" to jump to matching days
+- **🔍 Search:** ➕ button at the bottom-right corner — tap to expand search / language / back-to-top — try "onsen" or "car return" to jump to matching days
 - **Three layers:** one-line glance → up to 4 key points (green booked / yellow to-confirm / blue suggestion) → full details inside
 - **🌦️ Weather:** whole-trip weather calendar with what-to-wear tips per day
 - **💰 Money:**
@@ -107,8 +106,7 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
   - Shared ledger: open the `?ledger=` link from the organiser once, and all 6 phones share one ledger
   - Export CSV at the end of the trip
 - **🎒 Packing:** checklist that remembers your ticks
-- **Language:** EN / 繁體中文 toggle at bottom right
-- **⬆️ Back to top:** appears bottom-right after scrolling down
+- **➕ Bottom-right ＋ button:** expands to 🔍 search, EN/中 language, ⬆️ back to top (after scrolling down)
 - **Shortcut cards:** content is folded into cards; tap a title to expand, chips at the top of each section jump straight there
 - **Feature flags:** `?flags=name` enables a trial feature, `?flags=off:ocr` disables receipt scanning; the setting is remembered on that phone
 
