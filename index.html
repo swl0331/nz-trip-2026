@@ -1739,6 +1739,32 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <p class="hint" id="storageNotice" aria-live="polite"></p>
       <p class="money-subhead" data-zh="6位旅伴（可以改名）">The 6 travellers (tap to rename)</p>
       <div class="name-grid" id="nameGrid"></div>
+      <!-- OCR receipt scan (trial on ocr-receipt-scan branch, on-device Tesseract.js) -->
+<style>
+.ocr-box{margin:6px 0 18px;padding:14px;border:1.5px dashed var(--pink);border-radius:16px;background:var(--pink-soft)}
+.ocr-box .btn-row{margin-top:0}
+.ocr-box .hint{margin:10px 0 0}
+.ocr-preview{margin-top:12px}
+.ocr-preview img{display:block;max-width:100%;max-height:340px;margin:0 auto;border-radius:12px;box-shadow:var(--shadow)}
+.ocr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ocr-chips:empty{display:none}
+.ocr-chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--pink);background:var(--card);color:var(--rose-deep);font:inherit;font-weight:800;cursor:pointer}
+.ocr-chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.ocr-chip small{display:block;font-size:.72rem;font-weight:700;opacity:.75}
+#ocrBtn[disabled]{opacity:.55;cursor:wait}
+</style>
+<div class="ocr-box" id="ocrBox">
+  <div class="btn-row">
+    <button type="button" class="money-btn ghost" id="ocrBtn" data-zh="📷 影單入帳（OCR 試用）">📷 Scan receipt (OCR trial)</button>
+    <input type="file" id="ocrFile" accept="image/*" hidden>
+  </div>
+  <p class="hint" data-zh="影低張單，自動認總額填入下面金額。張相只喺你部手機處理，唔會上載。認完請核對金額、填名稱、揀邊個俾咗同邊啲人分，先撳「加帳單」。">Photograph the receipt and the total is filled in below automatically. The photo is processed on your phone only, never uploaded. Check the amount, add a name, who paid and who's sharing, then tap “Add bill”.</p>
+  <div class="ocr-preview" id="ocrPreview" hidden><img id="ocrImg" alt=""></div>
+  <p class="money-msg" id="ocrMsg" aria-live="polite"></p>
+  <div class="ocr-chips" id="ocrChips" role="group" aria-label="OCR amount candidates"></div>
+</div>
+<!-- /OCR receipt scan -->
+
       <p class="name-status" id="nameStatus" aria-live="polite"></p>
       <div class="form-grid three">
         <div class="field">
@@ -5924,5 +5950,370 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   spyUpdate();
 })();
 </script>
+<!-- OCR receipt scan logic (trial on ocr-receipt-scan branch) -->
+<script>
+(function(){
+  'use strict';
+  var btn = document.getElementById('ocrBtn');
+  var fileInput = document.getElementById('ocrFile');
+  if (!btn || !fileInput) return;
+  var msgEl = document.getElementById('ocrMsg');
+  var chipsEl = document.getElementById('ocrChips');
+  var previewEl = document.getElementById('ocrPreview');
+  var imgEl = document.getElementById('ocrImg');
+  var busy = false;
+  var lastMsg = null; // {en, zh} so language toggle can re-render
+
+  function isZh(){ return document.documentElement.lang === 'zh-Hant'; }
+  function setMsg(en, zh){
+    lastMsg = en ? {en:en, zh:zh} : null;
+    if (msgEl) msgEl.textContent = lastMsg ? (isZh() ? zh : en) : '';
+  }
+  // Re-render status when the page language toggles.
+  new MutationObserver(function(){
+    if (lastMsg && msgEl) msgEl.textContent = isZh() ? lastMsg.zh : lastMsg.en;
+  }).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+
+  /* ---------- receipt text parser (pure, unit-testable) ---------- */
+  // "TOTAL" is the total on NZ receipts — also catch OCR misreads T0TAL / TOTAI.
+  var TOTAL_WORD = 't[o0]ta[l1i]';
+  var STRONG = new RegExp('(grand\\s*' + TOTAL_WORD + '|' + TOTAL_WORD + '\\s*(due|amount|payable|incl)?' +
+    '|amount\\s*(due|payable)|balance\\s*(due)?|to\\s*pay|payable|總額|總計|合計|應付|實付|消費合計)', 'i');
+  var PAY = /(eftpos|visa|master\s*card|mastercard|amex|paywave|paid|payment|card|八達通|信用卡|扣除金額|付款)/i;
+  var EXCLUDE = /(sub\s*-?\s*t[o0]ta[l1i]|gst|tax|change|cash|tendered|savings?|you\s*saved|discount|points|rounding|loyalty|surcharge|per\s*litre|餘額|找續|折扣|優惠|積分)/i;
+  var HEADER = /\b(qty|item|description|price)\b/i; // "QTY ITEM TOTAL" column header, not the total
+  var MERCHANTS = ['Woolworths','Countdown','New World','PAK\'nSAVE','PaknSave','Four Square','FreshChoice','SuperValue','Night \'n Day','On the Spot','Fergburger','McDonald','KFC','Subway','Starbucks','Z Energy','Mobil','Caltex','Gull','Waitomo','Liquorland','Super Liquor','The Warehouse','Chemist Warehouse','Sephora','Botswana Butchery','King Tide','Boat Shed','Ayrburn'];
+
+  function normaliseLine(line){
+    // OCR often reads 0 as O inside amounts: 975.OO -> 975.00 ; also 289,00 -> 289.00
+    return line.replace(/(\d)[Oo](?=[\dOo]*[.,]\d)/g, '$10')
+               .replace(/([.,]\d)[Oo]\b/g, '$10')
+               .replace(/([.,])[Oo](\d)/g, '$10$2');
+  }
+
+  function parseReceipt(text){
+    var lines = String(text || '').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+    var byAmount = {}; // "975.00" -> {amount, score, count, lines:[]}
+    // NZ receipts sometimes split "TOTAL" and its amount onto separate OCR lines.
+    function lineIsTotalLabel(idx){
+      var l = lines[idx] || '';
+      return STRONG.test(l) && !EXCLUDE.test(l) && !HEADER.test(l) &&
+             !/\d[.,]\d/.test(l) && idx >= lines.length * 0.4;
+    }
+    lines.forEach(function(rawLine, i){
+      var line = normaliseLine(rawLine);
+      // Accept 1 or 2 decimal places ($30.0 on HK receipts, $30.00 in NZ)
+      // and $-marked integers. Bare integers are quantities/dates, skip them.
+      var re = /(-)?(\$)?\s*(\d{1,4}(?:[.,]\d{1,2})?)\b/g, m;
+      while ((m = re.exec(line)) !== null) {
+        if (m[1] === '-') continue; // discounts / negatives are never the total
+        if (line[re.lastIndex] === '%') continue; // tax rates, discounts %
+        // Part of a longer number (petrol $2.899/litre, dates) — not an amount.
+        if (/[.,]/.test(line[re.lastIndex] || '') && /\d/.test(line[re.lastIndex + 1] || '')) continue;
+        var hasDecimal = /[.,]/.test(m[3]);
+        if (!hasDecimal && !m[2]) continue;
+        var amount = parseFloat(m[3].replace(',', '.'));
+        if (!(amount > 0) || amount > 20000) continue;
+        var score = m[2] ? 5 : 0; // a $ sign is a good sign
+        var hasStrong = STRONG.test(line) && !HEADER.test(line), hasExclude = EXCLUDE.test(line);
+        // "TOTAL (incl GST)" / "Total incl Tax" is the total, not a GST line.
+        // But "TOTAL includes GST $4.77" (Countdown) is the GST amount itself.
+        var inclTaxTotal = hasStrong && /(\bincl\b|including)/i.test(line) &&
+                           !/(sub|change|cash|discount|savings|surcharge|餘額|找續|折扣)/i.test(line);
+        if (hasStrong && (!hasExclude || inclTaxTotal)) score += 70; // TOTAL on the line = the total
+        if (i > 0 && lineIsTotalLabel(i - 1) && !hasExclude) score += 55; // TOTAL label on line above
+        if (PAY.test(line) && !hasExclude) score += 20;
+        if (hasExclude && !inclTaxTotal) score -= 60;
+        // Totals sit towards the bottom of the receipt.
+        score += Math.round((i / Math.max(lines.length - 1, 1)) * 10);
+        var key = amount.toFixed(2);
+        if (!byAmount[key]) byAmount[key] = {amount:amount, score:0, count:0, bestLine:rawLine};
+        var entry = byAmount[key];
+        entry.count += 1;
+        if (score > entry.score) { entry.score = score; entry.bestLine = rawLine; }
+      }
+    });
+    var candidates = Object.keys(byAmount).map(function(k){
+      var e = byAmount[k];
+      // Repetition voting: the total is usually printed 2-3 times
+      // (total / amount due / card payment), item prices usually once.
+      e.score += Math.min(e.count - 1, 3) * 15;
+      return e;
+    }).filter(function(e){ return e.score > 0; })
+      .sort(function(a,b){ return b.score - a.score || b.count - a.count || b.amount - a.amount; })
+      .slice(0, 3);
+
+    // Merchant: known NZ names first, then "Welcome to X" / "Thank you ... at X".
+    var merchant = null;
+    for (var j = 0; j < MERCHANTS.length && !merchant; j++) {
+      for (var k = 0; k < lines.length; k++) {
+        if (lines[k].toLowerCase().indexOf(MERCHANTS[j].toLowerCase()) !== -1) { merchant = MERCHANTS[j]; break; }
+      }
+    }
+    if (!merchant) {
+      for (var n = 0; n < lines.length; n++) {
+        var wm = lines[n].match(/welcome to\s+(.{2,40})/i) || lines[n].match(/thank you for shopping at\s+(.{2,40})/i);
+        if (wm) { merchant = wm[1].replace(/[^A-Za-z0-9 '&.-]+$/,'').trim(); break; }
+      }
+    }
+    // NZD / NZ$ / GST / EFTPOS mark a NZ receipt; HKD only when it says so.
+    var currency = 'NZD';
+    if (!/\bNZD\b|NZ\$|\bGST\b|eftpos/i.test(text) && /\bHKD\b|HK\$/i.test(text)) currency = 'HKD';
+    return {candidates:candidates, merchant:merchant, currency:currency,
+            sawTotalWord: STRONG.test(text) && !HEADER.test(text)};
+  }
+  window.__ocrParseReceipt = parseReceipt; // exposed for QA tests
+
+  // Merge per-pass parse results: amounts several passes agree on win.
+  function mergeResults(results){
+    var byAmount = {}, merchant = null, currency = 'NZD', sawTotalWord = false;
+    results.forEach(function(r, passIdx){
+      if (!merchant && r.merchant) merchant = r.merchant;
+      if (r.currency === 'HKD') currency = 'HKD';
+      if (r.sawTotalWord) sawTotalWord = true;
+      r.candidates.forEach(function(c){
+        var key = c.amount.toFixed(2);
+        if (!byAmount[key]) byAmount[key] = {amount:c.amount, score:0, passes:0, bestLine:c.bestLine};
+        var e = byAmount[key];
+        e.passes += 1;
+        if (c.score > e.score) { e.score = c.score; e.bestLine = c.bestLine; }
+      });
+    });
+    var candidates = Object.keys(byAmount).map(function(k){
+      var e = byAmount[k];
+      e.score += (e.passes - 1) * 30; // cross-pass agreement is strong evidence
+      e.count = e.passes;
+      return e;
+    }).sort(function(a,b){ return b.score - a.score || b.passes - a.passes || b.amount - a.amount; })
+      .slice(0, 3);
+    return {candidates:candidates, merchant:merchant, currency:currency,
+            sawTotalWord:sawTotalWord, passes:results.length};
+  }
+  window.__ocrMergeResults = mergeResults; // exposed for QA tests
+
+  /* ---------- image preparation: 3 variants for voting ---------- */
+  function canvasBlob(canvas){
+    return new Promise(function(resolve){
+      canvas.toBlob(function(b){ resolve(b); }, 'image/jpeg', 0.92);
+    });
+  }
+  function drawVariant(img, sx, sy, sw, sh, maxDim, grey){
+    // Upscale small/low-res images up to 4x: Tesseract needs ~30px text height.
+    var scale = Math.min(4, maxDim / Math.max(sw, sh));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(sw * scale));
+    canvas.height = Math.max(1, Math.round(sh * scale));
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    if (grey) {
+      // Greyscale + contrast stretch: helps faded thermal print, hurts some
+      // photos — which is why it is only one voting pass, never the only one.
+      var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var px = data.data, lo = 255, hi = 0, i, v;
+      for (i = 0; i < px.length; i += 4) {
+        v = 0.299 * px[i] + 0.587 * px[i+1] + 0.114 * px[i+2];
+        px[i] = px[i+1] = px[i+2] = v;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+      if (hi > lo + 20) {
+        for (i = 0; i < px.length; i += 4) {
+          v = Math.max(0, Math.min(255, (px[i] - lo) * 255 / (hi - lo)));
+          px[i] = px[i+1] = px[i+2] = v;
+        }
+      }
+      ctx.putImageData(data, 0, 0);
+    }
+    return canvasBlob(canvas);
+  }
+  // Find the bright receipt rectangle against a darker background.
+  function receiptBox(img){
+    try {
+      var w = 400, h = Math.max(1, Math.round(400 * img.naturalHeight / img.naturalWidth));
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      var px = ctx.getImageData(0, 0, w, h).data;
+      var rowBright = new Array(h).fill(0), colBright = new Array(w).fill(0);
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var i = (y * w + x) * 4;
+          var lum = (px[i] + px[i+1] + px[i+2]) / 3;
+          var sat = Math.max(px[i], px[i+1], px[i+2]) - Math.min(px[i], px[i+1], px[i+2]);
+          if (lum > 170 && sat < 70) { rowBright[y]++; colBright[x]++; }
+        }
+      }
+      var rows = [], cols = [], j;
+      for (j = 0; j < h; j++) if (rowBright[j] / w > 0.35) rows.push(j);
+      for (j = 0; j < w; j++) if (colBright[j] / h > 0.25) cols.push(j);
+      if (!rows.length || !cols.length) return null;
+      var x0 = cols[0] / w, x1 = cols[cols.length-1] / w;
+      var y0 = rows[0] / h, y1 = rows[rows.length-1] / h;
+      var area = (x1 - x0) * (y1 - y0);
+      if (area < 0.12 || area > 0.92 || (x1 - x0) < 0.25 || (y1 - y0) < 0.25) return null;
+      var mx = 0.03, my = 0.03;
+      return {
+        sx: Math.max(0, (x0 - mx)) * img.naturalWidth,
+        sy: Math.max(0, (y0 - my)) * img.naturalHeight,
+        sw: Math.min(1, (x1 - x0 + 2*mx)) * img.naturalWidth,
+        sh: Math.min(1, (y1 - y0 + 2*my)) * img.naturalHeight
+      };
+    } catch (e) { return null; }
+  }
+  function prepareVariants(file){
+    return new Promise(function(resolve){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var W = img.naturalWidth, H = img.naturalHeight;
+        var box = receiptBox(img);
+        var crop = box || {sx:0, sy:0, sw:W, sh:H};
+        Promise.all([
+          drawVariant(img, 0, 0, W, H, 2600, false),                    // original
+          drawVariant(img, crop.sx, crop.sy, crop.sw, crop.sh, 2200, false), // auto-crop, enlarged
+          drawVariant(img, crop.sx, crop.sy, crop.sw, crop.sh, 2200, true)   // crop + greyscale
+        ]).then(function(blobs){
+          resolve({url:url, variants:blobs.filter(Boolean), cropped:!!box});
+        }).catch(function(){ resolve({url:url, variants:[file], cropped:false}); });
+      };
+      img.onerror = function(){ resolve({url:url, variants:[file], cropped:false}); };
+      img.src = url;
+    });
+  }
+
+  function loadTesseract(){
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+      s.onload = resolve;
+      s.onerror = function(){ reject(new Error('load failed')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function moneyLabel(amount, cur){
+    return (cur === 'HKD' ? 'HK$' : 'NZ$') + amount.toFixed(2);
+  }
+
+  function applyCandidate(candidate, currency){
+    var amountEl = document.getElementById('billAmount');
+    var curEl = document.getElementById('billCur');
+    if (amountEl) {
+      amountEl.value = candidate.amount.toFixed(2);
+      amountEl.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    if (curEl && currency) curEl.value = currency;
+    Array.prototype.forEach.call(chipsEl.children, function(chip){
+      chip.setAttribute('aria-pressed', chip.dataset.amount === candidate.amount.toFixed(2) ? 'true' : 'false');
+    });
+  }
+
+  function renderChips(result){
+    chipsEl.innerHTML = '';
+    result.candidates.forEach(function(c, idx){
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ocr-chip';
+      chip.dataset.amount = c.amount.toFixed(2);
+      chip.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+      chip.innerHTML = '';
+      chip.appendChild(document.createTextNode(moneyLabel(c.amount, result.currency)));
+      var small = document.createElement('small');
+      small.textContent = idx === 0
+        ? (isZh() ? '最有可能係總額' : 'most likely total')
+        : (isZh() ? '其他候選' : 'other candidate');
+      chip.appendChild(small);
+      chip.addEventListener('click', function(){ applyCandidate(c, result.currency); });
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  btn.addEventListener('click', function(){ if (!busy) fileInput.click(); });
+
+  fileInput.addEventListener('change', function(){
+    var file = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!file || busy) return;
+    busy = true;
+    btn.disabled = true;
+    chipsEl.innerHTML = '';
+    setMsg('Loading the OCR engine (first time downloads a few MB)…',
+           '載入緊 OCR 引擎（第一次要下載幾 MB）…');
+
+    prepareVariants(file).then(function(prepared){
+      if (imgEl && previewEl) { imgEl.src = prepared.url; previewEl.hidden = false; }
+      return loadTesseract().then(function(){
+        var passNo = 0, totalPasses = prepared.variants.length;
+        return window.Tesseract.createWorker('eng', 1, {
+          logger: function(m){
+            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              var pct = Math.round(m.progress * 100);
+              setMsg('Reading the receipt… pass ' + passNo + '/' + totalPasses + ' · ' + pct + '%',
+                     '認緊張單… 第 ' + passNo + '/' + totalPasses + ' 次 · ' + pct + '%');
+            }
+          }
+        }).then(function(worker){
+          var results = [];
+          function runPass(idx){
+            if (idx >= prepared.variants.length) return Promise.resolve(results);
+            // Early exit: first two passes agree on the total and saw TOTAL.
+            if (idx === 2 && results.length === 2 &&
+                results[0].candidates.length && results[1].candidates.length &&
+                results[0].candidates[0].amount === results[1].candidates[0].amount &&
+                (results[0].sawTotalWord || results[1].sawTotalWord)) {
+              return Promise.resolve(results);
+            }
+            passNo = idx + 1;
+            setMsg('Reading the receipt… pass ' + passNo + '/' + totalPasses,
+                   '認緊張單… 第 ' + passNo + '/' + totalPasses + ' 次');
+            var setPsm = (idx === 2 && worker.setParameters)
+              ? worker.setParameters({tessedit_pageseg_mode:'6'}) : Promise.resolve();
+            return setPsm.then(function(){
+              return worker.recognize(prepared.variants[idx]);
+            }).then(function(res){
+              results.push(parseReceipt((res && res.data && res.data.text) || ''));
+              return runPass(idx + 1);
+            });
+          }
+          return runPass(0).then(function(rs){
+            return worker.terminate().then(function(){ return rs; });
+          }, function(err){
+            return worker.terminate().then(function(){ throw err; });
+          });
+        });
+      });
+    }).then(function(results){
+      var result = mergeResults(results);
+      if (!result.candidates.length) {
+        setMsg('Could not find a total on that photo. Try a flatter, brighter shot with the whole receipt in frame — or type the amount in below.',
+               '喺張相搵唔到總額。試下攤平張單、光線好啲、成張入鏡再影，或者喺下面自己入返金額。');
+        return;
+      }
+      renderChips(result);
+      applyCandidate(result.candidates[0], result.currency);
+      var descEl = document.getElementById('billDesc');
+      if (descEl && !descEl.value.trim() && result.merchant) descEl.value = result.merchant;
+      var unsure = !result.sawTotalWord || (result.candidates[0].passes < 2 && result.candidates[0].score < 70);
+      setMsg((unsure ? '⚠️ Not fully sure — please double-check the amount (or retake flatter/brighter). ' : '') +
+             'Filled in ' + moneyLabel(result.candidates[0].amount, result.currency) +
+             '. Check it against the receipt, add a name, who paid and who\'s sharing, then tap “Add bill”. Wrong amount? Tap another candidate or edit it.',
+             (unsure ? '⚠️ 唔太肯定，請對清楚金額（或者攤平、光啲影過）。' : '') +
+             '已經填入 ' + moneyLabel(result.candidates[0].amount, result.currency) +
+             '。請對返張單核對，填名稱、揀邊個俾咗同邊啲人分，再撳「加帳單」。金額唔啱可以撳其他候選或者自己改。');
+      var amountEl = document.getElementById('billAmount');
+      if (amountEl) amountEl.scrollIntoView({behavior:'smooth', block:'center'});
+    }).catch(function(){
+      setMsg('OCR could not run (network or engine problem). You can still type the amount in below.',
+             'OCR 行唔到（網絡或者引擎問題）。你仍然可以喺下面自己入返金額。');
+    }).then(function(){
+      busy = false;
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+<!-- /OCR receipt scan logic -->
 </body>
 </html>
