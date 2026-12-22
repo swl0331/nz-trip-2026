@@ -45,6 +45,7 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
   - 旅程完結可匯出 CSV
 - **🎒 行李**：執行李清單，剔咗會記住
 - **語言**：右下角 EN / 繁體中文切換
+- **⬆️ 返回頂部**：碌落去後右下角出現，撳一下返頂
 - **Shortcut 卡**：各部分內容收埋喺卡入面，撳標題展開；節頂 chips 一撳跳去
 
 ## ⚠️ 注意 / Notes
@@ -107,6 +108,7 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
   - Export CSV at the end of the trip
 - **🎒 Packing:** checklist that remembers your ticks
 - **Language:** EN / 繁體中文 toggle at bottom right
+- **⬆️ Back to top:** appears bottom-right after scrolling down
 - **Shortcut cards:** content is folded into cards; tap a title to expand, chips at the top of each section jump straight there
 - **Feature flags:** `?flags=name` enables a trial feature, `?flags=off:ocr` disables receipt scanning; the setting is remembered on that phone
 
