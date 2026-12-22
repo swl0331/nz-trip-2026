@@ -1,4 +1,4 @@
-const VERSION='nz-trip-v20261222-1754';
+const VERSION='nz-trip-v20261223-0212';
 const CORE=['./','./index.html','./icon-180.png','./manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

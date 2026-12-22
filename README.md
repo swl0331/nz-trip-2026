@@ -33,7 +33,9 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 
 - **底部 dock**：🗺️ 路線 / 📅 行程 / 🌦️ 天氣 / 💰 夾錢 / 🎒 行李
 - **🗺️ 路線**：碌動跟住架車行晒全程，撳站睇詳情
-- **📅 行程**：撳開揀日子（預設當日），每張日卡有重點＋天氣，詳細內容摺疊喺入面
+- **📅 行程**：撳開揀日子（預設當日）；今日卡自動展開，其他日子摺埋做一行，撳標題展開
+- **🔍 搜尋**：行程頂有搜尋框，打「溫泉」「還車」即搵到相關日子
+- **三層資訊**：一句重點 → 最多 4 個重點（綠已訂／黃待確認／藍建議）→ 詳細保留全部資料
 - **🌦️ 天氣**：成個旅程天氣日曆，每日有著衫提示
 - **💰 夾錢**：
   - HKD ⇄ NZD 換算
@@ -93,7 +95,9 @@ A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 trave
 
 - **Bottom dock:** 🗺️ Route / 📅 Days / 🌦️ Weather / 💰 Money / 🎒 Packing
 - **🗺️ Route:** scroll to travel along the road with the car; tap a stop for details
-- **📅 Days:** tap to pick a day (defaults to today); each day card shows key points + weather, details folded inside
+- **📅 Days:** tap to pick a day (defaults to today); today's card opens automatically, other days fold to one line — tap the title to expand
+- **🔍 Search:** search box at the top of Days — try "onsen" or "car return" to jump to matching days
+- **Three layers:** one-line glance → up to 4 key points (green booked / yellow to-confirm / blue suggestion) → full details inside
 - **🌦️ Weather:** whole-trip weather calendar with what-to-wear tips per day
 - **💰 Money:**
   - HKD ⇄ NZD converter
