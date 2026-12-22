@@ -5486,10 +5486,14 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   }).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 
   /* ---------- receipt text parser (pure, unit-testable) ---------- */
-  var STRONG = /(grand\s*total|total\s*(due|amount|payable)?|amount\s*(due|payable)|balance\s*(due)?|to\s*pay|payable|總額|總計|合計|應付|實付|消費合計)/i;
+  // "TOTAL" is the total on NZ receipts — also catch OCR misreads T0TAL / TOTAI.
+  var TOTAL_WORD = 't[o0]ta[l1i]';
+  var STRONG = new RegExp('(grand\\s*' + TOTAL_WORD + '|' + TOTAL_WORD + '\\s*(due|amount|payable|incl)?' +
+    '|amount\\s*(due|payable)|balance\\s*(due)?|to\\s*pay|payable|總額|總計|合計|應付|實付|消費合計)', 'i');
   var PAY = /(eftpos|visa|master\s*card|mastercard|amex|paywave|paid|payment|card|八達通|信用卡|扣除金額|付款)/i;
-  var EXCLUDE = /(sub\s*-?\s*total|gst|tax|change|cash|tendered|savings?|discount|points|rounding|loyalty|餘額|找續|折扣|優惠|積分)/i;
-  var MERCHANTS = ['Woolworths','Countdown','New World','PAK\'nSAVE','PaknSave','Four Square','FreshChoice','SuperValue','Fergburger','McDonald','KFC','Subway','Starbucks','BP','Z Energy','Mobil','Caltex','The Warehouse','Chemist Warehouse','Sephora','Botswana Butchery','King Tide','Boat Shed','Ayrburn'];
+  var EXCLUDE = /(sub\s*-?\s*t[o0]ta[l1i]|gst|tax|change|cash|tendered|savings?|you\s*saved|discount|points|rounding|loyalty|surcharge|per\s*litre|餘額|找續|折扣|優惠|積分)/i;
+  var HEADER = /\b(qty|item|description|price)\b/i; // "QTY ITEM TOTAL" column header, not the total
+  var MERCHANTS = ['Woolworths','Countdown','New World','PAK\'nSAVE','PaknSave','Four Square','FreshChoice','SuperValue','Night \'n Day','On the Spot','Fergburger','McDonald','KFC','Subway','Starbucks','Z Energy','Mobil','Caltex','Gull','Waitomo','Liquorland','Super Liquor','The Warehouse','Chemist Warehouse','Sephora','Botswana Butchery','King Tide','Boat Shed','Ayrburn'];
 
   function normaliseLine(line){
     // OCR often reads 0 as O inside amounts: 975.OO -> 975.00 ; also 289,00 -> 289.00
@@ -5501,6 +5505,12 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   function parseReceipt(text){
     var lines = String(text || '').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
     var byAmount = {}; // "975.00" -> {amount, score, count, lines:[]}
+    // NZ receipts sometimes split "TOTAL" and its amount onto separate OCR lines.
+    function lineIsTotalLabel(idx){
+      var l = lines[idx] || '';
+      return STRONG.test(l) && !EXCLUDE.test(l) && !HEADER.test(l) &&
+             !/\d[.,]\d/.test(l) && idx >= lines.length * 0.4;
+    }
     lines.forEach(function(rawLine, i){
       var line = normaliseLine(rawLine);
       // Accept 1 or 2 decimal places ($30.0 on HK receipts, $30.00 in NZ)
@@ -5509,15 +5519,21 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       while ((m = re.exec(line)) !== null) {
         if (m[1] === '-') continue; // discounts / negatives are never the total
         if (line[re.lastIndex] === '%') continue; // tax rates, discounts %
+        // Part of a longer number (petrol $2.899/litre, dates) — not an amount.
+        if (/[.,]/.test(line[re.lastIndex] || '') && /\d/.test(line[re.lastIndex + 1] || '')) continue;
         var hasDecimal = /[.,]/.test(m[3]);
         if (!hasDecimal && !m[2]) continue;
         var amount = parseFloat(m[3].replace(',', '.'));
         if (!(amount > 0) || amount > 20000) continue;
         var score = m[2] ? 5 : 0; // a $ sign is a good sign
-        var hasStrong = STRONG.test(line), hasExclude = EXCLUDE.test(line);
-        if (hasStrong && !hasExclude) score += 50;
+        var hasStrong = STRONG.test(line) && !HEADER.test(line), hasExclude = EXCLUDE.test(line);
+        // "TOTAL (incl GST)" / "Total incl Tax" is the total, not a GST line.
+        var inclTaxTotal = hasStrong && /(incl|including)/i.test(line) &&
+                           !/(sub|change|cash|discount|savings|surcharge|餘額|找續|折扣)/i.test(line);
+        if (hasStrong && (!hasExclude || inclTaxTotal)) score += 70; // TOTAL on the line = the total
+        if (i > 0 && lineIsTotalLabel(i - 1) && !hasExclude) score += 55; // TOTAL label on line above
         if (PAY.test(line) && !hasExclude) score += 20;
-        if (hasExclude) score -= 60;
+        if (hasExclude && !inclTaxTotal) score -= 60;
         // Totals sit towards the bottom of the receipt.
         score += Math.round((i / Math.max(lines.length - 1, 1)) * 10);
         var key = amount.toFixed(2);
@@ -5550,7 +5566,9 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         if (wm) { merchant = wm[1].replace(/[^A-Za-z0-9 '&.-]+$/,'').trim(); break; }
       }
     }
-    var currency = /\bHKD\b|HK\$/i.test(text) ? 'HKD' : 'NZD';
+    // NZD / NZ$ / GST / EFTPOS mark a NZ receipt; HKD only when it says so.
+    var currency = 'NZD';
+    if (!/\bNZD\b|NZ\$|\bGST\b|eftpos/i.test(text) && /\bHKD\b|HK\$/i.test(text)) currency = 'HKD';
     return {candidates:candidates, merchant:merchant, currency:currency};
   }
   window.__ocrParseReceipt = parseReceipt; // exposed for QA tests
