@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NZ Trip 2026">
+<meta name="theme-color" content="#fff7e8">
+<link rel="manifest" href="data:application/octet-stream;base64,ewogICJuYW1lIjogIjIwMjYgTmV3IFplYWxhbmQgU291dGggSXNsYW5kIFRyaXAiLAogICJzaG9ydF9uYW1lIjogIk5aIFRyaXAgMjAyNiIsCiAgInN0YXJ0X3VybCI6ICIuLi8iLAogICJzY29wZSI6ICIuLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmZmY3ZTgiLAogICJ0aGVtZV9jb2xvciI6ICIjZmZmN2U4IiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaGVyby05NjAud2VicCIsCiAgICAgICJzaXplcyI6ICI5NjB4NDMyIiwKICAgICAgInR5cGUiOiAiaW1hZ2Uvd2VicCIsCiAgICAgICJwdXJwb3NlIjogImFueSIKICAgIH0KICBdCn0K">
 <link rel="icon" href="data:,">
 <title>2026 New Zealand South Island Trip · 24 Dec – 4 Jan</title>
 <meta name="description" content="Hong Kong → Christchurch → Kaikoura → Lake Tekapo → Mount Cook → Omarama → Wanaka → Queenstown → Hong Kong. 24 Dec 2026 – 4 Jan 2027.">
@@ -526,6 +532,9 @@ section[id]{scroll-margin-top:14px}
 .btn-row .money-btn{max-width:100%;overflow-wrap:anywhere}
 #clearNote{margin-top:10px}
 #clearNote:empty{display:none}
+.name-status{font-weight:800;color:var(--brown);background:var(--amber-soft);
+  border-radius:14px;padding:10px 14px;margin:10px 0 14px;font-size:.92rem}
+.name-status:empty{display:none}
 .sync-status{font-weight:800;color:var(--brown);background:var(--blue-soft);border-radius:14px;
   padding:11px 14px;margin:0 0 14px;font-size:.94rem;overflow-wrap:anywhere}
 .sync-url{font-size:.92rem !important;font-weight:600 !important;overflow-wrap:anywhere}
@@ -1591,9 +1600,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <div class="btn-row">
         <button type="button" class="money-btn" id="syncConnectBtn" data-zh="連接共享帳本">Connect shared ledger</button>
         <button type="button" class="money-btn ghost" id="syncNowBtn" data-zh="🔄 立即同步" hidden>🔄 Sync now</button>
+        <button type="button" class="money-btn ghost" id="syncCopyUrlBtn" data-zh="📋 複製 Web App 網址" hidden>📋 Copy Web App URL</button>
         <button type="button" class="money-btn ghost" id="syncDisconnectBtn" data-zh="斷開連接" hidden>Disconnect</button>
       </div>
       <p class="money-msg" id="syncMsg" aria-live="polite"></p>
+      <p class="hint" id="webAppHint" aria-live="polite"></p>
     </div>
 
     <div class="card money-card">
@@ -1602,6 +1613,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <p class="hint" id="storageNotice" aria-live="polite"></p>
       <p class="money-subhead" data-zh="6位旅伴（可以改名）">The 6 travellers (tap to rename)</p>
       <div class="name-grid" id="nameGrid"></div>
+      <p class="name-status" id="nameStatus" aria-live="polite"></p>
       <div class="form-grid three">
         <div class="field">
           <label for="billDesc" data-zh="帳單名稱（例：晚餐、油錢）">What was it? (e.g. dinner, petrol)</label>
@@ -3634,6 +3646,9 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   var lastSyncError = '';
   var lastSyncAdded = 0;
   var pendingLedgerUrl = '';  // ?ledger= value awaiting confirmation
+  var namesEdited = false;    // names changed here, not yet confirmed on server
+  var nameJustSyncedAt = 0;   // when a rename was confirmed by the server
+  var ratePending = false;    // rate edited here, not yet confirmed on server
   var syncLabelTimer = null;  // reverts the brief "✅ Synced" button label
 
   function genBillId(){
@@ -3716,18 +3731,68 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       b.parts.every(function(i){ return Number.isInteger(i) && i >= 0 && i < 6; }) &&
       isFinite(b.extra) && b.extra >= 0 && b.extra <= 100;
   }
+  // Cookie backup of endpoint + names + rate. iOS can evict
+  // localStorage (ITP / storage pressure), and a home-screen web app
+  // has its OWN storage container separate from Safari — so a
+  // connection made in Safari does not exist inside the web app.
+  // The cookie survives localStorage eviction in the same container
+  // and lets us restore the connection; cross-container, the user
+  // must connect once inside the web app (hint shown in Money).
+  var BACKUP_COOKIE = 'nzTripLedgerBackup';
+  function cookiePath(){
+    try {
+      var path = window.location.pathname || '/';
+      return path.slice(0, path.lastIndexOf('/') + 1) || '/';
+    } catch(e){ return '/'; }
+  }
+  function writeBackupCookie(){
+    try {
+      if (!syncEndpoint && !namesEdited && !rateEdited) {
+        document.cookie = BACKUP_COOKIE + '=; Max-Age=0; Path=' + cookiePath() + '; SameSite=Lax';
+        return;
+      }
+      var payload = encodeURIComponent(JSON.stringify({
+        endpoint: syncEndpoint, names: moneyNames, rate: currentRate,
+        rateEdited: rateEdited, namesEdited: namesEdited
+      }));
+      document.cookie = BACKUP_COOKIE + '=' + payload +
+        '; Max-Age=' + (180 * 24 * 3600) + '; Path=' + cookiePath() + '; SameSite=Lax';
+    } catch(e){}
+  }
+  function readBackupCookie(){
+    try {
+      var parts = String(document.cookie || '').split(';');
+      for (var i = 0; i < parts.length; i++) {
+        var t = parts[i].trim();
+        if (t.indexOf(BACKUP_COOKIE + '=') === 0) {
+          return JSON.parse(decodeURIComponent(t.slice(BACKUP_COOKIE.length + 1)));
+        }
+      }
+    } catch(e){}
+    return null;
+  }
+  function validNamesArray(a){
+    return Array.isArray(a) && a.length === 6;
+  }
+  function adoptNamesArray(a){
+    // Per-seat fallback: one blank/corrupt seat must not throw away
+    // the other five saved names (that looked like "names not saved").
+    return DEFAULT_NAMES.map(function(def, i){
+      var n = a && typeof a[i] === 'string' ? a[i].trim().slice(0, 40) : '';
+      return n || def;
+    });
+  }
   function loadMoneyState(){
     var raw = null;
     try { raw = window.localStorage.getItem(MONEY_KEY); }
-    catch(e){ storageOk = false; return; }
-    if (!raw) return;
+    catch(e){ storageOk = false; }
+    if (!raw) { restoreFromCookie(); return; }
     try {
       var s = JSON.parse(raw);
       if (!s || s.v !== 1) return;
-      if (Array.isArray(s.names) && s.names.length === 6 &&
-          s.names.every(function(n){ return typeof n === 'string' && n.trim() !== ''; })) {
-        moneyNames = s.names.map(function(n){ return n.trim().slice(0, 40); });
-      }
+      if (validNamesArray(s.names)) moneyNames = adoptNamesArray(s.names);
+      if (s.namesEdited === true) namesEdited = true;
+      if (s.ratePending === true) ratePending = true;
       // Only a user-edited rate wins over the page default; an
       // unedited saved rate must not block daily default updates.
       if (s.rateEdited === true && isFinite(s.rate) && s.rate > 0) {
@@ -3755,16 +3820,37 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         });
       }
     } catch(e){ /* corrupted saved state: fall back to defaults */ }
+    // localStorage present but endpoint/names lost (eviction can be
+    // partial in some containers): top up from the cookie backup.
+    if (!syncEndpoint) restoreFromCookie();
+  }
+  function restoreFromCookie(){
+    var c = readBackupCookie();
+    if (!c) return;
+    if (!syncEndpoint && typeof c.endpoint === 'string' &&
+        /^https:\/\/script\.google\.com\/macros\//.test(c.endpoint) &&
+        /\/exec$/.test(c.endpoint)) {
+      syncEndpoint = c.endpoint;
+    }
+    var namesAreDefault = moneyNames.every(function(n, i){ return n === DEFAULT_NAMES[i]; });
+    if (namesAreDefault && validNamesArray(c.names)) {
+      moneyNames = adoptNamesArray(c.names);
+      if (c.namesEdited === true) namesEdited = true;
+    }
+    if (!rateEdited && c.rateEdited === true && isFinite(c.rate) && c.rate > 0) {
+      currentRate = c.rate; rateEdited = true;
+    }
   }
   function saveMoneyState(){
     try {
       window.localStorage.setItem(MONEY_KEY, JSON.stringify({
-        v: 1, names: moneyNames, rate: currentRate,
+        v: 1, names: moneyNames, namesEdited: namesEdited, ratePending: ratePending, rate: currentRate,
         rateEdited: rateEdited, bills: moneyBills,
         syncEndpoint: syncEndpoint, syncOutbox: syncOutbox,
         syncTombstones: syncTombstones,
         syncKnownIds: Object.keys(syncKnownIds)
       }));
+      writeBackupCookie();
       if (!storageOk) { storageOk = true; renderStorageNotice(); }
     } catch(e){
       if (storageOk) { storageOk = false; renderStorageNotice(); }
@@ -3773,6 +3859,10 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   function clearMoneyState(){
     try { window.localStorage.removeItem(MONEY_KEY); }
     catch(e){ storageOk = false; }
+    namesEdited = false;
+    try {
+      document.cookie = BACKUP_COOKIE + '=; Max-Age=0; Path=' + cookiePath() + '; SameSite=Lax';
+    } catch(e){}
   }
   function renderStorageNotice(){
     var el = document.getElementById('storageNotice');
@@ -3783,13 +3873,16 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         : '☁️ Connected to the shared Google Sheet ledger: bills sync to all 6 phones, and offline bills are kept on this phone and uploaded when you are back online. Export the CSV at the end of the trip as the final record.')
       : storageOk
       ? (isZh()
-        ? '💾 帳單、旅伴名同你改過嘅匯率只會儲喺呢部手機／呢個瀏覽器，唔會同群組同步；清除瀏覽器資料或者換手機就唔會跟過去。想分享俾群組就用下面「複製結算摘要」或者「匯出 CSV」，旅程完咗用 CSV 對數結算。'
-        : '💾 Bills, names and your edited rate are saved on this phone/browser only — not shared with the group. Clearing browser data or using another phone won’t carry them over; use “Copy settle-up summary” or “Export CSV” below to share, and settle up from the CSV at the end of the trip.')
+        ? '⚠️ 未連接共享帳本：帳單同旅伴名只儲喺呢個瀏覽器／Web App，唔會同群組同步。用群組條 ?ledger= 連結開一次，或者喺上面貼 Web App 網址連接，連接後會自動攞返群組嘅人名同帳單。iPhone 主畫面 Web App 同 Safari 儲存係分開嘅——要喺 Web App 入面連接一次，入面先會見到人名。'
+        : '⚠️ Not connected to the shared ledger: bills and traveller names are saved in this browser / web app only and do not sync with the group. Open the group ?ledger= link once, or paste the Web App URL above to connect — the group names and bills then load automatically. On iPhone the home-screen web app has separate storage from Safari, so connect once inside the web app itself.')
       : (isZh()
         ? '⚠️ 呢個瀏覽器封鎖咗本機儲存，帳單只會留喺今次瀏覽——閂頁之前記得複製結算摘要或者匯出 CSV。'
         : '⚠️ This browser is blocking local saving, so bills will stay for this visit only — copy the settle-up summary or export the CSV before closing.');
   }
   loadMoneyState();
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  } catch(e){}
   // Older saved bills get stable ids/dates so the ledger and CSV
   // export stay consistent.
   if (ensureBillIds() && moneyBills.length) saveMoneyState();
@@ -3904,6 +3997,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     if (r > 0) {
       currentRate = r;
       rateEdited = true;
+      ratePending = true;
       queueMeta();
       saveMoneyState();
       renderRateNote();
@@ -3956,17 +4050,61 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       inp.type = 'text'; inp.value = name; inp.autocomplete = 'off';
       inp.setAttribute('aria-label', isZh() ? ('第' + (i+1) + '位旅伴名稱') : ('Traveller ' + (i+1) + ' name'));
       inp.addEventListener('input', function(){
-        moneyNames[i] = inp.value.trim() || ('Person ' + (i+1));
+        var v = inp.value.trim().slice(0, 40);
+        // Clearing the box to retype must not save a placeholder
+        // name; keep the previous name until real text arrives.
+        if (!v) { renderNameStatus(); return; }
+        if (v !== moneyNames[i]) { moneyNames[i] = v; namesEdited = true; }
         queueMeta();
         saveMoneyState();
-          renderPpl('quickPpl', quickChecked);
+        renderNameStatus();
+        renderPpl('quickPpl', quickChecked);
         renderPpl('billPpl', billChecked);
         renderPayers();
         quickCalc();
         renderLedger();
       });
+      inp.addEventListener('blur', function(){
+        if (!inp.value.trim()) inp.value = moneyNames[i];
+        saveMoneyState();
+        renderNameStatus();
+        // Flush a pending rename straight away instead of waiting
+        // for the debounce, so closing the web app cannot lose it.
+        if (syncEndpoint && syncOutbox.some(function(op){ return op.type === 'meta'; })) {
+          syncNow();
+        }
+      });
       wrap.appendChild(inp);
     });
+  }
+
+  function renderNameStatus(){
+    var el = $('nameStatus');
+    if (!el) return;
+    var zh = isZh();
+    var metaPending = syncOutbox.some(function(op){ return op.type === 'meta'; });
+    if (!syncEndpoint) {
+      el.textContent = zh
+        ? '⚠️ 未連接共享帳本：人名只儲喺呢個瀏覽器／Web App。用 ?ledger= 連結開一次嚟連接（或者喺上面貼 Web App 網址），連接後會自動攞返群組人名；之後改名會同步俾全組。iPhone 主畫面 Web App 同 Safari 儲存分開，要喺 Web App 入面連接一次。'
+        : '⚠️ Not connected to the shared ledger: names are saved in this browser / web app only. Open the ?ledger= link once to connect (or paste the Web App URL above) and the group names load automatically; renames then sync to everyone. On iPhone the home-screen web app has separate storage from Safari, so connect once inside the web app.';
+    } else if (metaPending || syncState === 'syncing') {
+      el.textContent = zh ? '⏳ 人名同步緊去共享帳本…'
+                          : '⏳ Syncing names to the shared ledger…';
+    } else if (syncState === 'error' && namesEdited) {
+      el.textContent = zh
+        ? '⚠️ 人名已儲喺呢部機，但同步失敗——撳「立即同步」再試，成功後全組都會見到新名。'
+        : '⚠️ Names are saved on this phone but sync failed — tap Sync now to retry; once it succeeds everyone sees the new names.';
+    } else if (nameJustSyncedAt) {
+      var d = new Date(nameJustSyncedAt);
+      var t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) +
+              ':' + ('0' + d.getSeconds()).slice(-2);
+      el.textContent = zh ? ('✅ 人名已同步俾全組（' + t + '）')
+                          : ('✅ Names synced to the whole group (' + t + ')');
+    } else {
+      el.textContent = zh
+        ? '☁️ 人名跟共享帳本同步：改名會即刻上載俾全組，唔使另外撳儲存。'
+        : '☁️ Names sync with the shared ledger: renames upload to the whole group straight away — no separate save needed.';
+    }
   }
 
   // Quick split
@@ -4609,6 +4747,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     billDayOpen = {};
     try { window.localStorage.removeItem(BILL_DAYS_KEY); } catch(e){}
     moneyNames = DEFAULT_NAMES.slice();
+    nameJustSyncedAt = 0;
     currentRate = DEFAULT_RATE;
     rateEdited = false;
     clearMoneyState();
@@ -4629,6 +4768,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     updateNameLabels();
     renderRateNote();
     renderStorageNotice();
+    renderNameStatus();
     renderPpl('quickPpl', quickChecked);
     renderPpl('billPpl', billChecked);
     renderPayers();
@@ -4769,10 +4909,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     }
   }
   function queueMeta(){
-    if (!syncEndpoint) return;
+    if (!syncEndpoint) { renderNameStatus(); return; }
     syncOutbox = syncOutbox.filter(function(op){ return op.type !== 'meta'; });
     syncOutbox.push({type: 'meta', names: moneyNames.slice(), rate: currentRate});
-    if (!syncing) scheduleSync(1200);
+    renderNameStatus();
+    if (!syncing) scheduleSync(800);
   }
   var syncTimer = null;
   function scheduleSync(ms){
@@ -4791,7 +4932,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   }
   function postToSheet(payload){
     var body = JSON.stringify(payload);
-    return syncFetch(syncEndpoint, {method: 'POST', credentials: 'omit',
+    return syncFetch(syncEndpoint, {method: 'POST', credentials: 'omit', keepalive: true,
         headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: body})
       .then(function(res){
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4805,7 +4946,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         // Apps Script CORS can fail in some browsers; retry opaque
         // and let the follow-up GET verify the write landed.
         if (err && /HTTP|sheet error/.test(String(err.message || err))) throw err;
-        return syncFetch(syncEndpoint, {method: 'POST', mode: 'no-cors', credentials: 'omit',
+        return syncFetch(syncEndpoint, {method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
           headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: body})
           .then(function(){ return {ok: true, opaque: true}; });
       });
@@ -4888,22 +5029,40 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       return true;
     });
     // Names / rate: adopt the group's, or seed the sheet with ours.
-    var namesOk = Array.isArray(data.names) && data.names.length === 6 &&
-      data.names.every(function(n){ return typeof n === 'string' && n.trim() !== ''; });
-    if (namesOk && !hasMeta) {
-      var adopted = data.names.map(function(n){ return n.trim().slice(0, 40); });
+    // A pending meta only blocks adoption when the user actually
+    // renamed someone here; a meta queued by a rate edit (or stale
+    // defaults from a fresh web-app container) must never overwrite
+    // the group's names on the server.
+    var namesOk = validNamesArray(data.names) &&
+      data.names.some(function(n){ return typeof n === 'string' && n.trim() !== ''; });
+    serverNamesOk = namesOk;
+    if (namesOk && (!hasMeta || !namesEdited)) {
+      var adopted = adoptNamesArray(data.names);
       if (adopted.join('|') !== moneyNames.join('|')) {
         moneyNames = adopted;
         buildNameGrid();
       }
+      if (hasMeta && !namesEdited && !ratePending) {
+        syncOutbox = syncOutbox.filter(function(op){ return op.type !== 'meta'; });
+      } else if (hasMeta && ratePending) {
+        // Keep the rate edit, but send it with the group's names.
+        syncOutbox.forEach(function(op){
+          if (op.type === 'meta') { op.names = moneyNames.slice(); op.rate = currentRate; }
+        });
+      }
     }
-    if (isFinite(data.rate) && data.rate > 0 && !hasMeta) {
+    if (namesOk && adoptNamesArray(data.names).join('|') === moneyNames.join('|')) {
+      if (namesEdited) nameJustSyncedAt = Date.now();
+      namesEdited = false;
+    }
+    if (isFinite(data.rate) && data.rate > 0 && !ratePending && (!hasMeta || !namesEdited)) {
       if (Math.abs(data.rate - currentRate) > 0.0001) {
         currentRate = data.rate;
         rateEdited = true;
         if ($('rateInput')) $('rateInput').value = currentRate.toFixed(2);
       }
     }
+    if (isFinite(data.rate) && Math.abs(data.rate - currentRate) <= 0.0001) ratePending = false;
     if ((!namesOk || !(isFinite(data.rate) && data.rate > 0)) && !hasMeta && !metaSeedTried) {
       metaSeedTried = true;
       queueMeta();
@@ -4914,6 +5073,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   var syncing = false;
   var syncQueued = false;
   var metaSeedTried = false;
+  var metaVerified = false;  // server names seen this session
+  var serverNamesOk = false;
   function syncNow(){
     if (!syncEndpoint) return Promise.resolve(false);
     if (syncing) {
@@ -4930,7 +5091,12 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     lastSyncAdded = 0;
     function round(){
       rounds++;
-      var ops = syncOutbox.slice();
+      // Hold a pending meta back until the server's names have been
+      // seen once this session, so fresh-container defaults can
+      // never clobber the group's names before we adopt them.
+      var ops = syncOutbox.filter(function(op){
+        return metaVerified || op.type !== 'meta' || namesEdited;
+      });
       var chain = Promise.resolve();
       ops.forEach(function(op){
         chain = chain.then(function(){
@@ -4946,6 +5112,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         });
       });
       return chain.then(fetchSheetList).then(function(data){
+        metaVerified = true;
         lastSyncAdded += mergeServerState(data) || 0;
         saveMoneyState();
         renderMoney();
@@ -4985,8 +5152,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var syncTimeStr = '';
     if (!syncEndpoint) {
       status.textContent = zh
-        ? '📱 本機模式：帳單只儲喺呢部手機，唔會同群組同步。'
-        : '📱 Local mode: bills are saved on this phone only, not shared with the group.';
+        ? '📱 本機模式（未連接共享帳本）：帳單同人名只儲喺呢個瀏覽器／Web App，唔會同群組同步。用 ?ledger= 連結開一次，或者貼 Web App 網址連接。'
+        : '📱 Local mode (not connected to the shared ledger): bills and names are saved in this browser / web app only. Open the ?ledger= link once, or paste the Web App URL to connect.';
     } else if (syncState === 'syncing') {
       status.textContent = (zh ? '☁️ 同步緊…' : '☁️ Syncing…') + pendingTxt;
     } else if (syncState === 'error') {
@@ -5016,6 +5183,17 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     }
     var nowBtn = $('syncNowBtn'), disBtn = $('syncDisconnectBtn');
     if (disBtn) disBtn.hidden = !syncEndpoint;
+    var copyUrlBtn = $('syncCopyUrlBtn');
+    if (copyUrlBtn) copyUrlBtn.hidden = !syncEndpoint;
+    var waHint = $('webAppHint');
+    if (waHint) waHint.textContent = syncEndpoint
+      ? (zh
+        ? '📱 iPhone 注意：主畫面 Web App 同 Safari 儲存係分開嘅。如果 Web App 入面見唔到人名／帳單，撳「複製 Web App 網址」，去 Web App 入面貼上連接一次，之後人名同帳單就會同步。'
+        : '📱 iPhone note: the home-screen web app has separate storage from Safari. If names/bills are missing inside the web app, tap “Copy Web App URL”, paste it inside the web app and connect once — names and bills will then sync there.')
+      : (zh
+        ? '📱 iPhone 注意：主畫面 Web App 同 Safari 儲存係分開嘅，喺 Safari 連接咗唔等於 Web App 入面連接咗。要喺 Web App 入面用 ?ledger= 連結開一次，或者貼 Web App 網址連接一次。'
+        : '📱 iPhone note: the home-screen web app has separate storage from Safari — connecting in Safari does not connect the web app. Inside the web app, open the ?ledger= link once or paste the Web App URL to connect.');
+    renderNameStatus();
     // Both Sync buttons (shared-ledger card + beside Add bill) share
     // one label/state, and only show in shared mode. They stay
     // tappable while syncing: a tap queues one more round instead of
@@ -5080,6 +5258,13 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     syncEndpoint = url;
     syncState = 'idle';
     lastSyncAt = 0;
+    metaVerified = false;
+    metaSeedTried = false;
+    // Fresh container (e.g. iPhone web app) with untouched default
+    // names: drop any stale meta so server names are adopted.
+    if (!namesEdited && !ratePending) {
+      syncOutbox = syncOutbox.filter(function(op){ return op.type !== 'meta'; });
+    }
     saveMoneyState();
     renderMoney();
     return syncNow();
@@ -5107,12 +5292,33 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   if ($('syncDisconnectBtn')) $('syncDisconnectBtn').addEventListener('click', function(){
     syncEndpoint = '';
     syncOutbox = [];
+    metaVerified = false;
+    nameJustSyncedAt = 0;
     syncState = 'idle';
     lastSyncAt = 0;
     saveMoneyState();
     setMsg('sync', 'Disconnected — bills stay on this phone from now on. The shared Sheet keeps its copy.',
       '已斷開——之後帳單只儲喺呢部手機；Google Sheet 入面嗰份會保留。');
     renderMoney();
+  });
+  if ($('syncCopyUrlBtn')) $('syncCopyUrlBtn').addEventListener('click', function(){
+    if (!syncEndpoint) return;
+    function done(){
+      setMsg('sync', 'Web App URL copied — paste it inside the home-screen web app to connect there 📋',
+        'Web App 網址複製好啦——去主畫面 Web App 入面貼上連接 📋');
+    }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = syncEndpoint; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(e){ setMsg('sync', 'Copy failed — long-press the Web App URL field above to copy it.',
+        '複製唔到——長按上面 Web App 網址欄複製啦。'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(syncEndpoint).then(done, fallback);
+    } else fallback();
   });
   if ($('ledgerYesBtn')) $('ledgerYesBtn').addEventListener('click', function(){
     var url = pendingLedgerUrl;
@@ -5150,7 +5356,13 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   }
   window.addEventListener('online', function(){ lastAutoSync = 0; autoSync(); });
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden) autoSync();
+    if (!document.hidden) { autoSync(); return; }
+    saveMoneyState();
+    if (syncEndpoint && syncOutbox.length) syncNow();
+  });
+  window.addEventListener('pagehide', function(){
+    saveMoneyState();
+    if (syncEndpoint && syncOutbox.length) syncNow();
   });
   if (window.IntersectionObserver && $('money')) {
     new IntersectionObserver(function(entries){
