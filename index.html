@@ -487,6 +487,39 @@ section[id]{scroll-margin-top:14px}
 .balance-row .b-detail{display:block;color:var(--muted);font-size:.88rem;font-weight:600;clear:both}
 .settle-box{margin-top:14px;background:var(--pink-soft);border-radius:16px;padding:14px 16px}
 .settle-box h4{margin:0 0 8px;font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--brown);font-size:1.05rem}
+/* balances + settle-up as collapsible sections, like the day groups,
+   so the ledger card stays compact once bills pile up */
+.ledger-fold{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;
+  background:var(--card);overflow:hidden}
+.ledger-fold.settle-fold{background:var(--pink-soft);border-color:var(--pink)}
+.ledger-fold-head{display:flex;align-items:center;gap:8px 10px;width:100%;min-height:56px;
+  padding:10px 14px;border:0;background:transparent;color:var(--ink);font:inherit;
+  text-align:left;cursor:pointer}
+.ledger-fold-head:hover{background:var(--paper2)}
+.ledger-fold-head:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.lf-title{font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  font-weight:600;color:var(--brown);font-size:1.05rem;min-width:0;overflow-wrap:anywhere}
+.lf-meta{margin-left:auto;flex:0 0 auto;text-align:right;font-weight:800;
+  color:var(--rose-deep);font-size:.94rem;white-space:nowrap}
+.lf-meta .lf-sub{display:block;color:var(--muted);font-weight:700;font-size:.8rem}
+.lf-chev{flex:0 0 auto;color:var(--rose-deep);font-weight:800;font-size:1.05rem;line-height:1;
+  transition:transform .18s ease}
+.ledger-fold-head[aria-expanded="false"] .lf-chev{transform:rotate(-90deg)}
+.ledger-fold-panel{padding:2px 14px 14px}
+.ledger-fold-panel[hidden]{display:none}
+.ledger-fold-panel .balance-grid{margin-top:2px}
+@media(max-width:480px){
+  .ledger-fold-head{padding:10px 12px;gap:6px 8px}
+  .ledger-fold-panel{padding:2px 10px 12px}
+  .lf-meta{font-size:.88rem}
+}
+/* sync buttons (shared-ledger card + beside Add bill) share one
+   busy state; the mini status mirrors the main status line */
+.sync-ico{display:inline-block}
+.money-btn.is-syncing .sync-ico{animation:sync-spin 1s linear infinite}
+@keyframes sync-spin{to{transform:rotate(360deg)}}
+.sync-mini{font-weight:700;color:var(--brown);font-size:.9rem;margin:10px 0 0;overflow-wrap:anywhere}
+.sync-mini[hidden]{display:none}
 .money-subhead{font-family:"Fredoka","Huninn","PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;
   font-weight:600;color:var(--brown);font-size:1.02rem;margin:18px 0 8px}
 .money-btn:disabled{opacity:.55;cursor:not-allowed}
@@ -1565,10 +1598,36 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
 
     <div class="card money-card">
       <h3 data-zh="📒 旅程帳本">📒 Trip bill ledger</h3>
-      <p class="hint" data-zh="逐張帳加落去，自動計每人俾咗幾多、應分幾多、最後邊個俾邊個。已記錄嘅帳單會按日子分組摺埋，撳日子標題就展開睇返。">Add each bill and it works out who paid, each share, and who settles with whom. Recorded bills are grouped by day and folded away — tap a day header to expand it.</p>
+      <p class="hint" data-zh="逐張帳加落去，自動計每人俾咗幾多、應分幾多、最後邊個俾邊個。已記錄嘅帳單按日子分組摺埋，每人結餘同最後結算都可以摺埋——撳標題就收起／展開。">Add each bill and it works out who paid, each share, and who settles with whom. Recorded bills are grouped by day, and the balances and settle-up sections fold away too — tap a header to collapse or expand it.</p>
       <p class="hint" id="storageNotice" aria-live="polite"></p>
       <p class="money-subhead" data-zh="6位旅伴（可以改名）">The 6 travellers (tap to rename)</p>
       <div class="name-grid" id="nameGrid"></div>
+      <!-- OCR receipt scan (trial on ocr-receipt-scan branch, on-device Tesseract.js) -->
+<style>
+.ocr-box{margin:6px 0 18px;padding:14px;border:1.5px dashed var(--pink);border-radius:16px;background:var(--pink-soft)}
+.ocr-box .btn-row{margin-top:0}
+.ocr-box .hint{margin:10px 0 0}
+.ocr-preview{margin-top:12px}
+.ocr-preview img{display:block;max-width:100%;max-height:340px;margin:0 auto;border-radius:12px;box-shadow:var(--shadow)}
+.ocr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ocr-chips:empty{display:none}
+.ocr-chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--pink);background:var(--card);color:var(--rose-deep);font:inherit;font-weight:800;cursor:pointer}
+.ocr-chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.ocr-chip small{display:block;font-size:.72rem;font-weight:700;opacity:.75}
+#ocrBtn[disabled]{opacity:.55;cursor:wait}
+</style>
+<div class="ocr-box" id="ocrBox">
+  <div class="btn-row">
+    <button type="button" class="money-btn ghost" id="ocrBtn" data-zh="📷 影單入帳（OCR 試用）">📷 Scan receipt (OCR trial)</button>
+    <input type="file" id="ocrFile" accept="image/*" hidden>
+  </div>
+  <p class="hint" data-zh="影低張單，自動認總額填入下面金額。張相只喺你部手機處理，唔會上載。認完請核對金額、填名稱、揀邊個俾咗同邊啲人分，先撳「加帳單」。">Photograph the receipt and the total is filled in below automatically. The photo is processed on your phone only, never uploaded. Check the amount, add a name, who paid and who's sharing, then tap “Add bill”.</p>
+  <div class="ocr-preview" id="ocrPreview" hidden><img id="ocrImg" alt=""></div>
+  <p class="money-msg" id="ocrMsg" aria-live="polite"></p>
+  <div class="ocr-chips" id="ocrChips" role="group" aria-label="OCR amount candidates"></div>
+</div>
+<!-- /OCR receipt scan -->
+
       <div class="form-grid three">
         <div class="field">
           <label for="billDesc" data-zh="帳單名稱（例：晚餐、油錢）">What was it? (e.g. dinner, petrol)</label>
@@ -1598,7 +1657,9 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       <div class="ppl-grid" id="billPpl" role="group" aria-label="Who is sharing this bill" aria-describedby="billMsg"></div>
       <div class="btn-row">
         <button type="button" class="money-btn" id="addBillBtn" data-zh="＋ 加帳單">＋ Add bill</button>
+        <button type="button" class="money-btn ghost" id="syncNowBtn2" data-zh="🔄 立即同步" hidden>🔄 Sync now</button>
       </div>
+      <p class="sync-mini" id="syncMiniStatus" aria-live="polite" hidden></p>
       <p class="money-msg" id="billMsg" aria-live="polite"></p>
       <div id="billListWrap"></div>
       <div id="balanceWrap"></div>
@@ -3599,6 +3660,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   var lastSyncError = '';
   var lastSyncAdded = 0;
   var pendingLedgerUrl = '';  // ?ledger= value awaiting confirmation
+  var syncLabelTimer = null;  // reverts the brief "✅ Synced" button label
 
   function genBillId(){
     try {
@@ -4039,6 +4101,23 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     try { window.localStorage.setItem(BILL_DAYS_KEY, JSON.stringify(billDayOpen)); }
     catch(e){ /* in-session state above still applies */ }
   }
+  // Balances and settle-up fold away the same way. First visit both
+  // start expanded so everyone sees them; after that the choice is
+  // remembered on this device.
+  var LEDGER_FOLDS_KEY = 'nz-south-island-trip-2026-ledger-folds-v1';
+  var ledgerFoldOpen = {balance:true, settle:true};
+  try {
+    var savedFolds = JSON.parse(window.localStorage.getItem(LEDGER_FOLDS_KEY) || '{}');
+    if (savedFolds && typeof savedFolds === 'object') {
+      ['balance','settle'].forEach(function(k){
+        if (typeof savedFolds[k] === 'boolean') ledgerFoldOpen[k] = savedFolds[k];
+      });
+    }
+  } catch(e){ /* storage blocked: keep choices in-session only */ }
+  function saveLedgerFoldOpen(){
+    try { window.localStorage.setItem(LEDGER_FOLDS_KEY, JSON.stringify(ledgerFoldOpen)); }
+    catch(e){ /* in-session state above still applies */ }
+  }
   // Deleting a bill (or a whole day of bills) always asks first:
   // tapping Delete only arms an inline confirmation showing what
   // will go; nothing is removed until Confirm is tapped. The armed
@@ -4071,6 +4150,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     else if (t.kind === 'dayHead') el = findByAttr('data-bill-day', t.key) ||
       findByAttr('data-bill-day', null);
     else if (t.kind === 'toggleAll') el = $('billToggleAllBtn');
+    else if (t.kind === 'foldBalance') el = $('balanceFoldBtn');
+    else if (t.kind === 'foldSettle') el = $('settleFoldBtn');
     if (!el) el = $('billToggleAllBtn') || $('addBillBtn');
     if (el) el.focus();
   }
@@ -4171,6 +4252,12 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     // If focus is on a ledger control that is about to be rebuilt
     // (sync refresh, language switch), remember it so focus lands
     // back on the equivalent control instead of the page top.
+    if (!ledgerFocus && document.activeElement &&
+        document.activeElement.hasAttribute &&
+        document.activeElement.hasAttribute('data-ledger-fold')) {
+      ledgerFocus = {kind: document.activeElement.getAttribute('data-ledger-fold') === 'balance'
+        ? 'foldBalance' : 'foldSettle'};
+    }
     if (!ledgerFocus && document.activeElement &&
         listWrap.contains(document.activeElement)) {
       var ae = document.activeElement;
@@ -4401,8 +4488,20 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         if (ev.key === 'Escape') { ev.preventDefault(); cancelPendingDelete(); }
       });
     });
+    // Balances: collapsible, header keeps the trip total visible.
     var bal = balances();
-    var bh = '<p class="money-subhead">' + (zh ? '每人結餘（紐元）' : 'Balances (NZD)') + '</p><div class="balance-grid">';
+    var balOpen = ledgerFoldOpen.balance !== false;
+    var bh = '<div class="ledger-fold">' +
+      '<button type="button" class="ledger-fold-head" id="balanceFoldBtn"' +
+      ' data-ledger-fold="balance" aria-expanded="' + (balOpen ? 'true' : 'false') + '"' +
+      ' aria-controls="balanceFoldPanel">' +
+      '<span class="lf-title">' + (zh ? '⚖️ 每人結餘（紐元）' : '⚖️ Balances (NZD)') + '</span>' +
+      '<span class="lf-meta">' + fmtMoney(grandTotal,'NZD') +
+      '<span class="lf-sub">' + (zh ? '總支出 · ' : 'total spent · ') +
+      fmtHkdApprox(grandTotal) + '</span></span>' +
+      '<span class="lf-chev" aria-hidden="true">▾</span></button>' +
+      '<div class="ledger-fold-panel" id="balanceFoldPanel"' + (balOpen ? '' : ' hidden') + '>' +
+      '<div class="balance-grid">';
     bal.forEach(function(b){
       var cls = b.net > 0.004 ? 'pos' : (b.net < -0.004 ? 'neg' : '');
       var netTxt = (b.net > 0 ? '+' : '') + fmtMoney(b.net,'NZD');
@@ -4412,9 +4511,22 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         (zh ? ' · 應分 ' : ' · share ') + fmtMoney(b.share,'NZD') +
         ' · ' + fmtHkdApprox(b.net) + '</span></div>';
     });
-    balWrap.innerHTML = bh + '</div>';
+    balWrap.innerHTML = bh + '</div></div></div>';
+    // Settle up: collapsible, header keeps the transfer count visible.
     var transfers = settleTransfers();
-    var sh = '<div class="settle-box"><h4>' + (zh ? '🤝 最後點結算' : '🤝 Settle up') + '</h4>';
+    var setOpen = ledgerFoldOpen.settle !== false;
+    var settleMeta = transfers.length
+      ? (zh ? transfers.length + ' 筆轉帳'
+            : transfers.length + (transfers.length === 1 ? ' transfer' : ' transfers'))
+      : (zh ? '全部找清 🎉' : 'All settled 🎉');
+    var sh = '<div class="ledger-fold settle-fold">' +
+      '<button type="button" class="ledger-fold-head" id="settleFoldBtn"' +
+      ' data-ledger-fold="settle" aria-expanded="' + (setOpen ? 'true' : 'false') + '"' +
+      ' aria-controls="settleFoldPanel">' +
+      '<span class="lf-title">' + (zh ? '🤝 最後點結算' : '🤝 Settle up') + '</span>' +
+      '<span class="lf-meta">' + settleMeta + '</span>' +
+      '<span class="lf-chev" aria-hidden="true">▾</span></button>' +
+      '<div class="ledger-fold-panel" id="settleFoldPanel"' + (setOpen ? '' : ' hidden') + '>';
     if (!transfers.length) {
       sh += '<p style="margin:0;font-weight:700">' + (zh ? '全部找清，唔使再俾 🎉' : 'All settled — nothing to pay 🎉') + '</p>';
     } else {
@@ -4423,7 +4535,19 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
           fmtMoney(t.nzd,'NZD') + ' (' + fmtHkdApprox(t.nzd) + ')</li>';
       }).join('') + '</ul>';
     }
-    setWrap.innerHTML = sh + '</div>';
+    setWrap.innerHTML = sh + '</div></div>';
+    // Fold toggles update in place (no re-render), like the day heads.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ledger-fold]'), function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-ledger-fold');
+        var nowOpen = btn.getAttribute('aria-expanded') !== 'true';
+        ledgerFoldOpen[key] = nowOpen;
+        saveLedgerFoldOpen();
+        btn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+        var panel = $(btn.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !nowOpen;
+      });
+    });
     focusLedgerTarget();
   }
   if ($('addBillBtn')) $('addBillBtn').addEventListener('click', function(){
@@ -4884,6 +5008,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     var pendingTxt = pending
       ? (zh ? ' · ⏳ ' + pending + ' 項待同步' : ' · ⏳ ' + pending + ' item(s) waiting to sync')
       : '';
+    var syncTimeStr = '';
     if (!syncEndpoint) {
       status.textContent = zh
         ? '📱 本機模式：帳單只儲喺呢部手機，唔會同群組同步。'
@@ -4898,10 +5023,11 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       var d = new Date(lastSyncAt);
       var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
       var ss = ('0' + d.getSeconds()).slice(-2);
+      syncTimeStr = hh + ':' + mm + ':' + ss;
       status.textContent = (zh
-        ? '☁️ 已同步 ' + hh + ':' + mm + ':' + ss + ' · 共 ' + moneyBills.length + ' 張帳單' +
+        ? '☁️ 已同步 ' + syncTimeStr + ' · 共 ' + moneyBills.length + ' 張帳單' +
           (lastSyncAdded ? '（今次新增 ' + lastSyncAdded + ' 張）' : '') + ' · 6個人共用同一本帳'
-        : '☁️ Synced ' + hh + ':' + mm + ':' + ss + ' · ' + moneyBills.length +
+        : '☁️ Synced ' + syncTimeStr + ' · ' + moneyBills.length +
           (moneyBills.length === 1 ? ' bill' : ' bills') +
           (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '') +
           ' · all 6 phones share this ledger') + pendingTxt;
@@ -4915,8 +5041,53 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       urlInput.value = syncEndpoint;
     }
     var nowBtn = $('syncNowBtn'), disBtn = $('syncDisconnectBtn');
-    if (nowBtn) nowBtn.hidden = !syncEndpoint;
     if (disBtn) disBtn.hidden = !syncEndpoint;
+    // Both Sync buttons (shared-ledger card + beside Add bill) share
+    // one label/state, and only show in shared mode. They stay
+    // tappable while syncing: a tap queues one more round instead of
+    // being swallowed (see syncNow), with the spinner showing busy.
+    var syncBusy = syncState === 'syncing';
+    var justSynced = !!syncEndpoint && !syncBusy && syncState !== 'error' &&
+      lastSyncAt && (Date.now() - lastSyncAt < 4000);
+    var syncLabel = syncBusy
+      ? '<span class="sync-ico" aria-hidden="true">🔄</span> ' + (zh ? '同步緊…' : 'Syncing…')
+      : justSynced
+        ? '✅ ' + (zh ? '已同步' : 'Synced')
+        : '<span class="sync-ico" aria-hidden="true">🔄</span> ' + (zh ? '立即同步' : 'Sync now');
+    [nowBtn, $('syncNowBtn2')].forEach(function(b){
+      if (!b) return;
+      b.hidden = !syncEndpoint;
+      b.innerHTML = syncLabel;
+      b.classList.toggle('is-syncing', syncBusy);
+      b.setAttribute('aria-busy', syncBusy ? 'true' : 'false');
+    });
+    if (justSynced && !syncLabelTimer) {
+      syncLabelTimer = window.setTimeout(function(){
+        syncLabelTimer = null;
+        renderSyncUI();
+      }, 4000 - (Date.now() - lastSyncAt) + 60);
+    }
+    // Mini status beside Add bill mirrors the main status line, so
+    // the result is visible where the tap happened.
+    var mini = $('syncMiniStatus');
+    if (mini) {
+      mini.hidden = !syncEndpoint;
+      if (syncEndpoint) {
+        mini.textContent = syncBusy
+          ? (zh ? '☁️ 同步緊…' : '☁️ Syncing…') + pendingTxt
+          : syncState === 'error'
+            ? (zh ? '⚠️ 同步失敗——撳「立即同步」再試，詳情睇上面共享記帳。'
+                  : '⚠️ Sync failed — tap Sync now to retry; details in the shared-ledger card above.') + pendingTxt
+            : lastSyncAt
+              ? (zh ? '☁️ 已同步 ' + syncTimeStr + ' · 共 ' + moneyBills.length + ' 張帳單' +
+                      (lastSyncAdded ? '（今次新增 ' + lastSyncAdded + ' 張）' : '')
+                    : '☁️ Synced ' + syncTimeStr + ' · ' + moneyBills.length +
+                      (moneyBills.length === 1 ? ' bill' : ' bills') +
+                      (lastSyncAdded ? ' (' + lastSyncAdded + ' new)' : '')) + pendingTxt
+              : (zh ? '☁️ 已連接共享帳本，撳「立即同步」或者入帳就會同步。'
+                    : '☁️ Connected to the shared ledger — tap Sync now, or add a bill to sync.') + pendingTxt;
+      }
+    }
     var confirmBox = $('ledgerConfirm');
     if (confirmBox) {
       confirmBox.hidden = !pendingLedgerUrl;
@@ -4958,6 +5129,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     });
   });
   if ($('syncNowBtn')) $('syncNowBtn').addEventListener('click', function(){ syncNow(); });
+  if ($('syncNowBtn2')) $('syncNowBtn2').addEventListener('click', function(){ syncNow(); });
   if ($('syncDisconnectBtn')) $('syncDisconnectBtn').addEventListener('click', function(){
     syncEndpoint = '';
     syncOutbox = [];
@@ -5077,5 +5249,228 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   spyUpdate();
 })();
 </script>
+<!-- OCR receipt scan logic (trial on ocr-receipt-scan branch) -->
+<script>
+(function(){
+  'use strict';
+  var btn = document.getElementById('ocrBtn');
+  var fileInput = document.getElementById('ocrFile');
+  if (!btn || !fileInput) return;
+  var msgEl = document.getElementById('ocrMsg');
+  var chipsEl = document.getElementById('ocrChips');
+  var previewEl = document.getElementById('ocrPreview');
+  var imgEl = document.getElementById('ocrImg');
+  var busy = false;
+  var lastMsg = null; // {en, zh} so language toggle can re-render
+
+  function isZh(){ return document.documentElement.lang === 'zh-Hant'; }
+  function setMsg(en, zh){
+    lastMsg = en ? {en:en, zh:zh} : null;
+    if (msgEl) msgEl.textContent = lastMsg ? (isZh() ? zh : en) : '';
+  }
+  // Re-render status when the page language toggles.
+  new MutationObserver(function(){
+    if (lastMsg && msgEl) msgEl.textContent = isZh() ? lastMsg.zh : lastMsg.en;
+  }).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+
+  /* ---------- receipt text parser (pure, unit-testable) ---------- */
+  var STRONG = /(grand\s*total|total\s*(due|amount|payable)?|amount\s*(due|payable)|balance\s*(due)?|to\s*pay|payable)/i;
+  var PAY = /(eftpos|visa|master\s*card|mastercard|amex|paywave|paid|payment|card)/i;
+  var EXCLUDE = /(sub\s*-?\s*total|gst|tax|change|cash|tendered|savings?|discount|points|rounding|loyalty)/i;
+  var MERCHANTS = ['Woolworths','Countdown','New World','PAK\'nSAVE','PaknSave','Four Square','FreshChoice','SuperValue','Fergburger','McDonald','KFC','Subway','Starbucks','BP','Z Energy','Mobil','Caltex','The Warehouse','Chemist Warehouse','Sephora','Botswana Butchery','King Tide','Boat Shed','Ayrburn'];
+
+  function normaliseLine(line){
+    // OCR often reads 0 as O inside amounts: 975.OO -> 975.00 ; also 289,00 -> 289.00
+    return line.replace(/(\d)[Oo](?=[\dOo]*[.,]\d)/g, '$10')
+               .replace(/([.,]\d)[Oo]\b/g, '$10')
+               .replace(/([.,])[Oo](\d)/g, '$10$2');
+  }
+
+  function parseReceipt(text){
+    var lines = String(text || '').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+    var byAmount = {}; // "975.00" -> {amount, score, count, lines:[]}
+    lines.forEach(function(rawLine, i){
+      var line = normaliseLine(rawLine);
+      var re = /(-)?\$?\s*(\d{1,4}(?:[.,]\d{2}))\b/g, m;
+      while ((m = re.exec(line)) !== null) {
+        if (m[1] === '-') continue; // discounts / negatives are never the total
+        var amount = parseFloat(m[2].replace(',', '.'));
+        if (!(amount > 0) || amount > 20000) continue;
+        var score = 0;
+        var hasStrong = STRONG.test(line), hasExclude = EXCLUDE.test(line);
+        if (hasStrong && !hasExclude) score += 50;
+        if (PAY.test(line) && !hasExclude) score += 20;
+        if (hasExclude) score -= 60;
+        // Totals sit towards the bottom of the receipt.
+        score += Math.round((i / Math.max(lines.length - 1, 1)) * 10);
+        var key = amount.toFixed(2);
+        if (!byAmount[key]) byAmount[key] = {amount:amount, score:0, count:0, bestLine:rawLine};
+        var entry = byAmount[key];
+        entry.count += 1;
+        if (score > entry.score) { entry.score = score; entry.bestLine = rawLine; }
+      }
+    });
+    var candidates = Object.keys(byAmount).map(function(k){
+      var e = byAmount[k];
+      // Repetition voting: the total is usually printed 2-3 times
+      // (total / amount due / card payment), item prices usually once.
+      e.score += Math.min(e.count - 1, 3) * 15;
+      return e;
+    }).filter(function(e){ return e.score > 0; })
+      .sort(function(a,b){ return b.score - a.score || b.count - a.count || b.amount - a.amount; })
+      .slice(0, 3);
+
+    // Merchant: known NZ names first, then "Welcome to X" / "Thank you ... at X".
+    var merchant = null;
+    for (var j = 0; j < MERCHANTS.length && !merchant; j++) {
+      for (var k = 0; k < lines.length; k++) {
+        if (lines[k].toLowerCase().indexOf(MERCHANTS[j].toLowerCase()) !== -1) { merchant = MERCHANTS[j]; break; }
+      }
+    }
+    if (!merchant) {
+      for (var n = 0; n < lines.length; n++) {
+        var wm = lines[n].match(/welcome to\s+(.{2,40})/i) || lines[n].match(/thank you for shopping at\s+(.{2,40})/i);
+        if (wm) { merchant = wm[1].replace(/[^A-Za-z0-9 '&.-]+$/,'').trim(); break; }
+      }
+    }
+    var currency = /\bHKD\b|HK\$/i.test(text) ? 'HKD' : 'NZD';
+    return {candidates:candidates, merchant:merchant, currency:currency};
+  }
+  window.__ocrParseReceipt = parseReceipt; // exposed for QA tests
+
+  /* ---------- image preparation ---------- */
+  function prepareImage(file){
+    // Downscale very large camera photos to ~2000px: faster OCR, text stays readable.
+    // No contrast/greyscale tricks — testing showed they can hurt more than help.
+    return new Promise(function(resolve){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var maxDim = 2000;
+        var scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        if (scale >= 1) { resolve({blob:file, url:url}); return; }
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.naturalWidth * scale);
+          canvas.height = Math.round(img.naturalHeight * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(function(blob){
+            resolve({blob: blob || file, url:url});
+          }, 'image/jpeg', 0.92);
+        } catch (e) { resolve({blob:file, url:url}); }
+      };
+      img.onerror = function(){ resolve({blob:file, url:url}); };
+      img.src = url;
+    });
+  }
+
+  function loadTesseract(){
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+      s.onload = resolve;
+      s.onerror = function(){ reject(new Error('load failed')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function moneyLabel(amount, cur){
+    return (cur === 'HKD' ? 'HK$' : 'NZ$') + amount.toFixed(2);
+  }
+
+  function applyCandidate(candidate, currency){
+    var amountEl = document.getElementById('billAmount');
+    var curEl = document.getElementById('billCur');
+    if (amountEl) {
+      amountEl.value = candidate.amount.toFixed(2);
+      amountEl.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    if (curEl && currency) curEl.value = currency;
+    Array.prototype.forEach.call(chipsEl.children, function(chip){
+      chip.setAttribute('aria-pressed', chip.dataset.amount === candidate.amount.toFixed(2) ? 'true' : 'false');
+    });
+  }
+
+  function renderChips(result){
+    chipsEl.innerHTML = '';
+    result.candidates.forEach(function(c, idx){
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ocr-chip';
+      chip.dataset.amount = c.amount.toFixed(2);
+      chip.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+      chip.innerHTML = '';
+      chip.appendChild(document.createTextNode(moneyLabel(c.amount, result.currency)));
+      var small = document.createElement('small');
+      small.textContent = idx === 0
+        ? (isZh() ? '最有可能係總額' : 'most likely total')
+        : (isZh() ? '其他候選' : 'other candidate');
+      chip.appendChild(small);
+      chip.addEventListener('click', function(){ applyCandidate(c, result.currency); });
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  btn.addEventListener('click', function(){ if (!busy) fileInput.click(); });
+
+  fileInput.addEventListener('change', function(){
+    var file = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!file || busy) return;
+    busy = true;
+    btn.disabled = true;
+    chipsEl.innerHTML = '';
+    setMsg('Loading the OCR engine (first time downloads a few MB)…',
+           '載入緊 OCR 引擎（第一次要下載幾 MB）…');
+
+    prepareImage(file).then(function(prepared){
+      if (imgEl && previewEl) { imgEl.src = prepared.url; previewEl.hidden = false; }
+      return loadTesseract().then(function(){
+        setMsg('Reading the receipt…', '認緊張單…');
+        return window.Tesseract.createWorker('eng', 1, {
+          logger: function(m){
+            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              var pct = Math.round(m.progress * 100);
+              setMsg('Reading the receipt… ' + pct + '%', '認緊張單… ' + pct + '%');
+            }
+          }
+        }).then(function(worker){
+          return worker.recognize(prepared.blob).then(function(res){
+            return worker.terminate().then(function(){ return res; });
+          }, function(err){
+            return worker.terminate().then(function(){ throw err; });
+          });
+        });
+      });
+    }).then(function(res){
+      var text = (res && res.data && res.data.text) || '';
+      var result = parseReceipt(text);
+      if (!result.candidates.length) {
+        setMsg('Could not find a total on that photo. Try a flatter, brighter shot with the whole receipt in frame — or type the amount in below.',
+               '喺張相搵唔到總額。試下攤平張單、光線好啲、成張入鏡再影，或者喺下面自己入返金額。');
+        return;
+      }
+      renderChips(result);
+      applyCandidate(result.candidates[0], result.currency);
+      var descEl = document.getElementById('billDesc');
+      if (descEl && !descEl.value.trim() && result.merchant) descEl.value = result.merchant;
+      setMsg('Filled in ' + moneyLabel(result.candidates[0].amount, result.currency) +
+             '. Check it against the receipt, add a name, who paid and who\'s sharing, then tap “Add bill”. Wrong amount? Tap another candidate or edit it.',
+             '已經填入 ' + moneyLabel(result.candidates[0].amount, result.currency) +
+             '。請對返張單核對，填名稱、揀邊個俾咗同邊啲人分，再撳「加帳單」。金額唔啱可以撳其他候選或者自己改。');
+      var amountEl = document.getElementById('billAmount');
+      if (amountEl) amountEl.scrollIntoView({behavior:'smooth', block:'center'});
+    }).catch(function(){
+      setMsg('OCR could not run (network or engine problem). You can still type the amount in below.',
+             'OCR 行唔到（網絡或者引擎問題）。你仍然可以喺下面自己入返金額。');
+    }).then(function(){
+      busy = false;
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+<!-- /OCR receipt scan logic -->
 </body>
 </html>
