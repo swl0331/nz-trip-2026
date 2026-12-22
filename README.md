@@ -1,0 +1,59 @@
+# 🇳🇿 2026 New Zealand South Island Trip
+
+6 人紐西蘭南島之旅行程 web app（2026 年 12 月 25 日 – 2027 年 1 月 4 日）。
+A mobile-friendly, bilingual （繁體中文 / English) trip web app for 6 travellers.
+
+**Live site:** https://swl0331.github.io/nz-trip-2026/
+
+## 📱 安裝（加入主畫面）/ Install
+
+### iPhone / iPad (Safari)
+1. 用 Safari 開上面條 link
+2. 撳底部 **分享** 按鈕（方框向上箭咀）
+3. 揀 **加入主畫面**
+4. 撳 **加入**，主畫面會出現粉紅車仔 icon
+
+### Android (Chrome)
+1. 用 Chrome 開上面條 link
+2. 撳右上角 **⋮** 選單
+3. 揀 **加入主畫面 / 安裝應用程式**
+4. 撳 **安裝**
+
+> 唔安裝都用得，瀏覽器直接開就得。安裝咗會全螢幕、似真 app。
+> Installation is optional — it also works in the browser.
+
+## 📴 離線使用 / Offline
+
+- 第一次**有網**開一次，成頁會自動存入手機
+- 之後冇網都開到行程、天氣、執行李清單
+- 夾錢入帳照入得，會排隊等有網自動同步
+- 有新版時頁面會彈「🔄 有新版，撳更新」
+
+## 🧭 點用 / How to use
+
+- **底部 dock**：🗺️ 路線 / 📅 行程 / 🌦️ 天氣 / 💰 夾錢 / 🎒 行李
+- **🗺️ 路線**：碌動跟住架車行晒全程，撳站睇詳情
+- **📅 行程**：撳開揀日子（預設當日），每張日卡有重點＋天氣，詳細內容摺疊喺入面
+- **🌦️ 天氣**：成個旅程天氣日曆，每日有著衫提示
+- **💰 夾錢**：
+  - HKD ⇄ NZD 換算
+  - 📷 影單入帳：影低收據自動認總額（入帳前請對清楚）
+  - 帳本：邊個俾、邊啲人分、結餘同找數方法自動計
+  - 共享帳本：用管理員俾嘅 `?ledger=` link 開一次，6 部手機共用一個帳本
+  - 旅程完結可匯出 CSV
+- **🎒 行李**：執行李清單，剔咗會記住
+- **語言**：右下角 EN / 繁體中文切換
+- **Shortcut 卡**：各部分內容收埋喺卡入面，撳標題展開；節頂 chips 一撳跳去
+
+## ⚠️ 注意 / Notes
+
+- 頁面有住宿地址同航班時間，**只分享俾同行朋友，唔好公開轉發**
+- `?ledger=` link 持有者可以睇同加帳單，同樣唔好公開
+- 天氣係預報，出發前同旅途中會更新，以當日實際為準
+
+## 🛠️ 技術 / Tech
+
+- 單一 HTML 檔（圖片內嵌）＋ `sw.js` 離線快取 ＋ `manifest.json`
+- 共享帳本後台：Google Sheets + Apps Script
+- 影單 OCR：Tesseract.js，喺手機本機處理，相唔會上載
+- 託管：GitHub Pages
