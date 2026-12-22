@@ -5532,7 +5532,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
         var score = m[2] ? 5 : 0; // a $ sign is a good sign
         var hasStrong = STRONG.test(line) && !HEADER.test(line), hasExclude = EXCLUDE.test(line);
         // "TOTAL (incl GST)" / "Total incl Tax" is the total, not a GST line.
-        var inclTaxTotal = hasStrong && /(incl|including)/i.test(line) &&
+        // But "TOTAL includes GST $4.77" (Countdown) is the GST amount itself.
+        var inclTaxTotal = hasStrong && /(\bincl\b|including)/i.test(line) &&
                            !/(sub|change|cash|discount|savings|surcharge|餘額|找續|折扣)/i.test(line);
         if (hasStrong && (!hasExclude || inclTaxTotal)) score += 70; // TOTAL on the line = the total
         if (i > 0 && lineIsTotalLabel(i - 1) && !hasExclude) score += 55; // TOTAL label on line above
