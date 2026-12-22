@@ -580,7 +580,14 @@ section[id]{scroll-margin-top:14px}
 .rj-stop:focus-visible{border-radius:20px}
 /* fixed chrome inside the scene */
 .rj-chrome{position:absolute;top:0;left:0;right:0;z-index:6;
-  padding:12px 66px 0 14px;pointer-events:none}
+  padding:12px 66px 0 14px;pointer-events:none;
+  transition:opacity .25s ease}
+/* while travelling the route the top-left blocks (chapter pills +
+   caption) fade back so the scene reads clean; they stay tappable
+   and JS restores full opacity on stop / hover / touch / focus,
+   and in overview or with the detail sheet open. The rail, car and
+   stops never fade. Reduced motion drops the transition globally. */
+.rj-scene.is-chrome-faded .rj-chrome{opacity:.42}
 .rj-chrome button{pointer-events:auto}
 .rj-chrome-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rj-chapters{display:flex;flex-wrap:wrap;gap:7px;flex:1 1 auto;min-width:0}
@@ -603,7 +610,9 @@ section[id]{scroll-margin-top:14px}
 @media (prefers-color-scheme:dark){.rj-overview[aria-pressed="true"]{color:#4a1f30}}
 .rj-caption-row{display:flex;margin-top:9px}
 .rj-status{display:inline-flex;align-items:center;min-height:44px;max-width:100%;
-  padding:7px 16px;border-radius:999px;background:var(--pink-soft);
+  padding:7px 16px;border-radius:999px;
+  background:color-mix(in srgb,var(--pink-soft) 88%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   border:1.5px solid var(--pink);color:var(--rose-deep);font-weight:800;
   font-size:.95rem;line-height:1.3;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;box-shadow:0 5px 16px rgba(122,84,50,.14)}
@@ -2753,6 +2762,43 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   var rjRaf = null, rjLoopWanted = false, rjFirstFrame = true;
   var rjHeartAt = 0, rjHeartN = 0, rjKbFocus = false;
   var rjLastCount = '', rjLastVal = '';
+  // Chrome fade: top-left blocks go transparent while travelling
+  // (scroll / drag / scrub / inertia), restore ~300ms after travel
+  // stops, and stay solid while hovered, touched or keyboard-focused,
+  // in overview, and while the detail sheet is open.
+  var rjChromeFadeTimer = null;
+  var rjChromeLastY = window.scrollY || 0;
+  var rjChromePointerHold = false, rjChromeHoverHold = false;
+  var rjChromeFocusHold = false, rjChromeSuppressUntil = 0;
+  function rjChromeHeld(){
+    return rjChromePointerHold || rjChromeHoverHold || rjChromeFocusHold;
+  }
+  function rjSetChromeFaded(on){
+    if (rjScene) rjScene.classList.toggle('is-chrome-faded', !!on);
+  }
+  function rjRestoreChrome(){
+    if (rjChromeFadeTimer) window.clearTimeout(rjChromeFadeTimer);
+    rjChromeFadeTimer = null;
+    rjSetChromeFaded(false);
+  }
+  function rjScheduleChromeRestore(){
+    if (rjChromeFadeTimer) window.clearTimeout(rjChromeFadeTimer);
+    rjChromeFadeTimer = window.setTimeout(function(){
+      rjChromeFadeTimer = null;
+      // Still dragging/scrubbing: stay faded until the gesture ends.
+      if (rjDrag || rjScrub) { rjScheduleChromeRestore(); return; }
+      rjSetChromeFaded(false);
+    }, 300);
+  }
+  function rjNoteTravel(){
+    if (rjOverview || rjSheetIdx !== null || rjChromeHeld() ||
+        Date.now() < rjChromeSuppressUntil) {
+      rjRestoreChrome();
+      return;
+    }
+    rjSetChromeFaded(true);
+    rjScheduleChromeRestore();
+  }
 
   function rjWrapTopDoc(){
     return rjWrap.getBoundingClientRect().top + window.scrollY;
@@ -3031,6 +3077,18 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       rect = rjWrap.getBoundingClientRect();
     }
 
+    // Chrome fade follows real scroll movement through the scene
+    // (native scroll, drag, scrub and inertia all write scrollY).
+    var chromeY = window.scrollY || 0;
+    var chromeDy = chromeY - rjChromeLastY;
+    rjChromeLastY = chromeY;
+    var sceneOnScreen = rect.bottom > 0 && rect.top < window.innerHeight;
+    if (!sceneOnScreen || rjOverview || rjSheetIdx !== null) {
+      rjRestoreChrome();
+    } else if (Math.abs(chromeDy) > 1) {
+      rjNoteTravel();
+    }
+
     if (rjSheetIdx === null) {
       rjP = rjOverview && rjOvSaved ? rjOvSaved.p
         : rjClamp01(-rect.top / rjMaxTravel);
@@ -3123,6 +3181,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     rjOvSaved = {scrollY: window.scrollY, p: rjProgressFromScroll()};
     rjOverview = true;
     rjInertiaOn = false;
+    rjChromeSuppressUntil = Date.now() + 400;
+    rjRestoreChrome();
     rjScene.classList.add('is-overview');
     rjLayout();
     // Pin the whole compact route in the viewport.
@@ -3138,6 +3198,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
     if (!rjOverview) return;
     rjOverview = false;
     rjScene.classList.remove('is-overview');
+    rjChromeSuppressUntil = Date.now() + 400;
+    rjRestoreChrome();
     rjLayout();
     if (restore && rjOvSaved) {
       window.scrollTo({top: rjOvSaved.scrollY, behavior:'instant'});
@@ -3239,6 +3301,7 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   function rjOpenSheet(i){
     if (!rjBackdrop) return;
     rjSheetIdx = i;
+    rjRestoreChrome();
     rjSheetReturnFocus = document.activeElement;
     rjSheetScrollY = window.scrollY;
     rjMarkVisited(i);
@@ -3250,6 +3313,8 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
   function rjCloseSheet(restoreFocus){
     if (rjSheetIdx === null || !rjBackdrop) return;
     rjSheetIdx = null;
+    rjChromeSuppressUntil = Date.now() + 400;
+    rjRestoreChrome();
     rjBackdrop.hidden = true;
     document.documentElement.style.overflow = '';
     if (Math.abs(window.scrollY - rjSheetScrollY) > 1) {
@@ -3325,6 +3390,39 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       else rjEnterOverview();
     });
 
+    // Hover / touch / keyboard focus on the chrome holds it solid.
+    // Touch and mouse focus don't latch: after a chapter tap the
+    // smooth-scroll travel fades it again like any other scroll.
+    if (rjChrome) {
+      rjChrome.addEventListener('pointerdown', function(){
+        rjChromePointerHold = true;
+        rjRestoreChrome();
+      }, {passive:true});
+      ['pointerup', 'pointercancel'].forEach(function(type){
+        rjChrome.addEventListener(type, function(){
+          rjChromePointerHold = false;
+        }, {passive:true});
+      });
+      rjChrome.addEventListener('mouseenter', function(){
+        rjChromeHoverHold = true;
+        rjRestoreChrome();
+      });
+      rjChrome.addEventListener('mouseleave', function(){
+        rjChromeHoverHold = false;
+      });
+      rjChrome.addEventListener('focusin', function(){
+        if (rjKbFocus) {
+          rjChromeFocusHold = true;
+          rjRestoreChrome();
+        }
+      });
+      rjChrome.addEventListener('focusout', function(e){
+        if (!e.relatedTarget || !rjChrome.contains(e.relatedTarget)) {
+          rjChromeFocusHold = false;
+        }
+      });
+    }
+
     // Drag empty scene space (mouse/pen; touch keeps native scroll,
     // which already travels the route 1:1). Amplified, with inertia
     // written back to the real window scroll.
@@ -3348,12 +3446,14 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       rjDrag.vel = -((e.clientY - rjDrag.lastY) * 1.6) / dt * 16;
       rjDrag.lastY = e.clientY; rjDrag.lastT = now;
       window.scrollTo({top: rjDrag.startScroll - dy * 1.6, behavior:'instant'});
+      if (Math.abs(dy) > 2) { rjChromeSuppressUntil = 0; rjNoteTravel(); }
       rjSchedule();
     });
     function rjEndDrag(e){
       if (!rjDrag || e.pointerId !== rjDrag.id) return;
       var vel = rjDrag.vel, moved = rjDrag.moved;
       rjDrag = null;
+      rjScheduleChromeRestore();
       rjInner.classList.remove('is-dragging');
       if (moved > 6) rjSuppressClick = true;
       if (!reduced && Math.abs(vel) > 1.2) {
@@ -3390,15 +3490,22 @@ footer img{aspect-ratio:1600/280;object-fit:cover;border-radius:20px;border:3px 
       try { rjRail.setPointerCapture(e.pointerId); } catch(err){}
       e.preventDefault();
       rjScrubTo(frac);
+      rjChromeSuppressUntil = 0;
+      rjNoteTravel();
       rjSchedule();
     });
     rjRail.addEventListener('pointermove', function(e){
       if (!rjScrub || e.pointerId !== rjScrub.id) return;
       var frac = rjRailFraction(e.clientY);
       rjScrubTo(frac);
+      rjChromeSuppressUntil = 0;
+      rjNoteTravel();
     });
     function rjEndScrub(e){
-      if (rjScrub && e.pointerId === rjScrub.id) rjScrub = null;
+      if (rjScrub && e.pointerId === rjScrub.id) {
+        rjScrub = null;
+        rjScheduleChromeRestore();
+      }
       rjSchedule();
     }
     rjRail.addEventListener('pointerup', rjEndScrub);
