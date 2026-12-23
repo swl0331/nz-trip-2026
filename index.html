@@ -1209,6 +1209,37 @@ if(q){q.split(',').forEach(function(f){f=f.trim();if(f.indexOf('off:')===0)store
 window.__flags=function(name){return name in store?!!store[name]:!!DEFAULTS[name]};
 document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-flag]').forEach(function(el){if(!window.__flags(el.getAttribute('data-flag')))el.style.display='none'})});})();
 </script>
+
+<!-- responsive v1 (2026-12-24): fluid gutter, zoom-safe title, day-card container
+     queries, anti-crush min-widths, 16px coarse-pointer inputs, no sticky hover.
+     Demo badge / narrow-frame test / container grids intentionally not included. -->
+<style id="responsive-v1">
+body .wrap{padding-left:clamp(1rem,0.64rem + 1.6vw,1.5rem);padding-right:clamp(1rem,0.64rem + 1.6vw,1.5rem)}
+body .hero h1{font-size:clamp(1.75rem,1.03rem + 3.2vw,2.75rem)}
+body .card.day{container:rs-day / inline-size}
+@container rs-day (width < 23rem){
+  body .day-body{padding:14px 14px 16px}
+  body .timeline li{gap:10px}
+  body .timeline .time{flex-basis:54px;font-size:.92rem}
+}
+@container rs-day (width >= 36rem){
+  body .day-body{padding:20px 24px 22px}
+}
+body .hero-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+body .fact{min-width:0;overflow-wrap:break-word}
+body .day-head>*,body .timeline li>*,body .bill-item>*,body .shortcut-head>*{min-width:0}
+body .points,body .note{overflow-wrap:break-word}
+body img{max-inline-size:100%}
+@media (pointer:coarse){
+  body input,body select,body textarea{font-size:max(16px,1em)}
+}
+@media (hover:none){
+  body .anchors-summary:hover,body .shortcut>summary:hover,body .shortcut-chip:hover,
+  body .bill-day-head:hover,body .ledger-fold-head:hover,body .day-bar:hover,
+  body .pack-item label:hover{background:transparent}
+}
+</style>
+
 </head>
 <body>
 
